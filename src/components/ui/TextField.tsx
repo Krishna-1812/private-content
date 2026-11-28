@@ -9,10 +9,12 @@ export interface TextFieldProps extends TextInputProps {
   label: string;
   hint?: string;
   error?: string;
+  /** A gentle note (e.g. "this doesn't look like a PAN") that doesn't block saving. */
+  warning?: string;
   mono?: boolean;
 }
 
-export function TextField({ label, hint, error, mono, style, ...rest }: TextFieldProps) {
+export function TextField({ label, hint, error, warning, mono, style, ...rest }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.wrap}>
@@ -39,11 +41,19 @@ export function TextField({ label, hint, error, mono, style, ...rest }: TextFiel
           style,
         ]}
       />
-      {(error || hint) && (
-        <Text variant="caption" tone={error ? 'danger' : 'muted'}>
-          {error ?? hint}
+      {error ? (
+        <Text variant="caption" tone="danger">
+          {error}
         </Text>
-      )}
+      ) : warning ? (
+        <Text variant="caption" color={colors.warning}>
+          {warning}
+        </Text>
+      ) : hint ? (
+        <Text variant="caption" tone="muted">
+          {hint}
+        </Text>
+      ) : null}
     </View>
   );
 }

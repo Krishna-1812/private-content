@@ -117,6 +117,18 @@ export default function RootLayout() {
             options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#000' } }}
           />
           <Stack.Screen name="photos/storage" />
+          <Stack.Screen name="docs/index" />
+          <Stack.Screen name="docs/[id]" />
+          <Stack.Screen name="docs/new" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="docs/edit" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen
+            name="docs/page"
+            options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}
+          />
+          <Stack.Screen
+            name="docs/show"
+            options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#FFFFFF' } }}
+          />
           <Stack.Screen name="design-kit" />
           <Stack.Screen name="security/index" />
           <Stack.Screen name="security/change-pin" />

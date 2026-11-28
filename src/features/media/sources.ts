@@ -24,10 +24,19 @@ export async function openSource(uri: string): Promise<SequentialReader> {
   };
 }
 
-/** True for files inside Hush's own cache (safe for us to delete). */
+/**
+ * True for files in Hush's own cache or temp folder (safe for us to delete).
+ * Never true for a file elsewhere, e.g. an original picked from Files.
+ */
 function isOwnCacheFile(uri: string): boolean {
   try {
-    return uri.startsWith('file:') && uri.startsWith(Paths.cache.uri);
+    if (!uri.startsWith('file:')) return false;
+    const cache = Paths.cache.uri;
+    if (uri.startsWith(cache)) return true;
+    // iOS: <container>/Library/Caches/ → <container>/tmp/ (where document pickers copy files).
+    const marker = '/Library/Caches/';
+    const at = cache.indexOf(marker);
+    return at > 0 && uri.startsWith(cache.slice(0, at) + '/tmp/');
   } catch {
     return false;
   }

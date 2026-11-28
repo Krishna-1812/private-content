@@ -5,8 +5,12 @@ import { Platform } from 'react-native';
 import i18n from '@/i18n';
 import { withAutoLockSuspended } from '@/features/security/session';
 
-import type { CardItem } from './model';
-import { REMINDER_PREFIX, planCardReminders } from './reminders';
+import type { PlannedReminder } from './reminders';
+
+/** Every Hush reminder id starts with this (cards: "hush-card-", documents: "hush-doc-"). */
+const ALL_REMINDERS = 'hush-';
+/** iOS keeps at most 64 pending local notifications per app. */
+const MAX_PENDING = 60;
 
 const supported = Platform.OS === 'ios' || Platform.OS === 'android';
 let handlerSet = false;
@@ -60,24 +64,30 @@ export async function requestReminderPermission(): Promise<boolean> {
 let queue: Promise<void> = Promise.resolve();
 
 /**
- * Replaces every scheduled Hush card reminder with a fresh plan.
+ * Replaces every scheduled Hush reminder with a fresh plan (soonest first).
  * Runs serially so rapid edits can't interleave.
  */
-export function syncCardReminders(cards: CardItem[]): Promise<void> {
-  queue = queue.then(() => doSync(cards)).catch(() => {});
+export function syncReminders(plan: PlannedReminder[]): Promise<void> {
+  queue = queue.then(() => doSync(plan)).catch(() => {});
   return queue;
 }
 
-async function doSync(cards: CardItem[]) {
+const firstDate = (r: PlannedReminder) => (r.trigger.kind === 'date' ? r.trigger.date.getTime() : 0);
+
+async function doSync(plan: PlannedReminder[]) {
   if (!supported || !(await hasReminderPermission())) return;
   ensureHandler();
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(
     scheduled
-      .filter((n) => n.identifier.startsWith(REMINDER_PREFIX))
+      .filter((n) => n.identifier.startsWith(ALL_REMINDERS))
       .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
   );
-  for (const r of planCardReminders(cards)) {
+  const ordered = [...plan].sort((a, b) => firstDate(a) - firstDate(b)).slice(0, MAX_PENDING);
+  for (const r of ordered) {
+    // Names like "Passport" are looked up here, in the person's language.
+    const params: Record<string, string | number> = { ...r.params };
+    if (typeof params.docKey === 'string') params.doc = i18n.t(params.docKey);
     const trigger: Notifications.NotificationTriggerInput =
       r.trigger.kind === 'date'
         ? {
@@ -94,7 +104,7 @@ async function doSync(cards: CardItem[]) {
           };
     await Notifications.scheduleNotificationAsync({
       identifier: r.id,
-      content: { title: i18n.t(r.titleKey, r.params), body: i18n.t(r.bodyKey, r.params) },
+      content: { title: i18n.t(r.titleKey, params), body: i18n.t(r.bodyKey, params) },
       trigger,
     });
   }
@@ -102,16 +112,14 @@ async function doSync(cards: CardItem[]) {
 
 let wired = false;
 
-/** Re-plans reminders whenever the decrypted card list changes. Call once at startup. */
-export function wireCardReminders(
-  subscribe: (listener: (cards: CardItem[] | null) => void) => void,
-) {
+/** Re-plans reminders whenever the decrypted items change. Call once at startup. */
+export function wireReminders(subscribe: (listener: (plan: (() => PlannedReminder[]) | null) => void) => void) {
   if (wired) return;
   wired = true;
   let timer: ReturnType<typeof setTimeout> | null = null;
-  subscribe((cards) => {
-    if (!cards) return; // vault locked: keep what is scheduled
+  subscribe((plan) => {
+    if (!plan) return; // vault locked: keep what is scheduled
     if (timer) clearTimeout(timer);
-    timer = setTimeout(() => void syncCardReminders(cards), 400);
+    timer = setTimeout(() => void syncReminders(plan()), 400);
   });
 }

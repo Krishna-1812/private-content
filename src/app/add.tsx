@@ -18,6 +18,7 @@ export default function AddSheet() {
     setTimeout(() => {
       if (id === 'cards') router.push('/cards/edit');
       else if (id === 'photos') void startPhotoImport();
+      else if (id === 'ids') router.push('/docs/new');
       else router.push({ pathname: '/category/[id]', params: { id } });
     }, 50);
   };

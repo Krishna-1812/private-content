@@ -186,7 +186,7 @@ Each phase ends with: working code on the branch, tests/typecheck/lint passing, 
 - Private in-vault camera (photo + video), video playback, slideshow.
 - Multi-select, move, favourites, export/share out, **30-day Trash**, storage stats.
 
-### Phase 6 — IDs & Documents
+### Phase 6 — IDs & Documents ✅
 - Global + India templates, document scanner, front/back, PDF import & viewer.
 - Expiry reminders, **Show mode**.
 

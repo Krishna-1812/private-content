@@ -1,5 +1,9 @@
 import { selectCards } from '@/features/cards/model';
-import { wireCardReminders } from '@/features/cards/reminderSync';
+import { wireReminders } from '@/features/cards/reminderSync';
+import { planCardReminders } from '@/features/cards/reminders';
+import { collectOrphanFiles } from '@/features/docs/library';
+import { selectDocs } from '@/features/docs/model';
+import { planDocReminders } from '@/features/docs/reminders';
 import { sweepPlaintextCaches } from '@/features/media/sources';
 import { sweepTempFiles } from '@/features/media/tempFiles';
 import { useImport } from '@/features/photos/importer';
@@ -24,12 +28,18 @@ export function bootstrapVaultData() {
   });
   // Items left in Trash for 30 days are erased the next time the vault opens.
   useItems.subscribe((state, prev) => {
-    if (state.status === 'ready' && prev.status !== 'ready') void purgeExpiredTrash().catch(() => {});
+    if (state.status === 'ready' && prev.status !== 'ready') {
+      void purgeExpiredTrash()
+        .then(() => collectOrphanFiles())
+        .catch(() => {});
+    }
   });
-  wireCardReminders((listener) =>
+  wireReminders((listener) =>
     useItems.subscribe((state, prev) => {
       if (state.items === prev.items && state.status === prev.status) return;
-      listener(state.status === 'ready' ? selectCards(state.items) : null);
+      if (state.status !== 'ready') return listener(null);
+      const items = state.items;
+      listener(() => [...planCardReminders(selectCards(items)), ...planDocReminders(selectDocs(items))]);
     }),
   );
 }

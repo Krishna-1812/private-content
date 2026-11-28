@@ -58,6 +58,8 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - encrypted photo files: wrong key, wrong file, flipped bits, swapped, dropped or duplicated chunks are all rejected, and no photo bytes appear in storage;
 - videos are stored encrypted and stream back out chunk by chunk;
 - items in Recently Deleted are erased after 30 days, and restoring works;
+- document scans and PDFs are stored encrypted, removed attachments and unsaved scans are erased, and document reminders never contain the number, owner or title;
+- Aadhaar (Verhoeff), PAN, passport, voter ID and vehicle number checks;
 - imports leave no plaintext copies behind and stop cleanly (with nothing half-written) when the vault locks.
 
 ## Cards (Phase 3)
@@ -84,6 +86,16 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - **Playing a video** needs a real file, so Hush decrypts it to a temporary file in its private cache. That file is deleted as soon as you swipe to another item, close the viewer or Hush locks, and the whole folder is wiped at startup. Picture-in-picture and background playback are turned off so a video can't keep playing outside the vault.
 - **Recently Deleted.** Deleting moves items there for 30 days (still encrypted). After 30 days they're erased (record and files) the next time the vault opens. "Delete forever" and "Empty" erase straight away.
 - **Exporting is deliberate.** Saving to Photos or sharing always asks first and explains that the copy won't be encrypted. The decrypted copy used for sharing is deleted right afterwards.
+
+## IDs & documents (Phase 6)
+
+- **Document details and scans are encrypted** like everything else: the record (fields, notes, custom fields) with the records key, each scan or PDF with its own random key in chunked AES-256-GCM.
+- **The document scanner never writes the image to disk.** The system scanner (VisionKit on iPhone, ML Kit on Android) finds the edges and straightens the page on the phone, and Hush asks it for the image in memory (base64), so no plaintext copy is left in the app's Documents folder. Photos and PDFs picked from elsewhere are copied, encrypted, and the copy is deleted.
+- **Masked by default.** Aadhaar numbers show the officially recommended masked form (XXXX XXXX 1234); other numbers keep only their last 4 characters until you press and hold. Copied numbers clear from the clipboard after a minute.
+- **Opening a PDF** needs a real file for the system viewer (Quick Look), so a decrypted copy is made in Hush's private cache. It's deleted when you leave the document, when Hush locks, and at every start. On Android the PDF opens in another app, which then sees that copy.
+- **Show mode** turns the brightness up only while it's open and puts it back afterwards. It shows the document as it is, so use it only when you mean to show it.
+- **Reminders** name only the kind of document ("Your Passport expires in 30 days"), never its number, the owner or your own name for it.
+- **Leftover files are collected.** Scans added to a document that was never saved (or left by a crash) are erased the next time the vault opens.
 
 ## Known limits
 

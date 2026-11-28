@@ -28,7 +28,9 @@ export function CategoryTile({
           ? router.push('/cards')
           : category.id === 'photos'
             ? router.push('/photos')
-            : router.push({ pathname: '/category/[id]', params: { id: category.id } })
+            : category.id === 'ids'
+              ? router.push('/docs')
+              : router.push({ pathname: '/category/[id]', params: { id: category.id } })
       }
       scaleTo={0.95}
       accessibilityLabel={`${title}, ${countLabel}`}

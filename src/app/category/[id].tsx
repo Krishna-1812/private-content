@@ -13,6 +13,7 @@ export default function CategoryScreen() {
   if (!isCategoryId(id)) return <Redirect href="/" />;
   if (id === 'cards') return <Redirect href="/cards" />;
   if (id === 'photos') return <Redirect href="/photos" />;
+  if (id === 'ids') return <Redirect href="/docs" />;
   const category = CATEGORIES[id];
 
   return (

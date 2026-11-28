@@ -23,6 +23,9 @@ import {
 import { expiryStatus, lastFour } from '@/features/cards/cardNumber';
 import { cardTitle, selectCards } from '@/features/cards/model';
 import { useExpiryLabel } from '@/features/cards/useExpiryLabel';
+import { TemplateBadge } from '@/components/docs/TemplateBadge';
+import { useDocExpiryLabel } from '@/components/docs/useDocExpiry';
+import { docExpiry, selectDocs } from '@/features/docs/model';
 import { isPhotoItem } from '@/features/photos/model';
 import { CATEGORY_LIST, type CategoryId } from '@/features/vault/categories';
 import { useItems } from '@/features/vault/items';
@@ -38,7 +41,9 @@ export default function HomeScreen() {
   const expiryLabel = useExpiryLabel();
   const cards = useMemo(() => selectCards(items), [items]);
   const photoCount = useMemo(() => items.filter(isPhotoItem).length, [items]);
-  const counts: Partial<Record<CategoryId, number>> = { cards: cards.length, photos: photoCount };
+  const docs = useMemo(() => selectDocs(items), [items]);
+  const docLabel = useDocExpiryLabel();
+  const counts: Partial<Record<CategoryId, number>> = { cards: cards.length, photos: photoCount, ids: docs.length };
   const expiring = useMemo(
     () =>
       cards
@@ -48,6 +53,16 @@ export default function HomeScreen() {
         })
         .slice(0, 3),
     [cards],
+  );
+  const expiringDocs = useMemo(
+    () =>
+      docs
+        .filter((d) => {
+          const s = docExpiry(d.data).state;
+          return s === 'soon' || s === 'expired';
+        })
+        .slice(0, 3),
+    [docs],
   );
 
   // Pair categories into rows of two for the grid.
@@ -102,7 +117,7 @@ export default function HomeScreen() {
 
       <FadeIn index={5} style={styles.block}>
         <SectionHeader title={t('home.expiringSoon')} />
-        {expiring.length === 0 ? (
+        {expiring.length === 0 && expiringDocs.length === 0 ? (
           <GlassCard style={styles.expiring}>
             <GradientIcon icon={CalendarClock} gradient="mint" size={44} />
             <View style={styles.flex}>
@@ -130,6 +145,30 @@ export default function HomeScreen() {
                       {cardTitle(c.data, t('cards.title'))} •• {lastFour(c.data.number)}
                     </Text>
                     <Text variant="caption" tone={info?.status === 'expired' ? 'danger' : 'muted'}>
+                      {info?.label}
+                    </Text>
+                  </View>
+                  <ChevronRight size={18} color={colors.textFaint} strokeWidth={2.2} />
+                </PressableScale>
+              );
+            })}
+            {expiringDocs.map((d, i) => {
+              const info = docLabel(d.data);
+              const name = d.data.title || t(`docs.templates.${d.data.template}.name` as 'docs.templates.custom.name');
+              return (
+                <PressableScale
+                  key={d.id}
+                  onPress={() => router.push({ pathname: '/docs/[id]', params: { id: d.id } })}
+                  scaleTo={0.98}
+                  accessibilityLabel={name}
+                  style={[styles.expiringRow, (i > 0 || expiring.length > 0) && styles.rowDivider]}
+                >
+                  <TemplateBadge template={d.data.template} size={40} />
+                  <View style={styles.flex}>
+                    <Text variant="bodyStrong" numberOfLines={1}>
+                      {name}
+                    </Text>
+                    <Text variant="caption" tone={info?.state === 'expired' ? 'danger' : 'muted'}>
                       {info?.label}
                     </Text>
                   </View>

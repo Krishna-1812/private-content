@@ -59,7 +59,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Hush uses the camera to scan your cards and to take private photos and videos that go straight into your encrypted vault, never your gallery.",
+          "cameraPermission": "Hush uses the camera to scan your cards and documents, and to take private photos and videos that go straight into your encrypted vault, never your gallery.",
           "microphonePermission": "Hush uses the microphone only while you record a private video.",
           "recordAudioAndroid": true,
           "barcodeScannerEnabled": false
@@ -91,6 +91,12 @@
         {
           "supportsBackgroundPlayback": false,
           "supportsPictureInPicture": false
+        }
+      ],
+      [
+        "react-native-document-scanner-plugin",
+        {
+          "cameraPermission": "Hush uses the camera to scan your cards and documents, and to take private photos and videos that go straight into your encrypted vault, never your gallery."
         }
       ]
     ],
