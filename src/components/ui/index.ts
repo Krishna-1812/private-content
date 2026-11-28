@@ -14,3 +14,4 @@ export * from './SearchBar';
 export * from './SectionHeader';
 export * from './Text';
 export * from './TextField';
+export * from './Switch';

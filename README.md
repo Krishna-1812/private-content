@@ -4,9 +4,12 @@
 
 Hush is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your cards, private photos, IDs, passwords, bank details, notes and emergency info in one place. It opens with Face ID in under two seconds, and it's offline by default.
 
+![Hush · Phase 2](docs/screens/phase-2.png)
+
 ![Hush · Phase 1](docs/screens/phase-1.png)
 
 - 📋 **Plan:** [`docs/PLAN.md`](docs/PLAN.md) covers decisions, features, security architecture and the 10 build phases
+- 🔐 **Security:** [`docs/SECURITY.md`](docs/SECURITY.md) covers the key hierarchy, threat model and what the tests prove
 - 🔎 **Research:** [`docs/RESEARCH.md`](docs/RESEARCH.md) covers what people store, existing apps, their failures and platform limits
 
 ## Build progress
@@ -14,8 +17,8 @@ Hush is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Foundation & Hush design system | ✅ Done |
-| 2 | Security core: encryption, onboarding, PIN + Face ID, Recovery Kit | ⏳ Next |
-| 3 | Cards wallet | |
+| 2 | Security core: encryption, onboarding, PIN + Face ID, Recovery Kit | ✅ Done |
+| 3 | Cards wallet | ⏳ Next |
 | 4 | Private Photos & Videos I | |
 | 5 | Private Photos & Videos II | |
 | 6 | IDs & Documents | |
@@ -24,10 +27,12 @@ Hush is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your
 | 9 | Stealth & Security Center | |
 | 10 | Backup, restore, polish & launch prep | |
 
-## Run it on your iPhone (Phase 1, with Expo Go)
+## Run it on your iPhone
 
-1. Install **Expo Go** from the App Store on your iPhone.
-2. On your computer (macOS, Windows or Linux) with [Node.js 22+](https://nodejs.org) installed:
+### Option A: quick look in Expo Go (no Face ID)
+
+1. Install **Expo Go** from the App Store.
+2. On a computer with [Node.js 22+](https://nodejs.org):
 
    ```bash
    git clone https://github.com/Krishna-1812/private-content.git
@@ -38,13 +43,48 @@ Hush is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your
    ```
 
    ```bash
+   npx expo start --go
+   ```
+
+3. Scan the QR code with the iPhone **Camera**. Everything works except Face ID, which Expo Go can't provide (Hush tells you so and uses your PIN).
+
+### Option B: the real Hush app on your iPhone (development build, with Face ID)
+
+This installs a private build of Hush, signed with your Apple Developer account. You only need to do it once. After that, code changes load instantly. You don't need a Mac: Expo builds the app in the cloud.
+
+1. Create a free account at [expo.dev](https://expo.dev/signup), then log in from the project folder:
+
+   ```bash
+   npx eas-cli@latest login
+   ```
+
+2. Link the project to your Expo account (this adds a project ID to `app.json`; commit it):
+
+   ```bash
+   npx eas-cli@latest init
+   ```
+
+3. Register your iPhone. Open the link it prints **on your iPhone** and install the profile:
+
+   ```bash
+   npx eas-cli@latest device:create
+   ```
+
+4. On the iPhone, turn on **Settings → Privacy & Security → Developer Mode**, then restart when asked.
+5. Build Hush. When asked, sign in with your Apple Developer account and let Expo manage the certificates:
+
+   ```bash
+   npx eas-cli@latest build --profile development --platform ios
+   ```
+
+6. When the build finishes (~10–20 min), scan the QR code it shows with your iPhone camera to install **Hush**.
+7. Start the dev server and open Hush on your phone. It connects automatically (use `--tunnel` if you're on different networks):
+
+   ```bash
    npx expo start
    ```
 
-3. Scan the QR code with the iPhone **Camera** app. Hush opens in Expo Go.
-   *If your phone and computer are on different networks, use `npx expo start --tunnel`.*
-
-From Phase 2 on, Face ID and secure storage need a **development build**. Setup instructions come with that phase.
+You only need to rebuild (step 5) when a phase adds new native modules. Every phase summary will say so.
 
 ## Scripts
 
@@ -63,7 +103,10 @@ From Phase 2 on, Face ID and secure storage need a **development build**. Setup 
 ```
 src/
   app/                 Expo Router screens (file-based routes)
+    (onboarding)/      Welcome → PIN → Face ID → Recovery Kit → quiz → ready
     (tabs)/            Home · Cards · Photos · Settings
+    lock.tsx           Lock screen · recover.tsx / recover-pin.tsx (forgot PIN)
+    security/          PIN & Face ID settings, change PIN, Recovery Kit
     add.tsx            "Add to Hush" sheet
     category/[id].tsx  Category screens
     design-kit.tsx     Living style guide
@@ -72,7 +115,8 @@ src/
     home/              Home dashboard pieces
     cards/             Card art
     brand/             Hush logo
-  features/vault/      Vault domain (categories; later: items, crypto, storage)
+  features/security/   Crypto engine, vault service, lock/auto-lock, adapters
+  features/vault/      Vault domain (categories, encrypted item repository)
   theme/               Design tokens (tokens.ts) and motion presets (motion.ts)
   i18n/                i18next setup + locale files
   lib/                 Small utilities (haptics, colour, greeting)

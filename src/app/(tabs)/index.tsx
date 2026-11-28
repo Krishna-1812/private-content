@@ -1,4 +1,4 @@
-import { Bell, CalendarClock, Sparkles } from 'lucide-react-native';
+import { CalendarClock, Lock, Sparkles } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -18,11 +18,13 @@ import {
   Text,
 } from '@/components/ui';
 import { CATEGORY_LIST } from '@/features/vault/categories';
+import { useSession } from '@/features/security/session';
 import { greetingKeyForHour } from '@/lib/greeting';
 import { spacing } from '@/theme';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
+  const lock = useSession((s) => s.lock);
   const greetingKey = useMemo(() => greetingKeyForHour(new Date().getHours()), []);
 
   // Pair categories into rows of two for the grid.
@@ -45,7 +47,7 @@ export default function HomeScreen() {
               <Text variant="headline">{t('common.appName')}</Text>
             </View>
           </View>
-          <IconButton icon={Bell} accessibilityLabel="Notifications" />
+          <IconButton icon={Lock} accessibilityLabel={t('security.lockNow')} onPress={lock} />
         </View>
       </FadeIn>
 

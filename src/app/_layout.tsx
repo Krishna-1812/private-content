@@ -15,6 +15,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { SecurityGate } from '@/features/security/SecurityGate';
+import { useSession } from '@/features/security/session';
 import { colors } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -29,8 +31,14 @@ export default function RootLayout() {
     DMMono_400Regular,
     DMMono_500Medium,
   });
+  const status = useSession((s) => s.status);
+  const init = useSession((s) => s.init);
 
-  const ready = fontsLoaded || !!fontError;
+  useEffect(() => {
+    void init().catch(() => useSession.setState({ status: 'needsSetup' }));
+  }, [init]);
+
+  const ready = (fontsLoaded || !!fontError) && status !== 'loading';
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync().catch(() => {});
@@ -48,20 +56,39 @@ export default function RootLayout() {
           animation: 'default',
         }}
       >
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen
-          name="add"
-          options={{
-            presentation: 'formSheet',
-            sheetAllowedDetents: [0.82, 1],
-            sheetCornerRadius: 34,
-            sheetGrabberVisible: true,
-            contentStyle: { backgroundColor: 'transparent' },
-          }}
-        />
-        <Stack.Screen name="category/[id]" />
-        <Stack.Screen name="design-kit" />
+        {/* First run: create the vault. */}
+        <Stack.Protected guard={status === 'needsSetup'}>
+          <Stack.Screen name="(onboarding)" options={{ animation: 'fade' }} />
+        </Stack.Protected>
+
+        {/* Vault exists but is locked. */}
+        <Stack.Protected guard={status === 'locked'}>
+          <Stack.Screen name="lock" options={{ animation: 'fade' }} />
+          <Stack.Screen name="recover" />
+          <Stack.Screen name="recover-pin" options={{ gestureEnabled: false }} />
+        </Stack.Protected>
+
+        {/* Everything else only exists while the vault is unlocked. */}
+        <Stack.Protected guard={status === 'unlocked'}>
+          <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+          <Stack.Screen
+            name="add"
+            options={{
+              presentation: 'formSheet',
+              sheetAllowedDetents: [0.82, 1],
+              sheetCornerRadius: 34,
+              sheetGrabberVisible: true,
+              contentStyle: { backgroundColor: 'transparent' },
+            }}
+          />
+          <Stack.Screen name="category/[id]" />
+          <Stack.Screen name="design-kit" />
+          <Stack.Screen name="security/index" />
+          <Stack.Screen name="security/change-pin" />
+          <Stack.Screen name="security/recovery-kit" />
+        </Stack.Protected>
       </Stack>
+      <SecurityGate />
     </GestureHandlerRootView>
   );
 }

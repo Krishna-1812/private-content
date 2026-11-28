@@ -7,7 +7,6 @@ import {
   KeyRound,
   Languages,
   Palette,
-  ScanFace,
   Timer,
   WifiOff,
 } from 'lucide-react-native';
@@ -16,6 +15,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { HushMark } from '@/components/brand/HushLogo';
 import { FadeIn, GlassCard, ListRow, Screen, Text } from '@/components/ui';
+import { useSession } from '@/features/security/session';
+import { useBiometricLabel } from '@/features/security/useBiometricLabel';
 import { spacing } from '@/theme';
 
 function Group({ title, children, index }: { title: string; children: React.ReactNode; index: number }) {
@@ -34,23 +35,33 @@ function Group({ title, children, index }: { title: string; children: React.Reac
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const version = Constants.expoConfig?.version ?? '1.0.0';
+  const prefs = useSession((st) => st.prefs);
+  const bio = useBiometricLabel();
 
   return (
     <Screen withTabBar title={t('settings.title')} subtitle={t('settings.subtitle')}>
       <Group title={t('settings.sectionSecurity')} index={1}>
         <ListRow
-          icon={ScanFace}
+          icon={bio.icon}
           gradient="sky"
-          title={t('settings.unlock')}
-          value={t('settings.unlockValue')}
+          title={t('security.title', { biometric: bio.label })}
+          value={prefs.biometricsEnabled ? t('security.bioOn') : t('security.bioOff')}
+          onPress={() => router.push('/security')}
         />
         <ListRow
           icon={Timer}
           gradient="passwords"
           title={t('settings.autoLock')}
-          value={t('settings.autoLockValue')}
+          value={t(`security.autoLock_${prefs.autoLockMs}`)}
+          onPress={() => router.push('/security')}
         />
-        <ListRow icon={KeyRound} gradient="ids" title={t('settings.recoveryKit')} last />
+        <ListRow
+          icon={KeyRound}
+          gradient="ids"
+          title={t('settings.recoveryKit')}
+          onPress={() => router.push('/security/recovery-kit')}
+          last
+        />
       </Group>
 
       <Group title={t('settings.sectionPrivacy')} index={2}>

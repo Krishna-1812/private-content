@@ -1,4 +1,5 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { colors, spacing, type GradientName } from '@/theme';
@@ -8,15 +9,64 @@ import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
 export interface ListRowProps {
-  icon: LucideIcon;
+  icon?: LucideIcon;
   gradient?: GradientName;
   title: string;
+  subtitle?: string;
   value?: string;
   onPress?: () => void;
+  /** Replaces the chevron (e.g. a Switch or checkmark). */
+  right?: ReactNode;
   last?: boolean;
+  tone?: 'default' | 'danger' | 'accent';
 }
 
-export function ListRow({ icon, gradient = 'brand', title, value, onPress, last }: ListRowProps) {
+export function ListRow({
+  icon,
+  gradient = 'brand',
+  title,
+  subtitle,
+  value,
+  onPress,
+  right,
+  last,
+  tone = 'default',
+}: ListRowProps) {
+  const body = (
+    <>
+      {icon && <GradientIcon icon={icon} gradient={gradient} size={36} glow={false} />}
+      <View style={[styles.body, !icon && styles.bodyNoIcon, !last && styles.divider]}>
+        <View style={styles.titles}>
+          <Text
+            variant="bodyStrong"
+            numberOfLines={1}
+            tone={tone === 'danger' ? 'danger' : tone === 'accent' ? 'accent' : 'default'}
+          >
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text variant="caption" tone="muted" numberOfLines={2}>
+              {subtitle}
+            </Text>
+          ) : null}
+        </View>
+        {value ? (
+          <Text variant="callout" tone="muted" numberOfLines={1} style={styles.value}>
+            {value}
+          </Text>
+        ) : null}
+        {right ?? (onPress ? <ChevronRight size={18} color={colors.textFaint} strokeWidth={2.2} /> : null)}
+      </View>
+    </>
+  );
+
+  if (!onPress) {
+    return (
+      <View style={styles.row} accessible accessibilityLabel={value ? `${title}, ${value}` : title}>
+        {body}
+      </View>
+    );
+  }
   return (
     <PressableScale
       onPress={onPress}
@@ -25,18 +75,7 @@ export function ListRow({ icon, gradient = 'brand', title, value, onPress, last 
       accessibilityLabel={value ? `${title}, ${value}` : title}
       style={styles.row}
     >
-      <GradientIcon icon={icon} gradient={gradient} size={36} glow={false} />
-      <View style={[styles.body, !last && styles.divider]}>
-        <Text variant="bodyStrong" style={styles.title} numberOfLines={1}>
-          {title}
-        </Text>
-        {value ? (
-          <Text variant="callout" tone="muted" numberOfLines={1} style={styles.value}>
-            {value}
-          </Text>
-        ) : null}
-        <ChevronRight size={18} color={colors.textFaint} strokeWidth={2.2} />
-      </View>
+      {body}
     </PressableScale>
   );
 }
@@ -55,8 +94,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.lg,
     paddingRight: spacing.lg,
+    minHeight: 60,
   },
+  bodyNoIcon: { paddingLeft: 2 },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.hairlineStrong },
-  title: { flex: 1 },
-  value: { maxWidth: '55%' },
+  titles: { flex: 1, gap: 2 },
+  value: { maxWidth: '50%' },
 });

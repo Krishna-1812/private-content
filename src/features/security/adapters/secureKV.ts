@@ -1,0 +1,73 @@
+import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
+
+/**
+ * Small-secret storage backed by the iOS Keychain / Android Keystore.
+ * Items are `ThisDeviceOnly`: never synced to iCloud, never restored onto
+ * another phone from a backup.
+ */
+export interface SecureKV {
+  get(key: string): Promise<string | null>;
+  set(key: string, value: string): Promise<void>;
+  remove(key: string): Promise<void>;
+  /** Stores a value that can only be read after Face ID / fingerprint. */
+  setBiometric(key: string, value: string): Promise<void>;
+  /**
+   * Reads a biometric-protected value, showing the system prompt.
+   * Resolves `null` if the item is missing or was invalidated (biometrics
+   * changed). Rejects with {@link BiometricPromptError} if the user cancels.
+   */
+  getBiometric(key: string, prompt: string): Promise<string | null>;
+}
+
+export class BiometricPromptError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'BiometricPromptError';
+  }
+}
+
+export const KV_KEYS = {
+  deviceSecret: 'hush.device-secret.v1',
+  biometricVaultKey: 'hush.bio-vault-key.v1',
+  lockout: 'hush.lockout.v1',
+  prefs: 'hush.prefs.v1',
+} as const;
+
+const baseOptions: SecureStore.SecureStoreOptions = {
+  keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+};
+
+export const nativeSecureKV: SecureKV = {
+  get: (key) => SecureStore.getItemAsync(key, baseOptions),
+  set: (key, value) => SecureStore.setItemAsync(key, value, baseOptions),
+  remove: (key) => SecureStore.deleteItemAsync(key, baseOptions),
+  setBiometric: (key, value) =>
+    SecureStore.setItemAsync(key, value, { ...baseOptions, requireAuthentication: true }),
+  async getBiometric(key, prompt) {
+    try {
+      return await SecureStore.getItemAsync(key, {
+        ...baseOptions,
+        requireAuthentication: true,
+        authenticationPrompt: prompt,
+      });
+    } catch (e) {
+      throw new BiometricPromptError(e instanceof Error ? e.message : String(e));
+    }
+  },
+};
+
+/** In-memory implementation for tests and the web design preview. */
+export function createMemorySecureKV(): SecureKV & { dump(): Record<string, string> } {
+  const store = new Map<string, string>();
+  return {
+    get: async (k) => store.get(k) ?? null,
+    set: async (k, v) => void store.set(k, v),
+    remove: async (k) => void store.delete(k),
+    setBiometric: async (k, v) => void store.set(k, v),
+    getBiometric: async (k) => store.get(k) ?? null,
+    dump: () => Object.fromEntries(store),
+  };
+}
+
+export const secureKV: SecureKV = Platform.OS === 'web' ? createMemorySecureKV() : nativeSecureKV;
