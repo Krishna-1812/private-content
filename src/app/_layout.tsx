@@ -15,11 +15,14 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { ToastHost } from '@/components/ui/Toast';
 import { SecurityGate } from '@/features/security/SecurityGate';
 import { useSession } from '@/features/security/session';
+import { bootstrapVaultData } from '@/features/vault/bootstrap';
 import { colors } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
+bootstrapVaultData();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -82,12 +85,19 @@ export default function RootLayout() {
             }}
           />
           <Stack.Screen name="category/[id]" />
+          <Stack.Screen name="cards/[id]" />
+          <Stack.Screen name="cards/edit" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen
+            name="cards/scan"
+            options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#06101A' } }}
+          />
           <Stack.Screen name="design-kit" />
           <Stack.Screen name="security/index" />
           <Stack.Screen name="security/change-pin" />
           <Stack.Screen name="security/recovery-kit" />
         </Stack.Protected>
       </Stack>
+      <ToastHost />
       <SecurityGate />
     </GestureHandlerRootView>
   );

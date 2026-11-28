@@ -11,6 +11,7 @@ export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
   if (!isCategoryId(id)) return <Redirect href="/" />;
+  if (id === 'cards') return <Redirect href="/cards" />;
   const category = CATEGORIES[id];
 
   return (

@@ -15,3 +15,7 @@ export * from './SectionHeader';
 export * from './Text';
 export * from './TextField';
 export * from './Switch';
+export * from './ChoiceChip';
+export * from './ConfirmDialog';
+export * from './DetailRow';
+export * from './Toast';

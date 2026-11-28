@@ -55,6 +55,22 @@
         {
           "faceIDPermission": "Hush uses Face ID to unlock your encrypted vault. Your face data never leaves your iPhone."
         }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Hush uses the camera to scan your cards. Images are read on your iPhone and deleted straight away.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#2D93E8",
+          "enableRemoteNotifications": false
+        }
       ]
     ],
     "experiments": {

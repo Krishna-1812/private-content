@@ -14,7 +14,10 @@ export default function AddSheet() {
 
   const open = (id: string) => {
     router.back();
-    setTimeout(() => router.push({ pathname: '/category/[id]', params: { id } }), 50);
+    setTimeout(() => {
+      if (id === 'cards') router.push('/cards/edit');
+      else router.push({ pathname: '/category/[id]', params: { id } });
+    }, 50);
   };
 
   return (

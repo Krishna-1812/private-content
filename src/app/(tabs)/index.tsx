@@ -1,9 +1,11 @@
-import { CalendarClock, Lock, Sparkles } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { CalendarClock, ChevronRight, Lock, Sparkles } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { HushMark } from '@/components/brand/HushLogo';
+import { CardSurface } from '@/components/cards/PaymentCardArt';
 import { CategoryTile } from '@/components/home/CategoryTile';
 import { QuickActions } from '@/components/home/QuickActions';
 import { VaultStatusHero } from '@/components/home/VaultStatusHero';
@@ -12,20 +14,39 @@ import {
   GlassCard,
   GradientIcon,
   IconButton,
+  PressableScale,
   Screen,
   SearchBar,
   SectionHeader,
   Text,
 } from '@/components/ui';
-import { CATEGORY_LIST } from '@/features/vault/categories';
+import { expiryStatus, lastFour } from '@/features/cards/cardNumber';
+import { cardTitle, selectCards } from '@/features/cards/model';
+import { useExpiryLabel } from '@/features/cards/useExpiryLabel';
+import { CATEGORY_LIST, type CategoryId } from '@/features/vault/categories';
+import { useItems } from '@/features/vault/items';
 import { useSession } from '@/features/security/session';
 import { greetingKeyForHour } from '@/lib/greeting';
-import { spacing } from '@/theme';
+import { colors, spacing } from '@/theme';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
   const lock = useSession((s) => s.lock);
   const greetingKey = useMemo(() => greetingKeyForHour(new Date().getHours()), []);
+  const items = useItems((s) => s.items);
+  const expiryLabel = useExpiryLabel();
+  const cards = useMemo(() => selectCards(items), [items]);
+  const counts: Partial<Record<CategoryId, number>> = { cards: cards.length };
+  const expiring = useMemo(
+    () =>
+      cards
+        .filter((c) => {
+          const s = expiryStatus(c.data.expiry);
+          return s === 'soon' || s === 'expired';
+        })
+        .slice(0, 3),
+    [cards],
+  );
 
   // Pair categories into rows of two for the grid.
   const rows = useMemo(() => {
@@ -70,7 +91,7 @@ export default function HomeScreen() {
           {rows.map((row, i) => (
             <View key={i} style={styles.gridRow}>
               {row.map((c) => (
-                <CategoryTile key={c.id} category={c} wide={row.length === 1} />
+                <CategoryTile key={c.id} category={c} count={counts[c.id] ?? 0} wide={row.length === 1} />
               ))}
             </View>
           ))}
@@ -78,16 +99,44 @@ export default function HomeScreen() {
       </FadeIn>
 
       <FadeIn index={5} style={styles.block}>
-        <SectionHeader title={t('home.expiringSoon')} actionLabel={t('common.seeAll')} />
-        <GlassCard style={styles.expiring}>
-          <GradientIcon icon={CalendarClock} gradient="mint" size={44} />
-          <View style={styles.flex}>
-            <Text variant="bodyStrong">{t('home.expiringEmptyTitle')}</Text>
-            <Text variant="caption" tone="muted">
-              {t('home.expiringEmptyBody')}
-            </Text>
-          </View>
-        </GlassCard>
+        <SectionHeader title={t('home.expiringSoon')} />
+        {expiring.length === 0 ? (
+          <GlassCard style={styles.expiring}>
+            <GradientIcon icon={CalendarClock} gradient="mint" size={44} />
+            <View style={styles.flex}>
+              <Text variant="bodyStrong">{t('home.expiringEmptyTitle')}</Text>
+              <Text variant="caption" tone="muted">
+                {t('home.expiringEmptyBody')}
+              </Text>
+            </View>
+          </GlassCard>
+        ) : (
+          <GlassCard padding={0} style={styles.expiringList}>
+            {expiring.map((c, i) => {
+              const info = expiryLabel(c.data);
+              return (
+                <PressableScale
+                  key={c.id}
+                  onPress={() => router.push({ pathname: '/cards/[id]', params: { id: c.id } })}
+                  scaleTo={0.98}
+                  accessibilityLabel={cardTitle(c.data, t('cards.title'))}
+                  style={[styles.expiringRow, i > 0 && styles.rowDivider]}
+                >
+                  <CardSurface width={52} theme={c.data.theme} />
+                  <View style={styles.flex}>
+                    <Text variant="bodyStrong" numberOfLines={1}>
+                      {cardTitle(c.data, t('cards.title'))} •• {lastFour(c.data.number)}
+                    </Text>
+                    <Text variant="caption" tone={info?.status === 'expired' ? 'danger' : 'muted'}>
+                      {info?.label}
+                    </Text>
+                  </View>
+                  <ChevronRight size={18} color={colors.textFaint} strokeWidth={2.2} />
+                </PressableScale>
+              );
+            })}
+          </GlassCard>
+        )}
       </FadeIn>
 
       <FadeIn index={6} style={styles.block}>
@@ -118,6 +167,9 @@ const styles = StyleSheet.create({
   grid: { gap: spacing.md },
   gridRow: { flexDirection: 'row', gap: spacing.md },
   expiring: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  expiringList: { overflow: 'hidden' },
+  expiringRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.lg },
+  rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairlineStrong },
   flex: { flex: 1 },
   tip: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, padding: spacing.lg },
   tipLabel: { fontFamily: 'PlusJakartaSans_700Bold' },

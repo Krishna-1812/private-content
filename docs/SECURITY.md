@@ -56,8 +56,17 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - key wiping on lock;
 - a scan of **every byte** written to storage, proving no card number, name, CVV, note text or item type appears in plaintext.
 
+## Cards (Phase 3)
+
+- **Everything about a card** (number, CVV, PIN, name, notes, even its type) lives inside one encrypted item. The wallet only exists in memory while the vault is unlocked, and it's dropped the moment Hush locks.
+- **Masked by default.** Numbers show only the last four digits. The full number, CVV and card PIN appear only while you **press and hold**, and hide again as soon as you let go.
+- **Copy with auto-clear.** Copied values are wiped from the clipboard after 1 minute, unless you've copied something else since. On Android, copies are flagged *sensitive*, so the keyboard and system don't preview them.
+- **Card scanning is on-device.** The camera frames are read by Apple Vision (iOS) / ML Kit (Android) on the phone, then each image file is deleted immediately. Nothing is uploaded and no photo is kept. A number is only accepted if it passes the Luhn check. The CVV is never scanned.
+- **Reminders stay private.** Expiry and bill reminders are local notifications (no push server, and remote-notification capability is turned off). Their text mentions only the last 4 digits, never the bank, nickname or number.
+
 ## Known limits
 
 - iOS can't block screenshots the way Android's `FLAG_SECURE` does. Hush hides content in the app switcher and protects against screen recording where the OS allows it.
 - A 6-digit PIN has 1,000,000 combinations. Its strength comes from the device-bound key and the on-device lockouts, not the PIN alone.
+- iOS doesn't let apps set an expiry on clipboard items, and pauses timers in the background. If you copy a number and leave Hush, it's cleared the next time you return (or after a minute in Hush). Avoid copying while Universal Clipboard is on.
 - The lockout timer uses the device clock. Changing the clock could shorten a lockout, but it doesn't help with offline attacks, because those also need the device secret.

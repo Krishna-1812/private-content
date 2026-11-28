@@ -129,7 +129,7 @@ export function AuroraBackground() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
       <LinearGradient
         colors={['#F8FCFF', palette.canvas, palette.canvasDeep]}
         locations={[0, 0.5, 1]}

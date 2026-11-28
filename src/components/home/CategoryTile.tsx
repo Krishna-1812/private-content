@@ -23,7 +23,11 @@ export function CategoryTile({
 
   return (
     <PressableScale
-      onPress={() => router.push({ pathname: '/category/[id]', params: { id: category.id } })}
+      onPress={() =>
+        category.id === 'cards'
+          ? router.push('/cards')
+          : router.push({ pathname: '/category/[id]', params: { id: category.id } })
+      }
       scaleTo={0.95}
       accessibilityLabel={`${title}, ${countLabel}`}
       style={[styles.tile, wide && styles.wide]}

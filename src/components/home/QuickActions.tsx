@@ -28,7 +28,11 @@ export function QuickActions() {
       {ACTIONS.map((a) => (
         <PressableScale
           key={a.key}
-          onPress={() => router.push({ pathname: '/category/[id]', params: { id: a.category } })}
+          onPress={() =>
+            a.key === 'actionScanCard'
+              ? router.push('/cards/edit?scan=1')
+              : router.push({ pathname: '/category/[id]', params: { id: a.category } })
+          }
           scaleTo={0.9}
           accessibilityLabel={t(`home.${a.key}`)}
           style={styles.action}

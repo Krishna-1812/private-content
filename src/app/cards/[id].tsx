@@ -1,0 +1,344 @@
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { ChevronLeft, Copy, Hand, Pencil, Phone, RotateCw, Star, Trash2 } from 'lucide-react-native';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Linking, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { FlipCard } from '@/components/cards/FlipCard';
+import { PaymentCardArt, PaymentCardBack } from '@/components/cards/PaymentCardArt';
+import {
+  AuroraBackground,
+  Button,
+  Chip,
+  ConfirmDialog,
+  DetailRow,
+  FadeIn,
+  GlassCard,
+  IconButton,
+  PressableScale,
+  Text,
+  toast,
+} from '@/components/ui';
+import { NETWORKS, expiryEnd, formatCardNumber, parseExpiry } from '@/features/cards/cardNumber';
+import { cardTitle, isCardItem } from '@/features/cards/model';
+import { useExpiryLabel } from '@/features/cards/useExpiryLabel';
+import { findItem, useItems } from '@/features/vault/items';
+import { copySecret } from '@/lib/secureClipboard';
+import { haptics } from '@/lib/haptics';
+import { colors, layout, spacing } from '@/theme';
+
+export default function CardDetail() {
+  const { t, i18n } = useTranslation();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const items = useItems((s) => s.items);
+  const status = useItems((s) => s.status);
+  const put = useItems((s) => s.put);
+  const remove = useItems((s) => s.remove);
+  const expiryLabel = useExpiryLabel();
+
+  const [flipped, setFlipped] = useState(false);
+  const [holding, setHolding] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const item = findItem(items, id);
+  if (!item || !isCardItem(item)) {
+    if (status !== 'ready' || deleting) return <View style={styles.root} />;
+    return <Redirect href="/cards" />;
+  }
+  const card = item.data;
+  const network = card.network ? NETWORKS[card.network] : null;
+  const title = cardTitle(card, network?.label ?? t('cards.title'));
+  const cardWidth = Math.min(Math.min(width, layout.maxContentWidth) - spacing.gutter * 2, 380);
+  const expiry = expiryLabel(card);
+  const parsedExpiry = parseExpiry(card.expiry);
+  const kind = t(`cards.kind.${card.kind}`);
+
+  const copy = async (field: string, value: string) => {
+    await copySecret(value);
+    haptics.success();
+    toast(t('cards.copied', { field }), t('cards.clipboardClears'));
+  };
+
+  const toggleFavorite = async () => {
+    haptics.select();
+    await put({ ...item, favorite: !item.favorite });
+  };
+
+  const doDelete = async () => {
+    setDeleting(true);
+    await remove(item.id);
+    haptics.success();
+    toast(t('cards.deleted'));
+    router.back();
+  };
+
+  const numberMasked = `•••• •••• •••• ${card.number.slice(-4)}`;
+  const callSupport = () => void Linking.openURL(`tel:${card.supportPhone.replace(/[^\d+]/g, '')}`);
+
+  return (
+    <View style={styles.root}>
+      <AuroraBackground />
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.huge },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
+          <IconButton
+            icon={ChevronLeft}
+            accessibilityLabel={t('common.back')}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/cards'))}
+          />
+          <View style={styles.headerActions}>
+            <IconButton
+              icon={Star}
+              accessibilityLabel={item.favorite ? t('cards.unfavorite') : t('cards.favorite')}
+              color={item.favorite ? '#F2A93B' : undefined}
+              onPress={() => void toggleFavorite()}
+            />
+            <IconButton
+              icon={Pencil}
+              accessibilityLabel={t('cards.edit')}
+              onPress={() => router.push({ pathname: '/cards/edit', params: { id: item.id } })}
+            />
+          </View>
+        </View>
+
+        <FadeIn index={0} style={styles.titleBlock}>
+          <Text variant="display" numberOfLines={1}>
+            {title}
+          </Text>
+          <View style={styles.chips}>
+            <Chip label={kind} tone="accent" />
+            {network && <Chip label={network.label} tone="neutral" />}
+            {expiry && <Chip label={expiry.label} tone={expiry.tone} dot />}
+          </View>
+        </FadeIn>
+
+        <FadeIn index={1} style={styles.cardWrap}>
+          <FlipCard
+            width={cardWidth}
+            flipped={flipped}
+            onTap={() => setFlipped((f) => !f)}
+            onHoldChange={setHolding}
+            accessibilityLabel={title}
+            accessibilityHint={t('cards.tapToFlip')}
+            front={
+              <PaymentCardArt
+                width={cardWidth}
+                theme={card.theme}
+                bankName={card.issuer || card.nickname || network?.label || ''}
+                holder={card.holder || ' '}
+                number={card.number}
+                revealed={holding}
+                expiry={card.expiry || '—'}
+                network={card.network}
+                kind={kind}
+              />
+            }
+            back={
+              <PaymentCardBack
+                width={cardWidth}
+                theme={card.theme}
+                cvv={card.cvv}
+                revealed={holding}
+                hint={t('cards.holdToReveal').toUpperCase()}
+                network={card.network}
+              />
+            }
+          />
+          <View style={styles.gestureHint}>
+            <RotateCw size={13} color={colors.textMuted} strokeWidth={2.2} />
+            <Text variant="caption" tone="muted">
+              {t('cards.tapToFlip')}
+            </Text>
+            <Hand size={13} color={colors.textMuted} strokeWidth={2.2} />
+          </View>
+        </FadeIn>
+
+        <FadeIn index={2} style={styles.actions}>
+          <Button
+            label={t('cards.copy') + ' ' + t('cards.fieldNumber').toLowerCase()}
+            icon={Copy}
+            onPress={() => void copy(t('cards.fieldNumber'), card.number)}
+            style={styles.flex}
+          />
+          {card.supportPhone ? (
+            <PressableScale
+              onPress={callSupport}
+              accessibilityLabel={
+                card.issuer ? t('cards.callSupport', { issuer: card.issuer }) : t('cards.callSupportGeneric')
+              }
+              style={styles.callBtn}
+            >
+              <Phone size={20} color={colors.positive} strokeWidth={2.2} />
+            </PressableScale>
+          ) : null}
+        </FadeIn>
+
+        <FadeIn index={3}>
+          <GlassCard variant="strong" padding={0} style={styles.details}>
+            <DetailRow
+              label={t('cards.fieldNumber')}
+              value={formatCardNumber(card.number, card.network)}
+              masked={numberMasked}
+              mono
+              holdHint={t('cards.holdToReveal')}
+              onCopy={() => void copy(t('cards.fieldNumber'), card.number)}
+              copyLabel={t('cards.copy')}
+            />
+            {card.holder ? (
+              <DetailRow
+                label={t('cards.fieldHolder')}
+                value={card.holder}
+                onCopy={() => void copy(t('cards.fieldHolder'), card.holder)}
+                copyLabel={t('cards.copy')}
+              />
+            ) : null}
+            {card.expiry ? (
+              <DetailRow
+                label={t('cards.fieldExpiry')}
+                value={card.expiry}
+                mono
+                onCopy={() => void copy(t('cards.fieldExpiry'), card.expiry)}
+                copyLabel={t('cards.copy')}
+                accessory={
+                  parsedExpiry ? (
+                    <Text variant="caption" tone="muted">
+                      {t('cards.validThrough', {
+                        date: expiryEnd(parsedExpiry).toLocaleDateString(i18n.language, {
+                          day: 'numeric',
+                          month: 'long',
+                          year: 'numeric',
+                        }),
+                      })}
+                    </Text>
+                  ) : null
+                }
+              />
+            ) : null}
+            {card.cvv ? (
+              <DetailRow
+                label={t('cards.fieldCvv')}
+                value={card.cvv}
+                masked={'•'.repeat(card.cvv.length)}
+                mono
+                holdHint={t('cards.holdToReveal')}
+                onCopy={() => void copy(t('cards.fieldCvv'), card.cvv)}
+                copyLabel={t('cards.copy')}
+              />
+            ) : null}
+            {card.pin ? (
+              <DetailRow
+                label={t('cards.fieldPin')}
+                value={card.pin}
+                masked={'•'.repeat(card.pin.length)}
+                mono
+                holdHint={t('cards.holdToReveal')}
+              />
+            ) : null}
+            {card.kind === 'credit' && card.creditLimit ? (
+              <DetailRow label={t('cards.fieldLimit')} value={card.creditLimit} />
+            ) : null}
+            {card.kind === 'credit' && card.billDueDay ? (
+              <DetailRow label={t('cards.fieldDueDay')} value={t('cards.billDue', { day: card.billDueDay })} />
+            ) : null}
+            {card.supportPhone ? (
+              <DetailRow
+                label={t('cards.fieldPhone')}
+                value={card.supportPhone}
+                right={
+                  <PressableScale
+                    onPress={callSupport}
+                    haptic="select"
+                    scaleTo={0.88}
+                    accessibilityLabel={t('cards.callSupportGeneric')}
+                    style={styles.miniCall}
+                  >
+                    <Phone size={16} color={colors.positive} strokeWidth={2.2} />
+                  </PressableScale>
+                }
+              />
+            ) : null}
+            {card.notes ? <DetailRow label={t('cards.fieldNotes')} value={card.notes} last /> : null}
+          </GlassCard>
+        </FadeIn>
+
+        <FadeIn index={4} style={styles.footer}>
+          <Text variant="caption" tone="faint" align="center">
+            {t('cards.lastUpdated', {
+              date: new Date(item.updatedAt).toLocaleDateString(i18n.language, {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+              }),
+            })}
+          </Text>
+          <Button
+            label={t('cards.delete')}
+            icon={Trash2}
+            variant="danger"
+            onPress={() => setConfirmDelete(true)}
+            style={styles.delete}
+          />
+        </FadeIn>
+      </ScrollView>
+
+      <ConfirmDialog
+        visible={confirmDelete}
+        icon={Trash2}
+        title={t('cards.deleteTitle')}
+        body={t('cards.deleteBody')}
+        confirmLabel={t('common.delete')}
+        cancelLabel={t('common.cancel')}
+        destructive
+        loading={deleting}
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={() => void doDelete()}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.background },
+  content: {
+    paddingHorizontal: spacing.gutter,
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+  },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  headerActions: { flexDirection: 'row', gap: spacing.sm },
+  titleBlock: { marginTop: spacing.xl, gap: spacing.md },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  cardWrap: { alignItems: 'center', marginTop: spacing.xxl },
+  gestureHint: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.lg + 4 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xxl },
+  flex: { flex: 1 },
+  callBtn: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: 'rgba(61,219,177,0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  miniCall: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(61,219,177,0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  details: { marginTop: spacing.xxl, overflow: 'hidden' },
+  footer: { marginTop: spacing.xxl, gap: spacing.lg, alignItems: 'center' },
+  delete: { alignSelf: 'stretch' },
+});

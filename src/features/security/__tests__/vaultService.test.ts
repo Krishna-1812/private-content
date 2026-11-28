@@ -129,7 +129,7 @@ describe('Encrypted repository', () => {
 
     const items = await repo.list();
     expect(items.map((i) => i.type).sort()).toEqual(['card', 'note']);
-    expect(items.find((i) => i.type === 'card')!.data.number).toBe(secretNumber);
+    expect((items.find((i) => i.type === 'card')!.data as { number: string }).number).toBe(secretNumber);
 
     // Scan every byte stored in the database and the Keychain.
     const dbBytes = (await db.rawDump!()).map((b) => Buffer.from(b).toString('latin1')).join('\n');
@@ -152,7 +152,7 @@ describe('Encrypted repository', () => {
     await repo.put({ ...item, data: { body: 'v2' } });
     let items = await repo.list();
     expect(items).toHaveLength(1);
-    expect(items[0]!.data.body).toBe('v2');
+    expect((items[0]!.data as { body: string }).body).toBe('v2');
     await repo.remove(item.id);
     items = await repo.list();
     expect(items).toHaveLength(0);

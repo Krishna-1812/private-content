@@ -4,6 +4,8 @@
 
 Hush is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your cards, private photos, IDs, passwords, bank details, notes and emergency info in one place. It opens with Face ID in under two seconds, and it's offline by default.
 
+![Hush · Phase 3](docs/screens/phase-3.png)
+
 ![Hush · Phase 2](docs/screens/phase-2.png)
 
 ![Hush · Phase 1](docs/screens/phase-1.png)
@@ -18,8 +20,8 @@ Hush is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your
 |---|---|---|
 | 1 | Foundation & Hush design system | ✅ Done |
 | 2 | Security core: encryption, onboarding, PIN + Face ID, Recovery Kit | ✅ Done |
-| 3 | Cards wallet | ⏳ Next |
-| 4 | Private Photos & Videos I | |
+| 3 | Cards wallet: scan, flip, hold-to-reveal, reminders | ✅ Done |
+| 4 | Private Photos & Videos I | ⏳ Next |
 | 5 | Private Photos & Videos II | |
 | 6 | IDs & Documents | |
 | 7 | Passwords, Logins & Bank/Finance | |
@@ -46,7 +48,7 @@ Hush is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your
    npx expo start --go
    ```
 
-3. Scan the QR code with the iPhone **Camera**. Everything works except Face ID, which Expo Go can't provide (Hush tells you so and uses your PIN).
+3. Scan the QR code with the iPhone **Camera**. Everything works except Face ID and card scanning, which need the native Hush build (Hush tells you so: it uses your PIN, and you type card details).
 
 ### Option B: the real Hush app on your iPhone (development build, with Face ID)
 
@@ -85,6 +87,8 @@ This installs a private build of Hush, signed with your Apple Developer account.
    ```
 
 You only need to rebuild (step 5) when a phase adds new native modules. Every phase summary will say so.
+
+> **Phase 3 needs a rebuild.** It adds the camera, on-device text recognition (card scanning), notifications (reminders) and the clipboard. Run step 5 again, then reinstall Hush from the new QR code.
 
 ## Scripts
 

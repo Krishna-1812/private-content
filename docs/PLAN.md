@@ -172,7 +172,7 @@ Each phase ends with: working code on the branch, tests/typecheck/lint passing, 
 - Encrypted SQLite store + repository layer.
 - **First EAS development build on your iPhone.**
 
-### Phase 3 — Cards wallet
+### Phase 3 — Cards wallet ✅
 - Card templates & types, add/edit flow with live 3D card preview, network detection + Luhn.
 - Stacked wallet with spring physics, card detail with 3D flip, hold-to-reveal, copy + auto-clear.
 - Camera card scanning (on-device OCR). Expiry & due-date reminders.

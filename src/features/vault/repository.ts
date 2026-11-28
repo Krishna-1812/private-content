@@ -7,7 +7,7 @@ import type { VaultSession } from '@/features/security/vaultService';
  * A vault item. `type` and `data` are encrypted together, so the database
  * never reveals what kind of thing an item is.
  */
-export interface VaultItem<T = Record<string, unknown>> {
+export interface VaultItem<T = unknown> {
   id: string;
   type: string;
   data: T;
