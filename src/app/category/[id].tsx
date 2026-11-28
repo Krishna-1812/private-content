@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { Chip, EmptyState, FadeIn, Screen } from '@/components/ui';
-import { CATEGORIES, isCategoryId } from '@/features/vault/categories';
+import { CATEGORIES, CATEGORY_ROUTES, isCategoryId } from '@/features/vault/categories';
 import { spacing } from '@/theme';
 
 export default function CategoryScreen() {
@@ -11,9 +11,8 @@ export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
   if (!isCategoryId(id)) return <Redirect href="/" />;
-  if (id === 'cards') return <Redirect href="/cards" />;
-  if (id === 'photos') return <Redirect href="/photos" />;
-  if (id === 'ids') return <Redirect href="/docs" />;
+  const route = CATEGORY_ROUTES[id];
+  if (route) return <Redirect href={route} />;
   const category = CATEGORIES[id];
 
   return (

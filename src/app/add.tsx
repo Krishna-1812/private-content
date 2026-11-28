@@ -19,6 +19,8 @@ export default function AddSheet() {
       if (id === 'cards') router.push('/cards/edit');
       else if (id === 'photos') void startPhotoImport();
       else if (id === 'ids') router.push('/docs/new');
+      else if (id === 'passwords') router.push('/passwords/new');
+      else if (id === 'bank') router.push('/bank/edit');
       else router.push({ pathname: '/category/[id]', params: { id } });
     }, 50);
   };

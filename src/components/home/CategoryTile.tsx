@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { GradientIcon, PressableScale, Text } from '@/components/ui';
-import type { CategoryDefinition } from '@/features/vault/categories';
+import { CATEGORY_ROUTES, type CategoryDefinition } from '@/features/vault/categories';
 import { colors, radii, shadows, spacing } from '@/theme';
 
 export function CategoryTile({
@@ -23,15 +23,11 @@ export function CategoryTile({
 
   return (
     <PressableScale
-      onPress={() =>
-        category.id === 'cards'
-          ? router.push('/cards')
-          : category.id === 'photos'
-            ? router.push('/photos')
-            : category.id === 'ids'
-              ? router.push('/docs')
-              : router.push({ pathname: '/category/[id]', params: { id: category.id } })
-      }
+      onPress={() => {
+        const route = CATEGORY_ROUTES[category.id];
+        if (route) router.push(route);
+        else router.push({ pathname: '/category/[id]', params: { id: category.id } });
+      }}
       scaleTo={0.95}
       accessibilityLabel={`${title}, ${countLabel}`}
       style={[styles.tile, wide && styles.wide]}

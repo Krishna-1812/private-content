@@ -190,7 +190,7 @@ Each phase ends with: working code on the branch, tests/typecheck/lint passing, 
 - Global + India templates, document scanner, front/back, PDF import & viewer.
 - Expiry reminders, **Show mode**.
 
-### Phase 7 — Passwords, Logins & Bank/Finance
+### Phase 7 — Passwords, Logins & Bank/Finance ✅
 - Logins, Wi-Fi (QR share), 2FA recovery codes, seed phrases, licences.
 - Generator, strength meter, weak/reused insights, opt-in breach check.
 - Bank accounts with IFSC/SWIFT/UPI, "share bank details" composer.

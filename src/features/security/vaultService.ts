@@ -32,9 +32,11 @@ export interface SecurityPrefs {
   /** 0 = lock immediately when Hush leaves the screen. */
   autoLockMs: number;
   biometricsEnabled: boolean;
+  /** Opt-in: allow the k-anonymous Have I Been Pwned password check (the only online feature so far). */
+  breachCheck: boolean;
 }
 
-export const DEFAULT_PREFS: SecurityPrefs = { autoLockMs: 0, biometricsEnabled: false };
+export const DEFAULT_PREFS: SecurityPrefs = { autoLockMs: 0, biometricsEnabled: false, breachCheck: false };
 
 export type PinUnlockResult =
   | { ok: true; session: VaultSession }

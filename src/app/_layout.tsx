@@ -117,6 +117,16 @@ export default function RootLayout() {
             options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#000' } }}
           />
           <Stack.Screen name="photos/storage" />
+          <Stack.Screen name="passwords/index" />
+          <Stack.Screen name="passwords/[id]" />
+          <Stack.Screen name="passwords/new" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="passwords/edit" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="passwords/generator" />
+          <Stack.Screen name="passwords/insights" />
+          <Stack.Screen name="bank/index" />
+          <Stack.Screen name="bank/[id]" />
+          <Stack.Screen name="bank/edit" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="bank/share" />
           <Stack.Screen name="docs/index" />
           <Stack.Screen name="docs/[id]" />
           <Stack.Screen name="docs/new" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />

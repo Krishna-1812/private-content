@@ -38,3 +38,12 @@ export const CATEGORY_LIST: CategoryDefinition[] = CATEGORY_IDS.map((id) => CATE
 export function isCategoryId(value: unknown): value is CategoryId {
   return typeof value === 'string' && (CATEGORY_IDS as readonly string[]).includes(value);
 }
+
+/** Where each section's screen lives (sections still to come use the generic category screen). */
+export const CATEGORY_ROUTES: Partial<Record<CategoryId, '/cards' | '/photos' | '/docs' | '/passwords' | '/bank'>> = {
+  cards: '/cards',
+  photos: '/photos',
+  ids: '/docs',
+  passwords: '/passwords',
+  bank: '/bank',
+};

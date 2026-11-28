@@ -26,6 +26,8 @@ import { useExpiryLabel } from '@/features/cards/useExpiryLabel';
 import { TemplateBadge } from '@/components/docs/TemplateBadge';
 import { useDocExpiryLabel } from '@/components/docs/useDocExpiry';
 import { docExpiry, selectDocs } from '@/features/docs/model';
+import { isBankItem } from '@/features/bank/model';
+import { isSecretItem } from '@/features/passwords/model';
 import { isPhotoItem } from '@/features/photos/model';
 import { CATEGORY_LIST, type CategoryId } from '@/features/vault/categories';
 import { useItems } from '@/features/vault/items';
@@ -43,7 +45,15 @@ export default function HomeScreen() {
   const photoCount = useMemo(() => items.filter(isPhotoItem).length, [items]);
   const docs = useMemo(() => selectDocs(items), [items]);
   const docLabel = useDocExpiryLabel();
-  const counts: Partial<Record<CategoryId, number>> = { cards: cards.length, photos: photoCount, ids: docs.length };
+  const secretCount = useMemo(() => items.filter(isSecretItem).length, [items]);
+  const bankCount = useMemo(() => items.filter(isBankItem).length, [items]);
+  const counts: Partial<Record<CategoryId, number>> = {
+    cards: cards.length,
+    photos: photoCount,
+    ids: docs.length,
+    passwords: secretCount,
+    bank: bankCount,
+  };
   const expiring = useMemo(
     () =>
       cards

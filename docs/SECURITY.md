@@ -60,6 +60,8 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - items in Recently Deleted are erased after 30 days, and restoring works;
 - document scans and PDFs are stored encrypted, removed attachments and unsaved scans are erased, and document reminders never contain the number, owner or title;
 - Aadhaar (Verhoeff), PAN, passport, voter ID and vehicle number checks;
+- the password generator, strength estimator and weak/reused/old insights; the breach check sends only a 5-character hash prefix;
+- IFSC, SWIFT, IBAN (mod-97) and UPI checks, and shared bank text never containing net banking details or notes;
 - imports leave no plaintext copies behind and stop cleanly (with nothing half-written) when the vault locks.
 
 ## Cards (Phase 3)
@@ -97,10 +99,22 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - **Reminders** name only the kind of document ("Your Passport expires in 30 days"), never its number, the owner or your own name for it.
 - **Leftover files are collected.** Scans added to a document that was never saved (or left by a crash) are erased the next time the vault opens.
 
+## Passwords & bank details (Phase 7)
+
+- **Generated passwords** use the OS's cryptographically secure random source, with unbiased selection. Memorable passphrases come from the 2048-word BIP39 list (11 bits per word).
+- **Strength and health are worked out on the phone.** Weak, reused and old passwords are found locally; nothing is sent anywhere.
+- **The breach check is off until you turn it on**, and it only runs when you tap "Check now". It uses Have I Been Pwned's k-anonymity range API: Hush sends only the first 5 characters of each password's SHA-1 hash (with response padding on), and compares the rest on the phone. The password, its full hash, your usernames and the sites are never sent. It's the only feature in Hush that uses the internet.
+- **Seed phrases are never copied to the clipboard.** The words are hidden until you press and hold, and are checked against the BIP39 word list and checksum when you add them.
+- **2FA backup codes** can be copied one at a time (auto-cleared after a minute) and marked as used.
+- **Wi-Fi QR codes** are drawn on the phone and never leave it.
+- **Sharing bank details** sends only the fields you tick, as plain text, and always asks first. Net banking IDs, passwords, customer IDs and notes are never included. The UPI "pay me" QR contains only your UPI ID and name.
+- **Previous passwords** (the last 5) stay inside the encrypted item, so a change can be undone.
+
 ## Known limits
 
 - iOS can't block screenshots the way Android's `FLAG_SECURE` does. Hush hides content in the app switcher and protects against screen recording where the OS allows it.
 - A 6-digit PIN has 1,000,000 combinations. Its strength comes from the device-bound key and the on-device lockouts, not the PIN alone.
 - iOS doesn't let apps set an expiry on clipboard items, and pauses timers in the background. If you copy a number and leave Hush, it's cleared the next time you return (or after a minute in Hush). Avoid copying while Universal Clipboard is on.
 - Hush can't stop other apps or the OS from keeping their own copies (e.g. a photo shared in a chat, or iCloud Photos copies on other devices). Removing the original from this phone's gallery also removes it from iCloud Photos if that's on.
+- Hush can't fill passwords into other apps yet (iOS Password AutoFill needs a separate app extension, planned for later). Copy and paste uses the auto-clearing clipboard.
 - The lockout timer uses the device clock. Changing the clock could shorten a lockout, but it doesn't help with offline attacks, because those also need the device secret.
