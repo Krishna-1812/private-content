@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuroraBackground, FadeIn, GradientIcon, IconButton, PressableScale, Text } from '@/components/ui';
+import { startPhotoImport } from '@/features/photos/startImport';
 import { CATEGORY_LIST } from '@/features/vault/categories';
 import { colors, radii, shadows, spacing } from '@/theme';
 
@@ -16,6 +17,7 @@ export default function AddSheet() {
     router.back();
     setTimeout(() => {
       if (id === 'cards') router.push('/cards/edit');
+      else if (id === 'photos') void startPhotoImport();
       else router.push({ pathname: '/category/[id]', params: { id } });
     }, 50);
   };

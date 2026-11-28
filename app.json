@@ -71,6 +71,19 @@
           "color": "#2D93E8",
           "enableRemoteNotifications": false
         }
+      ],
+      "expo-image",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Hush asks for access only to remove the originals of photos you've moved into your encrypted vault.",
+          "savePhotosPermission": "Hush saves a photo back to your library only when you choose to export it.",
+          "isAccessMediaLocationEnabled": false,
+          "preventAutomaticLimitedAccessAlert": true,
+          "granularPermissions": [
+            "photo"
+          ]
+        }
       ]
     ],
     "experiments": {

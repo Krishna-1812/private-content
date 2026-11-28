@@ -91,6 +91,23 @@ export default function RootLayout() {
             name="cards/scan"
             options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#06101A' } }}
           />
+          <Stack.Screen name="photos/album/[id]" />
+          <Stack.Screen
+            name="photos/album-edit"
+            options={{ presentation: 'modal', contentStyle: { backgroundColor: colors.background } }}
+          />
+          <Stack.Screen
+            name="photos/import"
+            options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }}
+          />
+          <Stack.Screen
+            name="photos/viewer"
+            options={{
+              presentation: 'transparentModal',
+              animation: 'fade',
+              contentStyle: { backgroundColor: 'transparent' },
+            }}
+          />
           <Stack.Screen name="design-kit" />
           <Stack.Screen name="security/index" />
           <Stack.Screen name="security/change-pin" />

@@ -26,7 +26,9 @@ export function CategoryTile({
       onPress={() =>
         category.id === 'cards'
           ? router.push('/cards')
-          : router.push({ pathname: '/category/[id]', params: { id: category.id } })
+          : category.id === 'photos'
+            ? router.push('/photos')
+            : router.push({ pathname: '/category/[id]', params: { id: category.id } })
       }
       scaleTo={0.95}
       accessibilityLabel={`${title}, ${countLabel}`}

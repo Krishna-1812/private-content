@@ -54,7 +54,9 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - the lockout schedule;
 - biometric invalidation;
 - key wiping on lock;
-- a scan of **every byte** written to storage, proving no card number, name, CVV, note text or item type appears in plaintext.
+- a scan of **every byte** written to storage, proving no card number, name, CVV, note text or item type appears in plaintext;
+- encrypted photo files: wrong key, wrong file, flipped bits, swapped, dropped or duplicated chunks are all rejected, and no photo bytes appear in storage;
+- imports leave no plaintext copies behind and stop cleanly (with nothing half-written) when the vault locks.
 
 ## Cards (Phase 3)
 
@@ -64,9 +66,19 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - **Card scanning is on-device.** The camera frames are read by Apple Vision (iOS) / ML Kit (Android) on the phone, then each image file is deleted immediately. Nothing is uploaded and no photo is kept. A number is only accepted if it passes the Luhn check. The CVV is never scanned.
 - **Reminders stay private.** Expiry and bill reminders are local notifications (no push server, and remote-notification capability is turned off). Their text mentions only the last 4 digits, never the bank, nickname or number.
 
+## Private photos (Phase 4)
+
+- **Every photo has its own key.** Each photo gets a random 256-bit key, stored only inside its encrypted vault record. Its files (original, a screen-sized copy and a thumbnail) are encrypted with AES-256-GCM using the phone's built-in crypto (CryptoKit on iPhone). A self-test at startup proves the native engine and the JavaScript fallback read and write exactly the same format.
+- **Chunked files.** Files are split into 768 KB chunks, each sealed on its own. Every chunk is bound to its file, its position and whether it's the last one, so swapping, reordering, dropping or truncating chunks makes decryption fail. File names are random and reveal nothing.
+- **Plaintext never sits on disk.** The picker's copy and the resized copies are deleted the moment they're encrypted. Any leftovers from an interrupted import are swept at startup and after every import. Decrypted images are shown from memory only (never cached to disk) and are wiped the instant Hush locks.
+- **Safe interruptions.** A file is written under a temporary name and only renamed once complete. If Hush locks mid-import, the import stops and the photo in progress is discarded; photos already secured stay safe.
+- **Removing originals.** Hush asks for photo-library access only when you choose to remove the originals, and the OS asks you to confirm. On iPhone, removed photos stay in "Recently Deleted" for 30 days; Hush shows how to empty it.
+- **Backups.** Encrypted photos live in the app's Documents folder, so an iCloud/device backup includes them, still encrypted. They can only be opened with your PIN on this phone or with your Recovery Kit.
+
 ## Known limits
 
 - iOS can't block screenshots the way Android's `FLAG_SECURE` does. Hush hides content in the app switcher and protects against screen recording where the OS allows it.
 - A 6-digit PIN has 1,000,000 combinations. Its strength comes from the device-bound key and the on-device lockouts, not the PIN alone.
 - iOS doesn't let apps set an expiry on clipboard items, and pauses timers in the background. If you copy a number and leave Hush, it's cleared the next time you return (or after a minute in Hush). Avoid copying while Universal Clipboard is on.
+- Hush can't stop other apps or the OS from keeping their own copies (e.g. a photo shared in a chat, or iCloud Photos copies on other devices). Removing the original from this phone's gallery also removes it from iCloud Photos if that's on.
 - The lockout timer uses the device clock. Changing the clock could shorten a lockout, but it doesn't help with offline attacks, because those also need the device secret.

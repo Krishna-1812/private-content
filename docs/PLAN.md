@@ -177,7 +177,7 @@ Each phase ends with: working code on the branch, tests/typecheck/lint passing, 
 - Stacked wallet with spring physics, card detail with 3D flip, hold-to-reveal, copy + auto-clear.
 - Camera card scanning (on-device OCR). Expiry & due-date reminders.
 
-### Phase 4 — Private Photos & Videos I
+### Phase 4 — Private Photos & Videos I ✅
 - Chunked encrypted media store, encrypted thumbnails.
 - Import from gallery with progress → **offer to delete originals** → Recently Deleted guide.
 - Albums, grid, full-screen viewer with gestures.

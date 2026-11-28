@@ -23,6 +23,7 @@ import {
 import { expiryStatus, lastFour } from '@/features/cards/cardNumber';
 import { cardTitle, selectCards } from '@/features/cards/model';
 import { useExpiryLabel } from '@/features/cards/useExpiryLabel';
+import { isPhotoItem } from '@/features/photos/model';
 import { CATEGORY_LIST, type CategoryId } from '@/features/vault/categories';
 import { useItems } from '@/features/vault/items';
 import { useSession } from '@/features/security/session';
@@ -36,7 +37,8 @@ export default function HomeScreen() {
   const items = useItems((s) => s.items);
   const expiryLabel = useExpiryLabel();
   const cards = useMemo(() => selectCards(items), [items]);
-  const counts: Partial<Record<CategoryId, number>> = { cards: cards.length };
+  const photoCount = useMemo(() => items.filter(isPhotoItem).length, [items]);
+  const counts: Partial<Record<CategoryId, number>> = { cards: cards.length, photos: photoCount };
   const expiring = useMemo(
     () =>
       cards
