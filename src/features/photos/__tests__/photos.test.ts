@@ -1,7 +1,14 @@
 import type { VaultItem } from '@/features/vault/repository';
 
 import {
+  expiredTrash,
+  exportName,
+  extensionFor,
   formatBytes,
+  formatDuration,
+  libraryStats,
+  selectTrash,
+  trashDaysLeft,
   groupByMonth,
   isPhotoItem,
   parseExifDate,
@@ -122,5 +129,44 @@ describe('renditions', () => {
     expect(needsDisplayCopy(1200, 900, 'image/jpeg')).toBe(false);
     expect(needsDisplayCopy(1200, 900, 'image/heic')).toBe(true);
     expect(fitDisplay(4032, 3024)).toEqual({ width: 2560, height: 1920 });
+  });
+});
+
+describe('trash, videos and stats', () => {
+  const DAY = 24 * 3600 * 1000;
+  const now = new Date(2026, 10, 28, 12).getTime();
+
+  it('keeps trashed items out of the library and counts down 30 days', () => {
+    const items = [photo('a', 1), photo('b', 2, { trashedAt: now - 3 * DAY }), photo('c', 3, { trashedAt: now - 31 * DAY })];
+    expect(selectPhotos(items).map((p) => p.id)).toEqual(['a']);
+    expect(selectTrash(items).map((p) => p.id)).toEqual(['b', 'c']);
+    expect(trashDaysLeft(now - 3 * DAY, now)).toBe(27);
+    expect(trashDaysLeft(now - 31 * DAY, now)).toBe(0);
+    expect(expiredTrash(items, now).map((p) => p.id)).toEqual(['c']);
+  });
+
+  it('has a Videos smart album and library stats', () => {
+    const items = [
+      photo('a', 1),
+      photo('v', 2, { kind: 'video', original: ref('vo', 5000), display: ref('vd', 200), durationMs: 12_000 }),
+      photo('t', 3, { trashedAt: now }),
+    ];
+    expect(photosIn('videos', selectPhotos(items)).map((p) => p.id)).toEqual(['v']);
+    const s = libraryStats(items);
+    expect(s.photos).toEqual({ count: 1, bytes: 1050 });
+    expect(s.videos).toEqual({ count: 1, bytes: 5250 });
+    expect(s.trash.count).toBe(1);
+    expect(s.total).toBe(1050 + 5250 + 1050);
+  });
+
+  it('formats durations and export names', () => {
+    expect(formatDuration(72_000)).toBe('1:12');
+    expect(formatDuration(3_723_000)).toBe('1:02:03');
+    expect(formatDuration(null)).toBe('0:00');
+    const base = photo('a', new Date(2026, 0, 2, 3, 4, 5).getTime()).data;
+    expect(exportName({ ...base, name: 'IMG_1.HEIC' })).toBe('IMG_1.HEIC');
+    expect(exportName({ ...base, name: '../../etc/passwd' })).toBe('etcpasswd.jpg');
+    expect(exportName(base)).toBe('Hush-20260102-030405.jpg');
+    expect(extensionFor('video/quicktime')).toBe('mov');
   });
 });

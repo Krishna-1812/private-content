@@ -31,7 +31,9 @@ export function QuickActions() {
           onPress={() =>
             a.key === 'actionScanCard'
               ? router.push('/cards/edit?scan=1')
-              : router.push({ pathname: '/category/[id]', params: { id: a.category } })
+              : a.key === 'actionPrivateCamera'
+                ? router.push('/photos/camera')
+                : router.push({ pathname: '/category/[id]', params: { id: a.category } })
           }
           scaleTo={0.9}
           accessibilityLabel={t(`home.${a.key}`)}

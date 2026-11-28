@@ -1,5 +1,14 @@
 import { router } from 'expo-router';
-import { FolderPlus, ImagePlus, Lock, ShieldCheck, Trash2, type LucideIcon } from 'lucide-react-native';
+import {
+  Camera,
+  ChevronRight,
+  HardDrive,
+  ImagePlus,
+  Lock,
+  ShieldCheck,
+  Trash2,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -24,9 +33,11 @@ import { useImport } from '@/features/photos/importer';
 import {
   albumCover,
   formatBytes,
+  libraryStats,
   photosIn,
   selectAlbums,
   selectPhotos,
+  selectTrash,
   totalPhotoBytes,
 } from '@/features/photos/model';
 import { startPhotoImport } from '@/features/photos/startImport';
@@ -55,7 +66,19 @@ function EmptyPhotos() {
         <Text variant="body" tone="secondary" align="center" style={styles.body}>
           {t('categoryEmpty.photos.body')}
         </Text>
-        <Button label={t('photos.import')} icon={ImagePlus} onPress={() => void startPhotoImport()} style={styles.cta} />
+        <Button
+          label={t('photos.import')}
+          icon={ImagePlus}
+          onPress={() => void startPhotoImport()}
+          style={styles.cta}
+        />
+        <Button
+          label={t('photos.camera.title')}
+          icon={Camera}
+          variant="secondary"
+          onPress={() => router.push('/photos/camera')}
+          style={[styles.cta, styles.ctaSecond]}
+        />
       </FadeIn>
       <FadeIn index={3}>
         <GlassCard variant="strong" style={styles.how}>
@@ -94,7 +117,11 @@ function ImportBanner() {
   if (phase !== 'running') return null;
   return (
     <FadeIn index={0} style={styles.block}>
-      <PressableScale onPress={() => router.push('/photos/import')} scaleTo={0.98} accessibilityLabel={t('photos.securingTap')}>
+      <PressableScale
+        onPress={() => router.push('/photos/import')}
+        scaleTo={0.98}
+        accessibilityLabel={t('photos.securingTap')}
+      >
         <GlassCard variant="strong" style={styles.banner}>
           <ProgressRing size={44} stroke={5} progress={(done + current) / Math.max(1, total)}>
             <Lock size={15} color={colors.accentDeep} strokeWidth={2.4} />
@@ -120,15 +147,29 @@ export default function PhotosScreen() {
   const photos = useMemo(() => selectPhotos(items), [items]);
   const albums = useMemo(() => selectAlbums(items), [items]);
   const tile = useTileSize();
-  const albumWidth = Math.min(150, Math.round((Math.min(width, 560) - spacing.gutter * 2 - spacing.md * 2) / 2.4));
+  const albumWidth = Math.min(
+    150,
+    Math.round((Math.min(width, 560) - spacing.gutter * 2 - spacing.md * 2) / 2.4),
+  );
 
   const favorites = useMemo(() => photosIn('favorites', photos), [photos]);
+  const videos = useMemo(() => photosIn('videos', photos), [photos]);
+  const trash = useMemo(() => selectTrash(items), [items]);
+  const stats = useMemo(() => libraryStats(items), [items]);
   const recent = photos.slice(0, RECENT_LIMIT);
 
   const headerRight = (
     <View style={styles.headerActions}>
-      <IconButton icon={FolderPlus} accessibilityLabel={t('photos.newAlbum')} onPress={() => router.push('/photos/album-edit')} />
-      <IconButton icon={ImagePlus} accessibilityLabel={t('photos.import')} onPress={() => void startPhotoImport()} />
+      <IconButton
+        icon={Camera}
+        accessibilityLabel={t('photos.camera.title')}
+        onPress={() => router.push('/photos/camera')}
+      />
+      <IconButton
+        icon={ImagePlus}
+        accessibilityLabel={t('photos.import')}
+        onPress={() => void startPhotoImport()}
+      />
     </View>
   );
 
@@ -139,12 +180,19 @@ export default function PhotosScreen() {
   return (
     <Screen withTabBar title={t('photos.title')} subtitle={subtitle} headerRight={headerRight}>
       <ImportBanner />
-      {status !== 'ready' ? null : photos.length === 0 && albums.length === 0 && !importing ? (
+      {status !== 'ready' ? null : photos.length === 0 &&
+        albums.length === 0 &&
+        trash.length === 0 &&
+        !importing ? (
         <EmptyPhotos />
       ) : (
         <>
           <FadeIn index={1}>
-            <SectionHeader title={t('photos.albums')} actionLabel={t('photos.newAlbum')} onAction={() => router.push('/photos/album-edit')} />
+            <SectionHeader
+              title={t('photos.albums')}
+              actionLabel={t('photos.newAlbum')}
+              onAction={() => router.push('/photos/album-edit')}
+            />
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -169,6 +217,17 @@ export default function PhotosScreen() {
                 width={albumWidth}
                 onPress={() => router.push({ pathname: '/photos/album/[id]', params: { id: 'favorites' } })}
               />
+              {videos.length > 0 && (
+                <AlbumCard
+                  kind="videos"
+                  title={t('photos.videos')}
+                  subtitle={t('photos.storage.items', { count: videos.length })}
+                  theme="ocean"
+                  cover={videos[0] ?? null}
+                  width={albumWidth}
+                  onPress={() => router.push({ pathname: '/photos/album/[id]', params: { id: 'videos' } })}
+                />
+              )}
               {albums.map((a) => {
                 const inAlbum = photosIn(a.id, photos);
                 return (
@@ -183,7 +242,11 @@ export default function PhotosScreen() {
                   />
                 );
               })}
-              <NewAlbumCard width={albumWidth} label={t('photos.newAlbum')} onPress={() => router.push('/photos/album-edit')} />
+              <NewAlbumCard
+                width={albumWidth}
+                label={t('photos.newAlbum')}
+                onPress={() => router.push('/photos/album-edit')}
+              />
             </ScrollView>
           </FadeIn>
 
@@ -202,6 +265,7 @@ export default function PhotosScreen() {
                     size={tile}
                     radius={10}
                     onPress={() => openViewer('all', p)}
+                    onLongPress={() => router.push({ pathname: '/photos/album/[id]', params: { id: 'all' } })}
                     accessibilityLabel={new Date(p.data.takenAt).toLocaleDateString()}
                   />
                 ))}
@@ -209,7 +273,43 @@ export default function PhotosScreen() {
             </FadeIn>
           )}
 
-          <FadeIn index={3} style={styles.note}>
+          <FadeIn index={3}>
+            <SectionHeader title={t('photos.library')} />
+            <GlassCard variant="strong" padding={0}>
+              <PressableScale
+                onPress={() => router.push({ pathname: '/photos/album/[id]', params: { id: 'trash' } })}
+                scaleTo={0.98}
+                accessibilityLabel={t('photos.trash.title')}
+                style={styles.libRow}
+              >
+                <GradientIcon icon={Trash2} gradient="notes" size={38} radius={13} />
+                <Text variant="bodyStrong" style={styles.flex}>
+                  {t('photos.trash.title')}
+                </Text>
+                <Text variant="callout" tone="muted">
+                  {trash.length}
+                </Text>
+                <ChevronRight size={18} color={colors.textFaint} strokeWidth={2.2} />
+              </PressableScale>
+              <PressableScale
+                onPress={() => router.push('/photos/storage')}
+                scaleTo={0.98}
+                accessibilityLabel={t('photos.storage.title')}
+                style={[styles.libRow, styles.libDivider]}
+              >
+                <GradientIcon icon={HardDrive} gradient="mint" size={38} radius={13} />
+                <Text variant="bodyStrong" style={styles.flex}>
+                  {t('photos.storage.title')}
+                </Text>
+                <Text variant="callout" tone="muted">
+                  {formatBytes(stats.total)}
+                </Text>
+                <ChevronRight size={18} color={colors.textFaint} strokeWidth={2.2} />
+              </PressableScale>
+            </GlassCard>
+          </FadeIn>
+
+          <FadeIn index={4} style={styles.note}>
             <ShieldCheck size={14} color={colors.positive} strokeWidth={2.4} />
             <Text variant="caption" tone="muted" align="center">
               {t('photos.privacyNote')}
@@ -229,13 +329,27 @@ const styles = StyleSheet.create({
   copy: { alignItems: 'center', marginTop: spacing.lg },
   body: { marginTop: spacing.sm, marginBottom: spacing.xxl, maxWidth: 330 },
   cta: { minWidth: 240 },
+  ctaSecond: { marginTop: spacing.md },
+  libRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+  },
+  libDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(14,42,63,0.1)' },
   how: { marginTop: spacing.xxxl, gap: spacing.lg },
   howRow: { flexDirection: 'row', gap: spacing.sm },
   howStep: { flex: 1, alignItems: 'center', gap: spacing.xs },
   howTitle: { marginTop: spacing.xs },
-  note: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, marginTop: spacing.xxl },
+  note: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    marginTop: spacing.xxl,
+  },
   albumScroll: { marginHorizontal: -spacing.gutter, marginBottom: spacing.xl },
   albums: { paddingHorizontal: spacing.gutter, gap: spacing.md, paddingVertical: spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GRID_GAP },
 });
-

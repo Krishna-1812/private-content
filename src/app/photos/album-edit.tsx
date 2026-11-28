@@ -138,7 +138,12 @@ export default function AlbumEditScreen() {
                   style={[styles.ring, selected && styles.ringOn]}
                 >
                   <View style={styles.swatch}>
-                    <LinearGradient colors={ALBUM_THEMES[n]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+                    <LinearGradient
+                      colors={ALBUM_THEMES[n]}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={StyleSheet.absoluteFill}
+                    />
                     {selected && (
                       <View>
                         <Check size={18} color="#FFFFFF" strokeWidth={3} />
@@ -199,7 +204,14 @@ const styles = StyleSheet.create({
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   ring: { padding: 3, borderRadius: 30, borderWidth: 2, borderColor: 'transparent' },
   ringOn: { borderColor: '#3BA8F5' },
-  swatch: { width: 46, height: 46, borderRadius: 23, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  swatch: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   delete: { marginTop: spacing.xl, alignSelf: 'center' },
   footer: { paddingHorizontal: spacing.gutter, paddingTop: spacing.md },
 });

@@ -1,7 +1,9 @@
 import { selectCards } from '@/features/cards/model';
 import { wireCardReminders } from '@/features/cards/reminderSync';
 import { sweepPlaintextCaches } from '@/features/media/sources';
+import { sweepTempFiles } from '@/features/media/tempFiles';
 import { useImport } from '@/features/photos/importer';
+import { purgeExpiredTrash } from '@/features/photos/library';
 import { wirePhotoCacheToSession } from '@/features/photos/photoCache';
 import { useSession } from '@/features/security/session';
 
@@ -12,9 +14,17 @@ export function bootstrapVaultData() {
   wireItemsToSession();
   wirePhotoCacheToSession();
   // Plaintext copies left by an interrupted import never survive a restart.
-  sweepPlaintextCaches();
+  sweepPlaintextCaches({ includeCamera: true });
+  sweepTempFiles();
   useSession.subscribe((state, prev) => {
-    if (state.lockEpoch !== prev.lockEpoch && useImport.getState().phase !== 'running') useImport.getState().reset();
+    if (state.lockEpoch === prev.lockEpoch) return;
+    // Locked: drop decrypted playback/export copies and the import preview.
+    sweepTempFiles();
+    if (useImport.getState().phase !== 'running') useImport.getState().reset();
+  });
+  // Items left in Trash for 30 days are erased the next time the vault opens.
+  useItems.subscribe((state, prev) => {
+    if (state.status === 'ready' && prev.status !== 'ready') void purgeExpiredTrash().catch(() => {});
   });
   wireCardReminders((listener) =>
     useItems.subscribe((state, prev) => {

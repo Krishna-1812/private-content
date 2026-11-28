@@ -56,6 +56,8 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - key wiping on lock;
 - a scan of **every byte** written to storage, proving no card number, name, CVV, note text or item type appears in plaintext;
 - encrypted photo files: wrong key, wrong file, flipped bits, swapped, dropped or duplicated chunks are all rejected, and no photo bytes appear in storage;
+- videos are stored encrypted and stream back out chunk by chunk;
+- items in Recently Deleted are erased after 30 days, and restoring works;
 - imports leave no plaintext copies behind and stop cleanly (with nothing half-written) when the vault locks.
 
 ## Cards (Phase 3)
@@ -74,6 +76,14 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - **Safe interruptions.** A file is written under a temporary name and only renamed once complete. If Hush locks mid-import, the import stops and the photo in progress is discarded; photos already secured stay safe.
 - **Removing originals.** Hush asks for photo-library access only when you choose to remove the originals, and the OS asks you to confirm. On iPhone, removed photos stay in "Recently Deleted" for 30 days; Hush shows how to empty it.
 - **Backups.** Encrypted photos live in the app's Documents folder, so an iCloud/device backup includes them, still encrypted. They can only be opened with your PIN on this phone or with your Recovery Kit.
+
+## Videos, camera, Trash and export (Phase 5)
+
+- **Private camera.** Photos and videos taken in Hush's camera go straight into the encrypted vault, never into the gallery or iCloud Photos. The camera's own temporary file is encrypted, then deleted at once. Anything left over from a crash is swept the next time Hush starts. The microphone is used only while recording a video.
+- **Videos** use the same chunked, per-item-key encryption as photos, so even long videos are never held in memory whole.
+- **Playing a video** needs a real file, so Hush decrypts it to a temporary file in its private cache. That file is deleted as soon as you swipe to another item, close the viewer or Hush locks, and the whole folder is wiped at startup. Picture-in-picture and background playback are turned off so a video can't keep playing outside the vault.
+- **Recently Deleted.** Deleting moves items there for 30 days (still encrypted). After 30 days they're erased (record and files) the next time the vault opens. "Delete forever" and "Empty" erase straight away.
+- **Exporting is deliberate.** Saving to Photos or sharing always asks first and explains that the copy won't be encrypted. The decrypted copy used for sharing is deleted right afterwards.
 
 ## Known limits
 

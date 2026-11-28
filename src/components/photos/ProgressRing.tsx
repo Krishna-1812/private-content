@@ -41,7 +41,14 @@ export function ProgressRing({
             <Stop offset="1" stopColor={colors[1]} />
           </LinearGradient>
         </Defs>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(59,168,245,0.12)" strokeWidth={stroke} fill="none" />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke="rgba(59,168,245,0.12)"
+          strokeWidth={stroke}
+          fill="none"
+        />
         <AnimatedCircle
           cx={size / 2}
           cy={size / 2}

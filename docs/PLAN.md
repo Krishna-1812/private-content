@@ -182,7 +182,7 @@ Each phase ends with: working code on the branch, tests/typecheck/lint passing, 
 - Import from gallery with progress → **offer to delete originals** → Recently Deleted guide.
 - Albums, grid, full-screen viewer with gestures.
 
-### Phase 5 — Private Photos & Videos II
+### Phase 5 — Private Photos & Videos II ✅
 - Private in-vault camera (photo + video), video playback, slideshow.
 - Multi-select, move, favourites, export/share out, **30-day Trash**, storage stats.
 

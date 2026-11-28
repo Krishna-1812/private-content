@@ -155,3 +155,27 @@ export async function decryptFromStoreBase64(opts: DecryptOptions): Promise<stri
   });
   return joinable ? parts.join('') : b64.encode(concatBytes(...raw));
 }
+
+/**
+ * Decrypts chunk by chunk into `write` (e.g. a temporary file for video
+ * playback), so even very large files never sit in memory whole.
+ */
+export async function decryptToSink(
+  opts: DecryptOptions & { onProgress?: (fraction: number) => void },
+  write: (bytes: Uint8Array) => Promise<void>,
+): Promise<void> {
+  const key = await (opts.cipher ?? (await getChunkCipher())).load(opts.key);
+  const reader = await opts.store.open(opts.name);
+  try {
+    const { chunkSize } = parseHeader(await reader.read(0, HEADER_LENGTH));
+    const layout = chunkLayout(reader.size, chunkSize);
+    for (let i = 0; i < layout.length; i++) {
+      const { offset, length } = layout[i]!;
+      const plain = await key.open(await reader.read(offset, length), chunkAad(opts.fileId, chunkSize, i, i === layout.length - 1));
+      await write(plain);
+      opts.onProgress?.((i + 1) / layout.length);
+    }
+  } finally {
+    reader.close();
+  }
+}

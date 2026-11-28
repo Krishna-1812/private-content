@@ -16,7 +16,7 @@ export async function deleteOriginals(assetIds: string[]): Promise<DeleteOrigina
   if (!canDeleteOriginals()) return 'unsupported';
   if (assetIds.length === 0) return 'deleted';
   return withAutoLockSuspended(async () => {
-    const perm = await MediaLibrary.requestPermissionsAsync(false, ['photo']);
+    const perm = await MediaLibrary.requestPermissionsAsync(false, ['photo', 'video']);
     if (!perm.granted) return 'denied';
     try {
       const ok = await MediaLibrary.deleteAssetsAsync(assetIds);

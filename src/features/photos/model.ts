@@ -19,11 +19,11 @@ export interface MediaRef {
  * the photo's own random file key, so every photo has its own key.
  */
 export interface PhotoData {
-  kind: 'image';
+  kind: 'image' | 'video';
   /** Base64 per-photo AES-256 key for its files. */
   key: string;
   original: MediaRef;
-  /** A screen-sized JPEG for the viewer (same as `original` for small images). */
+  /** A screen-sized JPEG for the viewer (same as `original` for small images; a poster frame for videos). */
   display: MediaRef;
   /** A small JPEG for grids. */
   thumb: MediaRef;
@@ -32,6 +32,10 @@ export interface PhotoData {
   name: string | null;
   albumIds: string[];
   source: 'library' | 'camera' | 'files';
+  /** Videos only. */
+  durationMs?: number | null;
+  /** Set while the item is in Trash. */
+  trashedAt?: number | null;
 }
 
 export type PhotoItem = VaultItem<PhotoData>;
@@ -61,7 +65,7 @@ export interface AlbumData {
 export type AlbumItem = VaultItem<AlbumData>;
 
 /** Built-in views that aren't stored albums. */
-export const SMART_ALBUMS = ['all', 'favorites'] as const;
+export const SMART_ALBUMS = ['all', 'favorites', 'videos', 'trash'] as const;
 export type SmartAlbumId = (typeof SMART_ALBUMS)[number];
 export const isSmartAlbum = (id: string): id is SmartAlbumId => (SMART_ALBUMS as readonly string[]).includes(id);
 
@@ -81,7 +85,30 @@ export function sortPhotos(photos: PhotoItem[]): PhotoItem[] {
   return [...photos].sort((a, b) => b.data.takenAt - a.data.takenAt || b.createdAt - a.createdAt || (a.id < b.id ? -1 : 1));
 }
 
-export const selectPhotos = (items: VaultItem[]) => sortPhotos(items.filter(isPhotoItem));
+export const isTrashed = (p: PhotoItem) => !!p.data.trashedAt;
+export const isVideo = (p: PhotoItem) => p.data.kind === 'video';
+
+/** Everything not in Trash, newest first. */
+export const selectPhotos = (items: VaultItem[]) =>
+  sortPhotos(items.filter((i): i is PhotoItem => isPhotoItem(i) && !isTrashed(i)));
+
+/** Items in Trash, most recently deleted first. */
+export const selectTrash = (items: VaultItem[]) =>
+  items
+    .filter((i): i is PhotoItem => isPhotoItem(i) && isTrashed(i))
+    .sort((a, b) => (b.data.trashedAt ?? 0) - (a.data.trashedAt ?? 0) || (a.id < b.id ? -1 : 1));
+
+export const TRASH_DAYS = 30;
+const DAY = 24 * 3600 * 1000;
+
+/** Whole days left before an item in Trash is erased (0 = today). */
+export function trashDaysLeft(trashedAt: number, now = Date.now()): number {
+  return Math.max(0, Math.ceil((trashedAt + TRASH_DAYS * DAY - now) / DAY));
+}
+
+export function expiredTrash(items: VaultItem[], now = Date.now()): PhotoItem[] {
+  return selectTrash(items).filter((p) => (p.data.trashedAt ?? now) + TRASH_DAYS * DAY <= now);
+}
 
 export const selectAlbums = (items: VaultItem[]) =>
   items.filter(isAlbumItem).sort((a, b) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1));
@@ -90,6 +117,7 @@ export const selectAlbums = (items: VaultItem[]) =>
 export function photosIn(albumId: string, photos: PhotoItem[]): PhotoItem[] {
   if (albumId === 'all') return photos;
   if (albumId === 'favorites') return photos.filter((p) => p.favorite);
+  if (albumId === 'videos') return photos.filter(isVideo);
   return photos.filter((p) => p.data.albumIds.includes(albumId));
 }
 
@@ -141,6 +169,62 @@ export function totalPhotoBytes(photos: PhotoItem[]): number {
     }
   }
   return n;
+}
+
+export interface LibraryStats {
+  photos: { count: number; bytes: number };
+  videos: { count: number; bytes: number };
+  trash: { count: number; bytes: number };
+  total: number;
+}
+
+export function libraryStats(items: VaultItem[]): LibraryStats {
+  const all = items.filter(isPhotoItem);
+  const sum = (list: PhotoItem[]) => ({ count: list.length, bytes: totalPhotoBytes(list) });
+  const live = all.filter((p) => !isTrashed(p));
+  const stats = {
+    photos: sum(live.filter((p) => !isVideo(p))),
+    videos: sum(live.filter(isVideo)),
+    trash: sum(all.filter(isTrashed)),
+  };
+  return { ...stats, total: stats.photos.bytes + stats.videos.bytes + stats.trash.bytes };
+}
+
+/** 72_000 → "1:12", 3_723_000 → "1:02:03". */
+export function formatDuration(ms: number | null | undefined): string {
+  const total = Math.max(0, Math.round((ms ?? 0) / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const ss = String(s).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}
+
+/** A safe file name for exporting, keeping the original name when there is one. */
+export function exportName(photo: PhotoData, fallbackStem = 'Hush'): string {
+  const ext = extensionFor(photo.original.mime);
+  const raw = (photo.name ?? '').replace(/[^\w .()-]/g, '').replace(/^[.\s]+/, '').trim();
+  if (raw) return /\.[a-z0-9]{2,5}$/i.test(raw) ? raw : `${raw}.${ext}`;
+  const d = new Date(photo.takenAt);
+  const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}`;
+  return `${fallbackStem}-${stamp}.${ext}`;
+}
+
+export function extensionFor(mime: string): string {
+  const map: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'image/jpg': 'jpg',
+    'image/png': 'png',
+    'image/heic': 'heic',
+    'image/heif': 'heif',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+    'video/mp4': 'mp4',
+    'video/quicktime': 'mov',
+    'video/webm': 'webm',
+    'video/x-m4v': 'm4v',
+  };
+  return map[mime.toLowerCase()] ?? (mime.startsWith('video/') ? 'mp4' : 'jpg');
 }
 
 export function formatBytes(bytes: number): string {

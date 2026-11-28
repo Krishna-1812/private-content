@@ -1,8 +1,10 @@
 import * as ImagePicker from 'expo-image-picker';
+import { Platform } from 'react-native';
 
 import { withAutoLockSuspended } from '@/features/security/session';
 
 export interface PickedPhoto {
+  kind: 'image' | 'video';
   uri: string;
   width: number;
   height: number;
@@ -13,6 +15,8 @@ export interface PickedPhoto {
   assetId: string | null;
   /** Read for the capture date only; never stored. */
   exif: Record<string, unknown> | null;
+  durationMs?: number | null;
+  source?: 'library' | 'camera';
 }
 
 function guessMime(asset: ImagePicker.ImagePickerAsset): string {
@@ -23,11 +27,15 @@ function guessMime(asset: ImagePicker.ImagePickerAsset): string {
     jpeg: 'image/jpeg',
     png: 'image/png',
     heic: 'image/heic',
+    mp4: 'video/mp4',
+    mov: 'video/quicktime',
+    m4v: 'video/x-m4v',
+    webm: 'video/webm',
     heif: 'image/heif',
     webp: 'image/webp',
     gif: 'image/gif',
   };
-  return (ext && byExt[ext]) || 'image/jpeg';
+  return (ext && byExt[ext]) || (asset.type === 'video' ? 'video/mp4' : 'image/jpeg');
 }
 
 /**
@@ -37,7 +45,9 @@ function guessMime(asset: ImagePicker.ImagePickerAsset): string {
 export async function pickPhotos(): Promise<PickedPhoto[] | null> {
   const result = await withAutoLockSuspended(() =>
     ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
+      mediaTypes: ['images', 'videos'],
+      // Keep videos exactly as they are (no re-encoding).
+      videoExportPreset: ImagePicker.VideoExportPreset.Passthrough,
       allowsMultipleSelection: true,
       selectionLimit: 0,
       orderedSelection: true,
@@ -49,8 +59,12 @@ export async function pickPhotos(): Promise<PickedPhoto[] | null> {
   );
   if (result.canceled || !result.assets?.length) return null;
   return result.assets
-    .filter((a) => a.type !== 'video')
+    .filter((a) => a.type !== 'pairedVideo')
     .map((a) => ({
+      kind: a.type === 'video' ? ('video' as const) : ('image' as const),
+      // The web picker reports seconds; iOS and Android report milliseconds.
+      durationMs: a.type === 'video' && a.duration ? (Platform.OS === 'web' ? a.duration * 1000 : a.duration) : null,
+      source: 'library' as const,
       uri: a.uri,
       width: a.width,
       height: a.height,

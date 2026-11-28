@@ -5,6 +5,7 @@ import { useItems } from '@/features/vault/items';
 
 import {
   ALBUM_ITEM_TYPE,
+  expiredTrash,
   normalizeAlbumName,
   photoFiles,
   selectAlbums,
@@ -51,6 +52,51 @@ export async function deletePhotos(photos: PhotoItem[]) {
 
 export function setFavorite(photo: PhotoItem, favorite: boolean) {
   return useItems.getState().put<PhotoData>({ ...photo, favorite });
+}
+
+async function patchEach(photos: PhotoItem[], patch: (p: PhotoItem) => PhotoItem | null) {
+  for (const p of photos) {
+    const next = patch(p);
+    if (next) await useItems.getState().put<PhotoData>(next);
+  }
+}
+
+export const setFavoriteMany = (photos: PhotoItem[], favorite: boolean) =>
+  patchEach(photos, (p) => (!!p.favorite === favorite ? null : { ...p, favorite }));
+
+/** Moves items to Trash. They're erased for good after 30 days, or when Trash is emptied. */
+export const trashPhotos = (photos: PhotoItem[], now = Date.now()) =>
+  patchEach(photos, (p) => ({ ...p, data: { ...p.data, trashedAt: now } }));
+
+export const restorePhotos = (photos: PhotoItem[]) =>
+  patchEach(photos, (p) => ({ ...p, data: { ...p.data, trashedAt: null } }));
+
+/** Adds items to an album (they can be in several). */
+export const addToAlbum = (photos: PhotoItem[], albumId: string) =>
+  patchEach(photos, (p) =>
+    p.data.albumIds.includes(albumId) ? null : { ...p, data: { ...p.data, albumIds: [...p.data.albumIds, albumId] } },
+  );
+
+export const removeFromAlbum = (photos: PhotoItem[], albumId: string) =>
+  patchEach(photos, (p) =>
+    p.data.albumIds.includes(albumId)
+      ? { ...p, data: { ...p.data, albumIds: p.data.albumIds.filter((a) => a !== albumId) } }
+      : null,
+  );
+
+/** Moves items from one album to another. */
+export const moveToAlbum = (photos: PhotoItem[], fromAlbumId: string, toAlbumId: string) =>
+  patchEach(photos, (p) => {
+    const ids = p.data.albumIds.filter((a) => a !== fromAlbumId);
+    if (!ids.includes(toAlbumId)) ids.push(toAlbumId);
+    return { ...p, data: { ...p.data, albumIds: ids } };
+  });
+
+/** Erases items whose 30 days in Trash are up. */
+export async function purgeExpiredTrash(now = Date.now()) {
+  const expired = expiredTrash(useItems.getState().items, now);
+  if (expired.length) await deletePhotos(expired);
+  return expired.length;
 }
 
 export async function createAlbum(name: string, theme: AlbumTheme): Promise<AlbumItem> {

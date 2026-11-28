@@ -45,16 +45,18 @@ export function deletePlaintext(uri: string | null | undefined) {
   }
 }
 
-/** Cache folders where the photo picker and image resizer leave plaintext copies. */
-const PLAINTEXT_CACHE_DIRS = ['ImagePicker', 'ImageManipulator'];
+/** Cache folders where the picker, image resizer, video thumbnailer and camera leave plaintext copies. */
+const PLAINTEXT_CACHE_DIRS = ['ImagePicker', 'ImageManipulator', 'VideoThumbnails'];
+/** The camera's folder is only swept at startup, never while a shot may be in flight. */
+const CAMERA_DIR = 'Camera';
 
 /**
  * Removes any plaintext copies left behind (e.g. if the app was killed
  * mid-import). Runs at startup and after every import.
  */
-export function sweepPlaintextCaches() {
+export function sweepPlaintextCaches({ includeCamera = false } = {}) {
   if (Platform.OS === 'web') return;
-  for (const name of PLAINTEXT_CACHE_DIRS) {
+  for (const name of includeCamera ? [...PLAINTEXT_CACHE_DIRS, CAMERA_DIR] : PLAINTEXT_CACHE_DIRS) {
     try {
       const dir = new Directory(Paths.cache, name);
       if (dir.exists) dir.delete();

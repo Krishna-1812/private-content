@@ -1,0 +1,77 @@
+import type { LucideIcon } from 'lucide-react-native';
+import { StyleSheet, View } from 'react-native';
+import Animated, { FadeOutDown, SlideInDown } from 'react-native-reanimated';
+
+import { PressableScale, Text } from '@/components/ui';
+import { fonts, radii, spacing } from '@/theme';
+
+export interface BarAction {
+  key: string;
+  icon: LucideIcon;
+  label: string;
+  onPress: () => void;
+  danger?: boolean;
+  active?: boolean;
+}
+
+/** Floating action bar shown while items are selected. */
+export function SelectionBar({
+  actions,
+  disabled,
+  bottom,
+}: {
+  actions: BarAction[];
+  disabled?: boolean;
+  bottom: number;
+}) {
+  return (
+    <Animated.View
+      entering={SlideInDown.springify().damping(20)}
+      exiting={FadeOutDown.duration(160)}
+      style={[styles.bar, { bottom }]}
+    >
+      {actions.map(({ key, icon: Icon, label, onPress, danger, active }) => (
+        <PressableScale
+          key={key}
+          onPress={onPress}
+          disabled={disabled}
+          scaleTo={0.88}
+          haptic="tap"
+          accessibilityLabel={label}
+          style={[styles.action, disabled && styles.disabled]}
+        >
+          <View>
+            <Icon
+              size={21}
+              color={danger ? '#FF8A95' : active ? '#FF7EA0' : '#FFFFFF'}
+              fill={active ? '#FF7EA0' : 'transparent'}
+              strokeWidth={2.1}
+            />
+          </View>
+          <Text style={[styles.label, danger && styles.danger]} numberOfLines={1}>
+            {label}
+          </Text>
+        </PressableScale>
+      ))}
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    position: 'absolute',
+    left: spacing.lg,
+    right: spacing.lg,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radii.xl,
+    backgroundColor: 'rgba(14,30,46,0.92)',
+    boxShadow: '0px 18px 40px rgba(14,42,63,0.35)',
+  },
+  action: { flex: 1, alignItems: 'center', gap: 4 },
+  disabled: { opacity: 0.4 },
+  label: { color: 'rgba(255,255,255,0.86)', fontFamily: fonts.semibold, fontSize: 11, lineHeight: 14 },
+  danger: { color: '#FF8A95' },
+});

@@ -12,6 +12,7 @@ import { PHOTO_ITEM_TYPE, takenAtFromExif, type MediaRef, type PhotoData, type P
 import { dataUri, primePhotoUri } from './photoCache';
 import type { PickedPhoto } from './picker';
 import { DecodedImage, fitDisplay, fitThumb, needsDisplayCopy } from './renditions';
+import { makeVideoPoster } from './videoPoster';
 
 export type ImportPhase = 'idle' | 'running' | 'done';
 
@@ -20,21 +21,23 @@ interface ImportState {
   total: number;
   done: number;
   failed: number;
-  /** 0–1 within the photo currently being encrypted. */
+  /** 0–1 within the item currently being encrypted. */
   current: number;
-  /** Thumbnail of the photo just secured (for the progress screen). */
+  /** Thumbnail of the item just secured (for progress UI). */
   preview: string | null;
   imported: string[];
   /** Gallery ids of originals that are now safely in the vault. */
   originals: string[];
   albumId: string | null;
   stopped: 'cancelled' | 'locked' | null;
+  /** Starts an import, or adds to the running one (e.g. camera shots). */
   start(picked: PickedPhoto[], albumId: string | null): Promise<void>;
   cancel(): void;
   reset(): void;
 }
 
 const signal = { aborted: false };
+let queue: { picked: PickedPhoto; albumId: string | null }[] = [];
 
 async function encryptBytes(store: MediaStore, key: Uint8Array, bytes: Uint8Array): Promise<string> {
   const file = newFileName();
@@ -61,8 +64,11 @@ async function encryptUri(
   return { file, size };
 }
 
-/** Encrypts one picked photo (original + viewer copy + thumbnail) and saves its record. */
-async function importOne(
+/**
+ * Encrypts one picked photo or video (original + viewer copy/poster +
+ * thumbnail) and saves its record.
+ */
+export async function importOne(
   picked: PickedPhoto,
   albumId: string | null,
   onProgress: (fraction: number) => void,
@@ -73,17 +79,29 @@ async function importOne(
   const written: string[] = [];
   const temps: string[] = [];
   let image: DecodedImage | null = null;
+  const isVideo = picked.kind === 'video';
   try {
-    const original = await encryptUri(store, key, picked.uri, (f) => onProgress(f * 0.7));
+    const original = await encryptUri(store, key, picked.uri, (f) => onProgress(f * (isVideo ? 0.85 : 0.7)));
     written.push(original.file);
 
-    image = await DecodedImage.load(picked.uri);
-    const width = picked.width || image.width;
-    const height = picked.height || image.height;
+    // Photos are decoded directly; videos via a still frame.
+    let source = picked.uri;
+    let posterSize = { width: 0, height: 0 };
+    let durationMs = picked.durationMs || null;
+    if (isVideo) {
+      const poster = await makeVideoPoster(picked.uri, picked.durationMs ?? null);
+      temps.push(poster.uri);
+      source = poster.uri;
+      posterSize = { width: poster.width, height: poster.height };
+      durationMs = durationMs || poster.durationMs || null;
+    }
+    image = await DecodedImage.load(source);
+    const width = picked.width || posterSize.width || image.width;
+    const height = picked.height || posterSize.height || image.height;
     const originalRef: MediaRef = { file: original.file, size: original.size, width, height, mime: picked.mime };
 
     let display = originalRef;
-    if (needsDisplayCopy(width, height, picked.mime)) {
+    if (isVideo || needsDisplayCopy(width, height, picked.mime)) {
       const r = await image.render(fitDisplay(image.width, image.height), 0.86);
       temps.push(r.uri);
       const enc = await encryptUri(store, key, r.uri);
@@ -91,7 +109,7 @@ async function importOne(
       deletePlaintext(r.uri);
       display = { file: enc.file, size: enc.size, width: r.width, height: r.height, mime: 'image/jpeg' };
     }
-    onProgress(0.85);
+    onProgress(0.9);
 
     const t = await image.render(fitThumb(image.width, image.height), 0.72, true);
     temps.push(t.uri);
@@ -103,7 +121,7 @@ async function importOne(
 
     const now = Date.now();
     const data: PhotoData = {
-      kind: 'image',
+      kind: isVideo ? 'video' : 'image',
       key: b64.encode(key),
       original: originalRef,
       display,
@@ -111,7 +129,9 @@ async function importOne(
       takenAt: takenAtFromExif(picked.exif, now),
       name: picked.name,
       albumIds: albumId ? [albumId] : [],
-      source: 'library',
+      source: picked.source ?? 'library',
+      durationMs: isVideo ? durationMs : null,
+      trashedAt: null,
     };
     const item = (await useItems.getState().put<PhotoData>({ type: PHOTO_ITEM_TYPE, data })) as PhotoItem;
     onProgress(1);
@@ -126,12 +146,8 @@ async function importOne(
   }
 }
 
-/**
- * Runs an import outside any screen, so it keeps going while you navigate.
- * Stops cleanly if cancelled or if the vault locks.
- */
-export const useImport = create<ImportState>((set, get) => ({
-  phase: 'idle',
+const IDLE = {
+  phase: 'idle' as ImportPhase,
   total: 0,
   done: 0,
   failed: 0,
@@ -139,27 +155,30 @@ export const useImport = create<ImportState>((set, get) => ({
   preview: null,
   imported: [],
   originals: [],
-  albumId: null,
   stopped: null,
+};
+
+/**
+ * Runs imports outside any screen, so they keep going while you navigate.
+ * New items (e.g. camera shots) join the running batch. Stops cleanly if
+ * cancelled or if the vault locks.
+ */
+export const useImport = create<ImportState>((set, get) => ({
+  ...IDLE,
+  albumId: null,
 
   async start(picked, albumId) {
-    if (get().phase === 'running') return;
+    if (picked.length === 0) return;
+    queue.push(...picked.map((p) => ({ picked: p, albumId })));
+    if (get().phase === 'running') {
+      set((s) => ({ total: s.total + picked.length }));
+      return;
+    }
     signal.aborted = false;
     const epoch = useSession.getState().lockEpoch;
-    set({
-      phase: 'running',
-      total: picked.length,
-      done: 0,
-      failed: 0,
-      current: 0,
-      preview: null,
-      imported: [],
-      originals: [],
-      albumId,
-      stopped: null,
-    });
+    set({ ...IDLE, phase: 'running', total: picked.length, albumId });
     try {
-      for (const p of picked) {
+      while (queue.length) {
         const s = useSession.getState();
         if (s.status !== 'unlocked' || s.lockEpoch !== epoch) {
           set({ stopped: 'locked' });
@@ -169,8 +188,10 @@ export const useImport = create<ImportState>((set, get) => ({
           set({ stopped: 'cancelled' });
           break;
         }
+        const next = queue.shift()!;
+        const p = next.picked;
         try {
-          const { item, thumbUri } = await importOne(p, albumId, (current) => set({ current }));
+          const { item, thumbUri } = await importOne(p, next.albumId, (current) => set({ current }));
           primePhotoUri(item.id, 'thumb', thumbUri);
           set((st) => ({
             done: st.done + 1,
@@ -190,11 +211,13 @@ export const useImport = create<ImportState>((set, get) => ({
           }
           set((st) => ({ failed: st.failed + 1, current: 0 }));
         } finally {
-          // The picker's plaintext copy goes as soon as it's handled.
+          // The plaintext copy goes as soon as it's handled.
           deletePlaintext(p.uri);
         }
       }
     } finally {
+      for (const q of queue) deletePlaintext(q.picked.uri);
+      queue = [];
       for (const p of picked) deletePlaintext(p.uri);
       sweepPlaintextCaches();
       set({ phase: 'done', current: 0 });
@@ -207,6 +230,6 @@ export const useImport = create<ImportState>((set, get) => ({
 
   reset() {
     if (get().phase === 'running') return;
-    set({ phase: 'idle', total: 0, done: 0, failed: 0, current: 0, preview: null, imported: [], originals: [], stopped: null });
+    set({ ...IDLE });
   },
 }));

@@ -29,8 +29,12 @@ export function VaultFrames({ size = 150 }: { size?: number }) {
     t.set(withRepeat(withTiming(1, { duration: 3600, easing: Easing.inOut(Easing.sin) }), -1, true));
   }, [t, reduceMotion]);
 
-  const left = useAnimatedStyle(() => ({ transform: [{ translateY: -t.value * 7 }, { rotate: `${-12 - t.value * 2}deg` }] }));
-  const right = useAnimatedStyle(() => ({ transform: [{ translateY: -t.value * 5 }, { rotate: `${10 + t.value * 2}deg` }] }));
+  const left = useAnimatedStyle(() => ({
+    transform: [{ translateY: -t.value * 7 }, { rotate: `${-12 - t.value * 2}deg` }],
+  }));
+  const right = useAnimatedStyle(() => ({
+    transform: [{ translateY: -t.value * 5 }, { rotate: `${10 + t.value * 2}deg` }],
+  }));
   const mid = useAnimatedStyle(() => ({ transform: [{ translateY: t.value * 5 }, { rotate: '-2deg' }] }));
   const anim = [left, right, mid];
 
@@ -41,11 +45,19 @@ export function VaultFrames({ size = 150 }: { size?: number }) {
       {FRAMES.map((f, i) => (
         <Animated.View
           key={i}
-          style={[{ position: 'absolute', marginLeft: f.x * (size / 150), top: 10 + f.y, width: w, height: h }, anim[i]]}
+          style={[
+            { position: 'absolute', marginLeft: f.x * (size / 150), top: 10 + f.y, width: w, height: h },
+            anim[i],
+          ]}
         >
           <View style={[styles.polaroid, { width: w, height: h, padding: w * 0.07 }]}>
             <View style={styles.photo}>
-              <LinearGradient colors={f.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+              <LinearGradient
+                colors={f.colors}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={StyleSheet.absoluteFill}
+              />
               <View style={[styles.sun, { top: w * 0.12, right: w * 0.14 }]}>
                 <Sun size={w * 0.14} color="rgba(255,255,255,0.9)" strokeWidth={2} />
               </View>
@@ -57,7 +69,12 @@ export function VaultFrames({ size = 150 }: { size?: number }) {
         </Animated.View>
       ))}
       <View style={[styles.lock, { top: h - 8 }]}>
-        <LinearGradient colors={['#2D93E8', '#13AE8C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient
+          colors={['#2D93E8', '#13AE8C']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
         <View>
           <Lock size={22} color="#FFFFFF" strokeWidth={2.4} />
         </View>

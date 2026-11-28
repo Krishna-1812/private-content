@@ -108,6 +108,15 @@ export default function RootLayout() {
               contentStyle: { backgroundColor: 'transparent' },
             }}
           />
+          <Stack.Screen
+            name="photos/camera"
+            options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#000' } }}
+          />
+          <Stack.Screen
+            name="photos/slideshow"
+            options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#000' } }}
+          />
+          <Stack.Screen name="photos/storage" />
           <Stack.Screen name="design-kit" />
           <Stack.Screen name="security/index" />
           <Stack.Screen name="security/change-pin" />

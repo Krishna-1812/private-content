@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Heart, Images, Plus, type LucideIcon } from 'lucide-react-native';
+import { Heart, Images, Plus, Video, type LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { PressableScale, Text } from '@/components/ui';
@@ -13,17 +13,28 @@ export interface AlbumCardProps {
   subtitle: string;
   theme: AlbumTheme;
   cover: PhotoItem | null;
-  kind?: 'album' | 'all' | 'favorites';
+  kind?: 'album' | 'all' | 'favorites' | 'videos';
   width: number;
   onPress: () => void;
 }
 
-const ICONS: Record<NonNullable<AlbumCardProps['kind']>, LucideIcon> = { album: Images, all: Images, favorites: Heart };
+const ICONS: Record<NonNullable<AlbumCardProps['kind']>, LucideIcon> = {
+  album: Images,
+  all: Images,
+  favorites: Heart,
+  videos: Video,
+};
 
 function Cover({ photo }: { photo: PhotoItem }) {
   const { uri } = usePhotoUri(photo, 'thumb');
   return uri ? (
-    <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={220} cachePolicy="none" />
+    <Image
+      source={{ uri }}
+      style={StyleSheet.absoluteFill}
+      contentFit="cover"
+      transition={220}
+      cachePolicy="none"
+    />
   ) : null;
 }
 
@@ -32,15 +43,30 @@ export function AlbumCard({ title, subtitle, theme, cover, kind = 'album', width
   const Icon = ICONS[kind];
   const [a, b] = ALBUM_THEMES[theme];
   return (
-    <PressableScale onPress={onPress} scaleTo={0.95} accessibilityLabel={`${title}, ${subtitle}`} style={{ width }}>
+    <PressableScale
+      onPress={onPress}
+      scaleTo={0.95}
+      accessibilityLabel={`${title}, ${subtitle}`}
+      style={{ width }}
+    >
       <View style={[styles.frame, { width, height: width * 1.12 }]}>
-        <LinearGradient colors={[a, b]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient
+          colors={[a, b]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
         {cover ? (
           <Cover photo={cover} />
         ) : (
           <View style={styles.center}>
             <View style={styles.glyph}>
-              <Icon size={26} color="#FFFFFF" strokeWidth={2} fill={kind === 'favorites' ? '#FFFFFF' : 'transparent'} />
+              <Icon
+                size={26}
+                color="#FFFFFF"
+                strokeWidth={2}
+                fill={kind === 'favorites' ? '#FFFFFF' : 'transparent'}
+              />
             </View>
           </View>
         )}
@@ -53,7 +79,12 @@ export function AlbumCard({ title, subtitle, theme, cover, kind = 'album', width
         />
         {kind !== 'album' && cover && (
           <View style={styles.badge}>
-            <Icon size={13} color="#FFFFFF" strokeWidth={2.4} fill={kind === 'favorites' ? '#FFFFFF' : 'transparent'} />
+            <Icon
+              size={13}
+              color="#FFFFFF"
+              strokeWidth={2.4}
+              fill={kind === 'favorites' ? '#FFFFFF' : 'transparent'}
+            />
           </View>
         )}
         <View style={styles.rim} pointerEvents="none" />
@@ -69,7 +100,15 @@ export function AlbumCard({ title, subtitle, theme, cover, kind = 'album', width
 }
 
 /** Dashed "New album" tile. */
-export function NewAlbumCard({ width, label, onPress }: { width: number; label: string; onPress: () => void }) {
+export function NewAlbumCard({
+  width,
+  label,
+  onPress,
+}: {
+  width: number;
+  label: string;
+  onPress: () => void;
+}) {
   return (
     <PressableScale onPress={onPress} scaleTo={0.95} accessibilityLabel={label} style={{ width }}>
       <View style={[styles.frame, styles.dashed, { width, height: width * 1.12 }]}>
@@ -82,7 +121,9 @@ export function NewAlbumCard({ width, label, onPress }: { width: number; label: 
       <Text variant="label" numberOfLines={1} style={styles.title} tone="accent">
         {label}
       </Text>
-      <Text variant="caption" tone="muted"> </Text>
+      <Text variant="caption" tone="muted">
+        {' '}
+      </Text>
     </PressableScale>
   );
 }
@@ -111,7 +152,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rim: { ...StyleSheet.absoluteFill, borderRadius: radii.lg, borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' },
+  rim: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.55)',
+  },
   dashed: {
     backgroundColor: 'rgba(255,255,255,0.55)',
     borderWidth: 1.5,

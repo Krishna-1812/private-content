@@ -1,9 +1,22 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Heart, ImageUp, Info, ShieldCheck, Trash2, X, type LucideIcon } from 'lucide-react-native';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import {
+  Download,
+  Heart,
+  ImageUp,
+  Info,
+  GalleryHorizontalEnd,
+  RotateCcw,
+  Share2,
+  ShieldCheck,
+  Trash2,
+  X,
+  type LucideIcon,
+} from 'lucide-react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -11,14 +24,35 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOut, FadeOutDown, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  FadeOut,
+  FadeOutDown,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { FlatList } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useMediaActions } from '@/components/photos/useMediaActions';
+import { VideoPage } from '@/components/photos/VideoPage';
 import { ZoomableImage } from '@/components/photos/ZoomableImage';
-import { ConfirmDialog, PressableScale, Text, toast } from '@/components/ui';
-import { deletePhotos, setFavorite, updateAlbum } from '@/features/photos/library';
-import { formatBytes, isSmartAlbum, photosIn, selectAlbums, selectPhotos, type PhotoItem } from '@/features/photos/model';
+import { PressableScale, Text, toast } from '@/components/ui';
+import { canShare } from '@/features/photos/export';
+import { setFavorite, updateAlbum } from '@/features/photos/library';
+import {
+  formatBytes,
+  formatDuration,
+  isSmartAlbum,
+  isVideo,
+  photosIn,
+  selectAlbums,
+  selectPhotos,
+  selectTrash,
+  trashDaysLeft,
+  type PhotoItem,
+} from '@/features/photos/model';
 import { useItems } from '@/features/vault/items';
 import { colors, fonts, radii, spacing } from '@/theme';
 
@@ -38,7 +72,13 @@ function ChromeButton({
   activeColor?: string;
 }) {
   return (
-    <PressableScale onPress={onPress} scaleTo={0.86} haptic="tap" accessibilityLabel={label} style={styles.chromeBtn}>
+    <PressableScale
+      onPress={onPress}
+      scaleTo={0.86}
+      haptic="tap"
+      accessibilityLabel={label}
+      style={styles.chromeBtn}
+    >
       <Icon
         size={22}
         color={active && activeColor ? activeColor : '#FFFFFF'}
@@ -76,25 +116,40 @@ export default function ViewerScreen() {
   const { width, height } = useWindowDimensions();
   const { album: albumId = 'all', id } = useLocalSearchParams<{ album: string; id: string }>();
   const items = useItems((s) => s.items);
-  const photos = useMemo(() => photosIn(albumId, selectPhotos(items)), [items, albumId]);
+  const isTrash = albumId === 'trash';
+  const photos = useMemo(
+    () => (isTrash ? selectTrash(items) : photosIn(albumId, selectPhotos(items))),
+    [items, albumId, isTrash],
+  );
   const album = useMemo(() => selectAlbums(items).find((a) => a.id === albumId), [items, albumId]);
-  const initialIndex = Math.max(0, photos.findIndex((p) => p.id === id));
+  const initialIndex = Math.max(
+    0,
+    photos.findIndex((p) => p.id === id),
+  );
 
-  const [index, setIndex] = useState(initialIndex);
+  const [rawIndex, setIndex] = useState(initialIndex);
+  // The list shrinks when an item is deleted or restored: stay in range.
+  const index = Math.min(rawIndex, Math.max(0, photos.length - 1));
   const [chrome, setChrome] = useState(true);
   const [zoomed, setZoomed] = useState(false);
   const [info, setInfo] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   const listRef = useRef<FlatList<PhotoItem>>(null);
   const dismiss = useSharedValue(0);
 
-  const current = photos[Math.min(index, photos.length - 1)];
+  const current = photos[index];
+  const showChrome = chrome || (!!current && isVideo(current));
 
   const close = useCallback(() => {
     if (router.canGoBack()) router.back();
     else router.replace('/photos');
   }, []);
+  const actions = useMediaActions(albumId);
+
+  // Close once the last item is gone.
+  const count = photos.length;
+  useEffect(() => {
+    if (count === 0) close();
+  }, [count, close]);
   const toggleChrome = useCallback(() => {
     setInfo(false);
     setChrome((c) => !c);
@@ -126,27 +181,20 @@ export default function ViewerScreen() {
     toast(t('photos.viewer.coverSet'));
   };
 
-  const remove = async () => {
+  const slideshow = () => {
     if (!current) return;
-    setDeleting(true);
-    try {
-      const remaining = photos.length - 1;
-      await deletePhotos([current]);
-      setConfirmDelete(false);
-      toast(t('photos.viewer.deleted'));
-      if (remaining <= 0) close();
-      else setIndex((i) => Math.min(i, remaining - 1));
-    } catch (e) {
-      toast(e instanceof Error ? e.message : String(e));
-    } finally {
-      setDeleting(false);
-    }
+    router.push({ pathname: '/photos/slideshow', params: { album: albumId, id: current.id } });
   };
+  const hasStills = photos.some((p) => !isVideo(p));
 
   if (!current) {
     return (
       <View style={[styles.root, styles.empty]}>
-        <Pressable onPress={close} style={StyleSheet.absoluteFill} accessibilityLabel={t('photos.viewer.close')} />
+        <Pressable
+          onPress={close}
+          style={StyleSheet.absoluteFill}
+          accessibilityLabel={t('photos.viewer.close')}
+        />
       </View>
     );
   }
@@ -158,7 +206,7 @@ export default function ViewerScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" hidden={!chrome} animated />
+      <StatusBar style="light" hidden={!showChrome} animated />
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: BG }, bgStyle]} />
       <FlatList
         ref={listRef}
@@ -174,21 +222,33 @@ export default function ViewerScreen() {
         initialNumToRender={1}
         maxToRenderPerBatch={2}
         windowSize={3}
-        renderItem={({ item, index: i }) => (
-          <ZoomableImage
-            photo={item}
-            width={width}
-            height={height}
-            active={Math.abs(i - index) <= 1}
-            dismiss={dismiss}
-            onTap={toggleChrome}
-            onZoomChange={setZoomed}
-            onDismiss={close}
-          />
-        )}
+        renderItem={({ item, index: i }) =>
+          isVideo(item) ? (
+            <VideoPage
+              photo={item}
+              width={width}
+              height={height}
+              active={i === index}
+              dismiss={dismiss}
+              onTap={toggleChrome}
+              onDismiss={close}
+            />
+          ) : (
+            <ZoomableImage
+              photo={item}
+              width={width}
+              height={height}
+              active={Math.abs(i - index) <= 1}
+              dismiss={dismiss}
+              onTap={toggleChrome}
+              onZoomChange={setZoomed}
+              onDismiss={close}
+            />
+          )
+        }
       />
 
-      {chrome && (
+      {showChrome && (
         <Animated.View
           entering={FadeIn.duration(160)}
           exiting={FadeOut.duration(140)}
@@ -204,32 +264,82 @@ export default function ViewerScreen() {
               {taken.time} · {t('photos.viewer.counter', { index: index + 1, total: photos.length })}
             </Text>
           </View>
-          <View style={styles.chromeBtnSpacer} />
+          {!isTrash && hasStills ? (
+            <ChromeButton
+              icon={GalleryHorizontalEnd}
+              label={t('photos.slideshow.play')}
+              onPress={slideshow}
+            />
+          ) : (
+            <View style={styles.chromeBtnSpacer} />
+          )}
         </Animated.View>
       )}
 
-      {chrome && (
+      {showChrome && (
         <Animated.View
           entering={FadeIn.duration(160)}
           exiting={FadeOut.duration(140)}
           style={[styles.bottom, { paddingBottom: insets.bottom + spacing.md }, chromeFade]}
         >
-          <ChromeButton
-            icon={Heart}
-            label={current.favorite ? t('photos.viewer.unfavorite') : t('photos.viewer.favorite')}
-            onPress={toggleFavorite}
-            active={!!current.favorite}
-            activeColor="#FF6B8B"
-          />
-          <ChromeButton icon={Info} label={t('photos.viewer.info')} onPress={() => setInfo((v) => !v)} active={info} />
-          {album && !isSmartAlbum(albumId) && (
-            <ChromeButton icon={ImageUp} label={t('photos.viewer.setCover')} onPress={setCover} />
+          {isTrash ? (
+            <>
+              <ChromeButton
+                icon={RotateCcw}
+                label={t('photos.viewer.restore')}
+                onPress={() => actions.restore([current])}
+              />
+              <ChromeButton
+                icon={Info}
+                label={t('photos.viewer.info')}
+                onPress={() => setInfo((v) => !v)}
+                active={info}
+              />
+              <ChromeButton
+                icon={Trash2}
+                label={t('photos.viewer.deleteForever')}
+                onPress={() => actions.erase([current])}
+              />
+            </>
+          ) : (
+            <>
+              <ChromeButton
+                icon={Heart}
+                label={current.favorite ? t('photos.viewer.unfavorite') : t('photos.viewer.favorite')}
+                onPress={toggleFavorite}
+                active={!!current.favorite}
+                activeColor="#FF6B8B"
+              />
+              {canShare() ? (
+                <ChromeButton
+                  icon={Share2}
+                  label={t('photos.viewer.share')}
+                  onPress={() => actions.share(current)}
+                />
+              ) : (
+                <ChromeButton
+                  icon={Download}
+                  label={Platform.OS === 'web' ? t('photos.select.download') : t('photos.viewer.save')}
+                  onPress={() => actions.save([current])}
+                />
+              )}
+              <ChromeButton
+                icon={Info}
+                label={t('photos.viewer.info')}
+                onPress={() => setInfo((v) => !v)}
+                active={info}
+              />
+              <ChromeButton
+                icon={Trash2}
+                label={t('photos.viewer.delete')}
+                onPress={() => actions.trash([current])}
+              />
+            </>
           )}
-          <ChromeButton icon={Trash2} label={t('photos.viewer.delete')} onPress={() => setConfirmDelete(true)} />
         </Animated.View>
       )}
 
-      {info && chrome && (
+      {info && showChrome && (
         <Animated.View
           entering={FadeInDown.springify().damping(20)}
           exiting={FadeOutDown.duration(160)}
@@ -245,7 +355,34 @@ export default function ViewerScreen() {
             value={`${current.data.original.width} × ${current.data.original.height}`}
           />
           <InfoRow label={t('photos.viewer.infoSize')} value={formatBytes(current.data.original.size)} />
-          {albumNames.length > 0 && <InfoRow label={t('photos.viewer.infoAlbums')} value={albumNames.join(', ')} />}
+          {isVideo(current) && (
+            <InfoRow
+              label={t('photos.viewer.infoDuration')}
+              value={formatDuration(current.data.durationMs)}
+            />
+          )}
+          {isTrash && current.data.trashedAt ? (
+            <InfoRow
+              label={t('photos.trash.title')}
+              value={t('photos.trash.daysLeft', { count: trashDaysLeft(current.data.trashedAt) })}
+            />
+          ) : null}
+          {albumNames.length > 0 && (
+            <InfoRow label={t('photos.viewer.infoAlbums')} value={albumNames.join(', ')} />
+          )}
+          {album && !isSmartAlbum(albumId) && !isTrash && (
+            <PressableScale
+              onPress={setCover}
+              scaleTo={0.97}
+              accessibilityLabel={t('photos.viewer.setCover')}
+              style={styles.coverBtn}
+            >
+              <ImageUp size={16} color="#FFFFFF" strokeWidth={2.2} />
+              <Text variant="label" style={styles.coverText}>
+                {t('photos.viewer.setCover')}
+              </Text>
+            </PressableScale>
+          )}
           <View style={styles.encrypted}>
             <ShieldCheck size={15} color={colors.positive} strokeWidth={2.4} />
             <Text variant="caption" style={styles.encryptedText}>
@@ -255,18 +392,7 @@ export default function ViewerScreen() {
         </Animated.View>
       )}
 
-      <ConfirmDialog
-        visible={confirmDelete}
-        title={t('photos.viewer.deleteTitle')}
-        body={t('photos.viewer.deleteBody')}
-        confirmLabel={t('photos.viewer.delete')}
-        cancelLabel={t('common.cancel')}
-        icon={Trash2}
-        destructive
-        loading={deleting}
-        onConfirm={remove}
-        onCancel={() => setConfirmDelete(false)}
-      />
+      {actions.element}
     </View>
   );
 }
@@ -334,4 +460,15 @@ const styles = StyleSheet.create({
     borderTopColor: 'rgba(255,255,255,0.15)',
   },
   encryptedText: { color: 'rgba(255,255,255,0.75)' },
+  coverBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.md,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+  },
+  coverText: { color: '#FFFFFF' },
 });

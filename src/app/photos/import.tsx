@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ProgressRing } from '@/components/photos/ProgressRing';
 import { AuroraBackground, Button, GlassCard, GradientIcon, IconButton, Text } from '@/components/ui';
 import { useImport } from '@/features/photos/importer';
+import { useItems } from '@/features/vault/items';
 import {
   canDeleteOriginals,
   deleteOriginals,
@@ -65,6 +66,8 @@ export default function ImportScreen() {
   const [stopping, setStopping] = useState(false);
 
   const running = s.phase === 'running';
+  const items = useItems((st) => st.items);
+  const hasVideo = items.some((i) => s.imported.includes(i.id) && (i.data as { kind?: string }).kind === 'video');
   const imported = s.imported.length;
   const progress = s.total ? (s.done + s.failed + s.current) / s.total : 0;
   const offerOriginals = !running && imported > 0 && s.originals.length > 0 && canDeleteOriginals();
@@ -104,8 +107,17 @@ export default function ImportScreen() {
             <ProgressRing size={220} stroke={12} progress={progress}>
               <View style={styles.previewWrap}>
                 {s.preview ? (
-                  <Animated.View key={s.preview.length + s.done} entering={ZoomIn.springify().damping(16)} style={styles.preview}>
-                    <Image source={{ uri: s.preview }} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="none" />
+                  <Animated.View
+                    key={s.preview.length + s.done}
+                    entering={ZoomIn.springify().damping(16)}
+                    style={styles.preview}
+                  >
+                    <Image
+                      source={{ uri: s.preview }}
+                      style={StyleSheet.absoluteFill}
+                      contentFit="cover"
+                      cachePolicy="none"
+                    />
                   </Animated.View>
                 ) : (
                   <View style={[styles.preview, styles.previewEmpty]}>
@@ -121,7 +133,10 @@ export default function ImportScreen() {
               {t('photos.import_flow.title')}
             </Text>
             <Text variant="display" align="center" style={styles.counter}>
-              {t('photos.import_flow.progress', { done: Math.min(s.done + s.failed + 1, s.total), total: s.total })}
+              {t('photos.import_flow.progress', {
+                done: Math.min(s.done + s.failed + 1, s.total),
+                total: s.total,
+              })}
             </Text>
             <Text variant="callout" tone="secondary" align="center" style={styles.body}>
               {t('photos.import_flow.keepOpen')}
@@ -154,19 +169,29 @@ export default function ImportScreen() {
                 <GradientIcon icon={Check} gradient="mint" size={96} radius={48} glow />
               </View>
               <Text variant="title" align="center" style={styles.heading}>
-                {t('photos.import_flow.doneTitle', { count: imported })}
+                {t(hasVideo ? 'photos.import_flow.doneTitleMixed' : 'photos.import_flow.doneTitle', { count: imported })}
               </Text>
               <Text variant="callout" tone="secondary" align="center" style={styles.body}>
                 {t('photos.import_flow.doneBody')}
               </Text>
             </Animated.View>
 
-            {s.failed > 0 && <Notice icon={AlertTriangle} tone={colors.warning} text={t('photos.import_flow.failed', { count: s.failed })} />}
+            {s.failed > 0 && (
+              <Notice
+                icon={AlertTriangle}
+                tone={colors.warning}
+                text={t('photos.import_flow.failed', { count: s.failed })}
+              />
+            )}
             {s.stopped && (
               <Notice
                 icon={ShieldCheck}
                 tone={colors.positive}
-                text={s.stopped === 'locked' ? t('photos.import_flow.stoppedLocked') : t('photos.import_flow.stoppedCancelled')}
+                text={
+                  s.stopped === 'locked'
+                    ? t('photos.import_flow.stoppedLocked')
+                    : t('photos.import_flow.stoppedCancelled')
+                }
               />
             )}
 
@@ -189,7 +214,12 @@ export default function ImportScreen() {
                     loading={remove === 'working'}
                     fullWidth
                   />
-                  <Button label={t('photos.import_flow.keep')} variant="ghost" onPress={() => setRemove('kept')} fullWidth />
+                  <Button
+                    label={t('photos.import_flow.keep')}
+                    variant="ghost"
+                    onPress={() => setRemove('kept')}
+                    fullWidth
+                  />
                   <Text variant="caption" tone="muted" align="center">
                     {t('photos.import_flow.removeNote')}
                   </Text>
@@ -214,7 +244,13 @@ export default function ImportScreen() {
                     <Step n={2} label={t('photos.import_flow.guide2')} />
                     <Step n={3} label={t('photos.import_flow.guide3')} />
                   </View>
-                  <Button label={t('photos.import_flow.openPhotos')} icon={Images} variant="secondary" onPress={() => void openPhotosApp()} fullWidth />
+                  <Button
+                    label={t('photos.import_flow.openPhotos')}
+                    icon={Images}
+                    variant="secondary"
+                    onPress={() => void openPhotosApp()}
+                    fullWidth
+                  />
                 </GlassCard>
               </Animated.View>
             )}
@@ -222,11 +258,25 @@ export default function ImportScreen() {
             {remove === 'denied' && (
               <GlassCard variant="strong" style={styles.card}>
                 <Notice icon={AlertTriangle} tone={colors.warning} text={t('photos.import_flow.denied')} />
-                <Button label={t('photos.import_flow.openSettings')} icon={Settings2} variant="secondary" onPress={openAppSettings} fullWidth />
+                <Button
+                  label={t('photos.import_flow.openSettings')}
+                  icon={Settings2}
+                  variant="secondary"
+                  onPress={openAppSettings}
+                  fullWidth
+                />
               </GlassCard>
             )}
-            {remove === 'limited' && <Notice icon={AlertTriangle} tone={colors.warning} text={t('photos.import_flow.limited')} />}
-            {remove === 'failed' && <Notice icon={AlertTriangle} tone={colors.warning} text={t('photos.import_flow.failedDelete')} />}
+            {remove === 'limited' && (
+              <Notice icon={AlertTriangle} tone={colors.warning} text={t('photos.import_flow.limited')} />
+            )}
+            {remove === 'failed' && (
+              <Notice
+                icon={AlertTriangle}
+                tone={colors.warning}
+                text={t('photos.import_flow.failedDelete')}
+              />
+            )}
 
             <View style={styles.actions}>
               <Button label={t('photos.import_flow.view')} icon={Images} onPress={view} fullWidth />
@@ -242,7 +292,14 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
   bar: { flexDirection: 'row', paddingHorizontal: spacing.gutter },
-  content: { paddingHorizontal: spacing.gutter, paddingTop: spacing.xl, gap: spacing.lg, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  content: {
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.xl,
+    gap: spacing.lg,
+    maxWidth: 560,
+    width: '100%',
+    alignSelf: 'center',
+  },
   center: { alignItems: 'center' },
   previewWrap: { width: 168, height: 168, alignItems: 'center', justifyContent: 'center' },
   preview: {
