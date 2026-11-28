@@ -1,0 +1,136 @@
+/**
+ * English strings. Every user-facing string lives here so Hush can be
+ * translated (Hindi and more) without touching components.
+ */
+const en = {
+  common: {
+    appName: 'Hush',
+    tagline: 'Your private life, beautifully kept.',
+    add: 'Add',
+    cancel: 'Cancel',
+    done: 'Done',
+    continue: 'Continue',
+    seeAll: 'See all',
+    comingSoon: 'Coming soon',
+    phase: 'Phase {{n}}',
+    items_one: '{{count}} item',
+    items_other: '{{count}} items',
+  },
+  tabs: {
+    home: 'Home',
+    cards: 'Cards',
+    add: 'Add',
+    photos: 'Photos',
+    settings: 'Settings',
+  },
+  home: {
+    greetingMorning: 'Good morning',
+    greetingAfternoon: 'Good afternoon',
+    greetingEvening: 'Good evening',
+    greetingNight: 'Hello, night owl',
+    statusTitle: 'Your vault is sealed',
+    statusBody: 'Everything in Hush is encrypted on this phone. Nothing leaves it.',
+    statusChip: 'AES-256 · Offline',
+    searchPlaceholder: 'Search cards, IDs, passwords…',
+    yourVault: 'Your vault',
+    quickActions: 'Quick actions',
+    actionScanCard: 'Scan a card',
+    actionPrivateCamera: 'Private camera',
+    actionScanDocument: 'Scan document',
+    actionNewNote: 'Secure note',
+    expiringSoon: 'Expiring soon',
+    expiringEmptyTitle: 'Nothing expiring',
+    expiringEmptyBody: 'Hush will remind you before a card, passport or policy expires.',
+    tipTitle: 'Tip',
+    tipBody: 'Your backup is a single encrypted file that only you can open. Keep it somewhere safe.',
+  },
+  categories: {
+    cards: { title: 'Cards', subtitle: 'Debit, credit & more' },
+    photos: { title: 'Private Photos', subtitle: 'Hidden from gallery' },
+    ids: { title: 'IDs & Documents', subtitle: 'Passport, licence & more' },
+    passwords: { title: 'Passwords', subtitle: 'Logins, Wi-Fi, 2FA' },
+    bank: { title: 'Bank & Finance', subtitle: 'Accounts, IFSC, UPI' },
+    notes: { title: 'Secure Notes', subtitle: 'Private thoughts & lists' },
+    medical: { title: 'Medical & Emergency', subtitle: 'Health ID & contacts' },
+  },
+  categoryEmpty: {
+    cards: {
+      title: 'Your wallet, perfectly kept',
+      body: 'Add your debit, credit and other cards. Scan them in a second and open them with a glance.',
+      cta: 'Add your first card',
+    },
+    photos: {
+      title: 'A gallery only you can see',
+      body: 'Move private photos and videos here. They get encrypted and disappear from your gallery.',
+      cta: 'Import photos',
+    },
+    ids: {
+      title: 'Every ID, one tap away',
+      body: 'Passport, driving licence, Aadhaar, PAN, insurance… scanned beautifully, with expiry reminders.',
+      cta: 'Add a document',
+    },
+    passwords: {
+      title: 'Never forget a password',
+      body: 'Logins, Wi-Fi passwords, 2FA recovery codes and seed phrases, locked tight.',
+      cta: 'Add a password',
+    },
+    bank: {
+      title: 'Bank details, ready to share',
+      body: 'Account numbers, IFSC, SWIFT and UPI IDs — copy or share exactly what you need.',
+      cta: 'Add a bank account',
+    },
+    notes: {
+      title: 'Thoughts for your eyes only',
+      body: 'Private notes and checklists, encrypted and searchable.',
+      cta: 'Write a note',
+    },
+    medical: {
+      title: 'Help when it matters',
+      body: 'Blood group, allergies, medications and emergency contacts — ready in a crisis.',
+      cta: 'Set up medical ID',
+    },
+  },
+  add: {
+    title: 'Add to Hush',
+    subtitle: 'What would you like to keep safe?',
+  },
+  cards: {
+    title: 'Cards',
+    subtitle: 'Your wallet, encrypted',
+  },
+  photos: {
+    title: 'Private Photos',
+    subtitle: 'Only you can see these',
+  },
+  settings: {
+    title: 'Settings',
+    subtitle: 'Make Hush yours',
+    sectionSecurity: 'Security',
+    sectionPrivacy: 'Privacy',
+    sectionData: 'Data',
+    sectionAbout: 'About',
+    unlock: 'PIN & Face ID',
+    unlockValue: 'Not set up',
+    autoLock: 'Auto-lock',
+    autoLockValue: 'Immediately',
+    recoveryKit: 'Recovery Kit',
+    stealth: 'Stealth mode',
+    stealthValue: 'Off',
+    network: 'Online extras',
+    networkValue: 'Off',
+    backup: 'Encrypted backup',
+    backupValue: 'Never',
+    language: 'Language',
+    languageValue: 'English',
+    designKit: 'Design kit',
+    version: 'Version',
+    footer: 'Made with care. No ads. No trackers. Ever.',
+  },
+  designKit: {
+    title: 'Design kit',
+    subtitle: 'Soft Light · Sky & Mint',
+  },
+};
+
+export default en;
+export type Translation = typeof en;

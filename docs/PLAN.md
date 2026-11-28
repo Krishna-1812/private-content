@@ -1,0 +1,229 @@
+# Hush — Product & Build Plan
+
+> **Hush** — *your private life, beautifully kept.*
+> One calm, gorgeous, encrypted vault for your cards, private photos, IDs, passwords, bank details, notes and emergency info. Opens with Face ID in under two seconds. Offline by default.
+
+See [`RESEARCH.md`](./RESEARCH.md) for the research behind this plan.
+
+---
+
+## 1. Decisions (agreed with the product owner)
+
+| Topic | Decision |
+|---|---|
+| Name | **Hush** |
+| Platforms | iOS + Android, **phones only** (iPhone is the primary test device) |
+| Tech | **Expo (SDK 58) / React Native**, TypeScript, Expo Router |
+| Storage | **On-device, encrypted** + user-owned **encrypted backup file** (`.hush`) |
+| Forgotten PIN | **Recovery Kit** — a secret recovery key (words + QR) generated at setup |
+| Unlock | **6-digit PIN + Face ID / fingerprint** |
+| Market | **Global, with India templates** (Aadhaar, PAN, Voter ID, UPI, IFSC, RuPay…) |
+| Sections | Cards · Private Photos & Videos · IDs & Documents · Passwords & Logins · Bank & Finance · Notes · Medical & Emergency |
+| Stealth | **Decoy vault** (fake PIN) · **Disguised app icon** · **Intruder selfie** |
+| Always-on protection | Auto-lock, app-switcher privacy cover, screenshot protection |
+| Gallery originals | After a successful encrypted import, **offer to delete** the originals (default yes) + guide to empty "Recently Deleted" |
+| Internet | **Offline by default**; *optional, opt-in* extras only (e.g. privacy-preserving password breach check) |
+| Monetization | **Decide later** — build everything free, but behind a feature-entitlement layer so a Pro tier can be added without rework. Backup & recovery will never be paywalled. |
+| Design | **Soft Light** — bright, airy, frosted glass, **Sky & Mint** palette |
+| Languages | **English**, i18n-ready (all strings in translation files) |
+| Workflow | Built in **10 phases**; after each phase we stop, review, and continue only on approval |
+
+---
+
+## 2. Feature catalogue
+
+### 🪪 Cards
+- Debit, credit, prepaid, forex, gift, transit/metro, membership & loyalty cards.
+- Fields: cardholder, number, expiry, CVV, card PIN, network, bank/issuer, card type, billing cycle/due date (credit), customer-care numbers, notes, card colour/theme, front/back photos.
+- Auto-detect network (Visa, Mastercard, RuPay, Amex, Discover, Diners, JCB, UnionPay, Maestro) + Luhn validation.
+- **Scan card with camera** (on-device text recognition) → auto-fill number & expiry.
+- Gorgeous rendered card art; **stacked wallet** with spring physics; **3D flip** to the back (CVV).
+- Number masked by default; **press-and-hold to reveal**; tap to copy with **auto-clearing clipboard** (30 s).
+- Expiry & bill-due reminders (local notifications, no server).
+
+### 🖼️ Private Photos & Videos
+- Import from gallery → encrypt → **offer to delete originals** → tip to empty Recently Deleted.
+- **Private camera**: photos/videos captured straight into the vault, never touching the gallery.
+- Albums, favourites, grid with encrypted thumbnails, full-screen viewer (pinch-zoom, swipe), video player.
+- Export / share back out (with confirmation), multi-select, move between albums.
+- **Trash with 30-day restore** (answering the #1 "I lost my photos" complaint).
+
+### 📄 IDs & Documents
+- Templates: Passport, Driving licence, National ID, Aadhaar, PAN, Voter ID, Vehicle RC, PUC, Insurance (health/vehicle/life), Vaccination, Birth/Marriage certificate, Property docs, Warranty/Receipts, Education certificates, Custom.
+- **Document scanner** (edge detection & perspective correction), front/back images, PDF import + viewer.
+- Expiry reminders (passport, licence, insurance, PUC).
+- **Show mode**: full-screen, max brightness, large type — for counters, police checks, hotels.
+
+### 🔑 Passwords & Logins
+- Logins (username, password, URL, notes), Wi-Fi networks (**share via QR**), 2FA backup/recovery codes, crypto seed phrases, software licences, server/SSH notes.
+- Password generator (random & memorable), strength meter, reused/weak password insights.
+- Optional opt-in breach check (k-anonymity; only first 5 chars of a hash ever leave the phone).
+
+### 🏦 Bank & Finance
+- Bank accounts (account no., IFSC/SWIFT/IBAN/routing, branch, UPI IDs, customer ID, net-banking user ID), lockers, demat/investment accounts, loans, nominees.
+- Copy-ready "share bank details" card (choose which fields to share).
+
+### 📝 Notes · ⛑️ Medical & Emergency
+- Secure notes & checklists.
+- **Medical profile**: blood group, allergies, conditions, medications, doctors, insurance link.
+- **Emergency contacts** with one-tap call.
+
+### 🏠 Home & everyday
+- Greeting, vault status, global search across everything, favourites, recents, **"Expiring soon"**, category tiles with counts, quick add.
+- Long-press app icon quick actions (Add card, Private camera).
+
+### 🛡️ Security Center & Stealth
+- **Decoy vault**: second PIN opens a fully functional, separate fake vault.
+- **Disguised icon**: Calculator, Notes, Weather, Compass… (iOS: icon only; Android: icon + name).
+- **Intruder selfie** after N wrong attempts, shown on next successful unlock with time & attempts.
+- Screenshot/recording protection, app-switcher blur, auto-lock timer, escalating lockouts, optional wipe after N failures.
+- Security score & checklist (backup age, Recovery Kit verified, weak passwords, expiring docs).
+
+### 💾 Backup & Restore
+- Export a single encrypted `.hush` file via the share sheet (Files / iCloud Drive / Google Drive / AirDrop / USB).
+- Restore on a new phone with the **Recovery Kit**.
+- Backup reminders ("Last backup 34 days ago").
+
+---
+
+## 3. Security architecture
+
+```
+                 ┌────────────────────────────┐
+  6-digit PIN ──▶│ scrypt(PIN, salt) ⊕ HKDF   │──┐
+                 └────────────────────────────┘  │   KEK_pin
+  Device Secret ─(Keychain / Keystore, ThisDeviceOnly, never backed up)─┘
+                                                  ▼
+                                        ┌──────────────────┐
+  Recovery Key (128-bit, words+QR) ──▶  │  wraps VAULT KEY  │  ◀── Face ID / fingerprint
+                                        │ (256-bit random)  │      (Keychain item with
+                                        └──────────────────┘       biometric access control)
+                                                  │ HKDF sub-keys
+                        ┌─────────────────────────┼──────────────────────────┐
+                        ▼                         ▼                          ▼
+                 Records (AES-256-GCM)   Files: per-file keys,       Search index (in memory
+                 in SQLite              chunked AES-256-GCM          only, never on disk)
+```
+
+- **Vault Key** — random 256-bit; everything is encrypted under keys derived from it.
+- **PIN path** — `KEK = HKDF(scrypt(PIN, salt) ‖ DeviceSecret)`. The Device Secret lives in the Secure Enclave-backed Keychain / Android Keystore with *this-device-only* access, so a copied database **cannot be brute-forced off the phone**. On-device guessing is limited by escalating lockouts.
+- **Biometric path** — a copy of the Vault Key in a Keychain/Keystore item that requires Face ID / fingerprint and is invalidated when biometrics change.
+- **Recovery path** — Vault Key also wrapped by a high-entropy Recovery Key (shown once as words + QR; user confirms they saved it). Works on a new phone with a backup file.
+- **Encryption** — AES-256-GCM (native, via `expo-crypto`). Records are encrypted individually; files use per-file keys and chunked encryption so large videos never need to fit in memory.
+- **Decoy vault** — an independent vault (own key, own database) unlocked by the decoy PIN; indistinguishable in structure.
+- **Hygiene** — keys wiped from memory on lock; decrypted temp files (video playback/export) live in the app cache and are deleted on lock; no analytics, no network calls (unless the user opts into an extra).
+- **Proof** — automated tests assert that nothing written to disk contains plaintext.
+
+---
+
+## 4. Design system — "Soft Light · Sky & Mint"
+
+- **Mood**: morning sky through frosted glass. Calm, bright, trustworthy, premium.
+- **Background**: near-white `#F6FAFD` with slowly drifting sky-blue, mint and soft-aqua light blobs ("aurora mist").
+- **Surfaces**: frosted white glass (blur + 70% white + hairline white border + soft long shadow tinted blue).
+- **Accent**: Sky `#3BA8F5` → Mint `#3DDBB1` gradient; Deep ink `#0E2A3F` for text; Teal `#12A594` for success.
+- **Category colours**: each section gets its own soft gradient (Cards = sky, Photos = lilac-sky, IDs = mint, Passwords = aqua, Bank = teal-blue, Notes = butter, Medical = coral-blush).
+- **Type**: Plus Jakarta Sans (UI & display), DM Mono (card numbers, codes).
+- **Motion**: spring-based (Reanimated), 60/120 fps; press-scale on every tappable; staggered entrances; haptics on key actions.
+- **Icons**: Lucide line icons, 1.75 px stroke, rounded.
+
+---
+
+## 5. Tech stack
+
+| Concern | Choice |
+|---|---|
+| Framework | Expo SDK 58, React Native 0.88, React 19, TypeScript (strict) |
+| Navigation | Expo Router (file-based, typed routes) |
+| Animation | react-native-reanimated 4 + gesture-handler |
+| Visuals | expo-linear-gradient, expo-blur, react-native-svg |
+| Crypto | expo-crypto (AES-GCM, random), @noble/hashes (scrypt/HKDF) |
+| Secrets | expo-secure-store (Keychain / Keystore, biometric-protected items) |
+| Biometrics | expo-local-authentication |
+| Database | expo-sqlite (records stored as ciphertext) |
+| Files | expo-file-system (encrypted blobs in app sandbox) |
+| Media | expo-media-library, expo-image-picker, expo-camera, expo-video, expo-image |
+| Docs | Document scanner (VisionKit / ML Kit), PDF viewer |
+| Notifications | expo-notifications (local only) |
+| Protection | expo-screen-capture, privacy cover on app-state change |
+| State | zustand |
+| i18n | i18next + react-i18next + expo-localization |
+| Tests | jest-expo (unit), web render + Playwright screenshots (visual review) |
+| Builds | EAS Build (development / preview / production), TestFlight |
+
+---
+
+## 6. The 10 phases
+
+Each phase ends with: working code on the branch, tests/typecheck/lint passing, screenshots, and a written summary. **We stop after each phase and continue only on approval.**
+
+### Phase 1 — Foundation & the Hush design system
+- Expo SDK 58 project, TypeScript strict, Expo Router, path aliases, lint, Jest, CI workflow.
+- Design tokens (colour, type, spacing, radii, shadows, motion), fonts, i18n setup.
+- Component library: aurora background, glass card, buttons, icon buttons, chips, inputs, section headers, category tiles, empty states, floating glass tab bar, add-sheet.
+- App shell: Home dashboard, Cards, Photos, Settings tabs, "+" add menu, category screens with beautiful empty states, Design Kit screen.
+- Hush app icon & splash. EAS config. **Testable in Expo Go.**
+
+### Phase 2 — Security core: encryption, onboarding, lock
+- Crypto engine (vault key, PIN/biometric/recovery wrapping, AES-GCM records) with tests.
+- Onboarding: welcome story → create 6-digit PIN → confirm → enable Face ID → **Recovery Kit** (generate, save/share/print, verify).
+- Lock screen with custom animated PIN pad, Face ID, escalating lockouts.
+- Auto-lock timer, app-switcher privacy cover, screenshot protection.
+- Encrypted SQLite store + repository layer.
+- **First EAS development build on your iPhone.**
+
+### Phase 3 — Cards wallet
+- Card templates & types, add/edit flow with live 3D card preview, network detection + Luhn.
+- Stacked wallet with spring physics, card detail with 3D flip, hold-to-reveal, copy + auto-clear.
+- Camera card scanning (on-device OCR). Expiry & due-date reminders.
+
+### Phase 4 — Private Photos & Videos I
+- Chunked encrypted media store, encrypted thumbnails.
+- Import from gallery with progress → **offer to delete originals** → Recently Deleted guide.
+- Albums, grid, full-screen viewer with gestures.
+
+### Phase 5 — Private Photos & Videos II
+- Private in-vault camera (photo + video), video playback, slideshow.
+- Multi-select, move, favourites, export/share out, **30-day Trash**, storage stats.
+
+### Phase 6 — IDs & Documents
+- Global + India templates, document scanner, front/back, PDF import & viewer.
+- Expiry reminders, **Show mode**.
+
+### Phase 7 — Passwords, Logins & Bank/Finance
+- Logins, Wi-Fi (QR share), 2FA recovery codes, seed phrases, licences.
+- Generator, strength meter, weak/reused insights, opt-in breach check.
+- Bank accounts with IFSC/SWIFT/UPI, "share bank details" composer.
+
+### Phase 8 — Notes, Medical & Emergency + smart Home
+- Secure notes & checklists, Medical profile, emergency contacts.
+- Global search, favourites, recents, tags, "Expiring soon", home quick actions.
+
+### Phase 9 — Stealth & Security Center
+- Decoy vault, disguised app icons, intruder selfie.
+- Security score & checklist, activity log, optional wipe-after-N.
+
+### Phase 10 — Backup, restore, polish & launch prep
+- Encrypted `.hush` backup export/import, restore with Recovery Kit, backup reminders.
+- Accessibility (Dynamic Type, VoiceOver), performance, final icon/splash, settings polish.
+- App Store / Play listing assets, privacy policy, production build → **TestFlight**.
+
+---
+
+## 7. How you'll test on your iPhone
+
+- **Phase 1**: install **Expo Go** from the App Store; run the dev server and scan the QR code.
+- **Phase 2 onward** (Face ID, Keychain biometrics, native modules): an **EAS development build** — a private build of Hush installed on your iPhone, signed with your Apple Developer account. Step-by-step instructions come with Phase 2.
+- **Phase 10**: TestFlight build, then App Store.
+
+---
+
+## 8. Risks & mitigations
+
+| Risk | Mitigation |
+|---|---|
+| User loses phone without a backup | Backup reminders, Security Center nudges, Recovery Kit verification |
+| User forgets PIN and loses Recovery Kit | Clear, repeated onboarding messaging; Face ID path keeps working; kit can be re-generated while unlocked |
+| Large video encryption performance | Chunked native AES-GCM, background queue with progress |
+| OS limits (photo deletion, screenshots, icon names) | Honest UX copy explaining each limit (see RESEARCH §4) |
+| App Store review of "vault/disguise" apps | Disguise is opt-in; no misleading claims; accurate privacy nutrition label |
