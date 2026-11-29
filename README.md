@@ -131,6 +131,24 @@ You only need to rebuild (step 5) when a phase adds new native modules. Every ph
 >
 > **Phase 3 needed a rebuild.** It adds the camera, on-device text recognition (card scanning), notifications (reminders) and the clipboard. Run step 5 again, then reinstall My Wallet from the new QR code.
 
+## Share it with testers
+
+- **iPhone (TestFlight):** with the Apple Developer Program ($99/year), build and upload:
+
+  ```bash
+  npx eas-cli@latest build --profile production --platform ios --auto-submit
+  ```
+
+  Then, in App Store Connect → TestFlight, add an **External testers** group, turn on its **public link** and share it. The first build goes through Apple's beta review (usually under a day). Testers install the free **TestFlight** app, open your link and tap Install. Their screenshots and comments arrive under TestFlight → Feedback.
+- **Android (APK link):** no Google account needed:
+
+  ```bash
+  npx eas-cli@latest build --profile preview --platform android
+  ```
+
+  Share the install page link it prints. Testers open it on their phone, download the APK and allow "Install unknown apps" once.
+- Ask testers to use sample data, not their real cards or IDs, while it's a test build.
+
 ## Scripts
 
 | Command | What it does |
