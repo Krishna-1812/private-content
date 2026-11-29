@@ -240,7 +240,7 @@ Each phase ends with: working code on the branch, tests/typecheck/lint passing, 
   - **Colour worlds**: each section's background light takes its tint (Passwords teal, Notes ochre, Medical clay…).
   - **Playful motion**: tiles pop in, numbers count up, a band of light crosses the tiles, titles drift with parallax, and a burst of sparkles (with a success haptic) celebrates the vault being sealed, the Recovery Kit check, a backup and a new card. Everything respects Reduce Motion.
   - **Illustrated empty states**: a notebook, a keyring, a first-aid pouch, a stack of prints and a shield log, drawn in solid colours.
-  - **New welcome**: the sections drop into a little bento one by one and a "Sealed" stamp lands on top.
+  - **New welcome** (redone as **Card fan**, screenshot: `docs/screens/welcome.png`): three solid cards fan out and drift gently, then "My Wallet", one line and one button. "I already have a vault" opens a small sheet: from a backup file, or from the cloud. No promises card and no test-version note.
   - **Haptics** on every press, toast, destructive confirm and celebration (native apps).
 - **AI assistant** (friends test version; screenshot: `docs/screens/ai.png`; setup in `docs/AI.md`): on Claude Sonnet 5.5 through the Railway server, which holds the Anthropic key. One-time opt-in per vault with Google, no spending cap (a 40-calls-a-minute loop guard only), spend per person on `/admin`.
   - **Smart scan**: Add document → Smart scan → photo (front, and back if wanted) → AI picks the template and fills the editor, marked "Filled in by AI. Check every field before you save."
