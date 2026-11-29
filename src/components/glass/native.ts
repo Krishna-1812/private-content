@@ -14,3 +14,14 @@ export function hasNativeGlass(): boolean {
   }
   return cached;
 }
+
+/**
+ * The platform whose glass path to render. A web build made with
+ * `EXPO_PUBLIC_GLASS_PREVIEW=android` previews Android's glass (frost where
+ * nothing is blurred, real blur only under the tab bar) for visual review;
+ * real apps never set it.
+ */
+export function glassPlatform(): typeof Platform.OS {
+  if (Platform.OS === 'web' && process.env.EXPO_PUBLIC_GLASS_PREVIEW === 'android') return 'android';
+  return Platform.OS;
+}

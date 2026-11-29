@@ -14,7 +14,7 @@ import type { SharedValue } from 'react-native-reanimated';
 
 import { useGlassBackdrop, type GlassTarget } from './backdrop';
 import { GlassOptics } from './GlassOptics';
-import { hasNativeGlass } from './native';
+import { glassPlatform, hasNativeGlass } from './native';
 import { MATERIALS, TINT_ALPHA, withAlpha, type GlassMaterial, type GlassVariant } from './presets';
 
 /** The soft, warm shadow under floating glass. */
@@ -117,7 +117,7 @@ export function LiquidGlass({
     );
   }
 
-  const realBlur = Platform.OS !== 'android' || !!target;
+  const realBlur = glassPlatform() !== 'android' || !!target;
   const fill =
     variant === 'tinted' && tint
       ? withAlpha(tint, realBlur ? TINT_ALPHA : 0.97)
