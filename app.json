@@ -158,7 +158,7 @@
       "fallbackToCacheTimeout": 0
     },
     "extra": {
-      "cloudUrl": ""
+      "cloudUrl": "https://pvtwallet.up.railway.app"
     }
   }
 }
