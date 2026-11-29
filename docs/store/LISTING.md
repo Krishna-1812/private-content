@@ -113,7 +113,7 @@ Camera access is used for card/document scanning, the private camera and the opt
 | Category | Productivity | |
 | Content rating | Everyone (complete the IARC questionnaire: no violence, no user-generated sharing, no location) | |
 
-**Graphics**: icon 512 × 512 (export `assets/icon.png`), feature graphic `docs/store/android/feature-graphic.png` (1024 × 500), phone screenshots `docs/store/android/01.png` – `06.png` (1290 × 2580).
+**Graphics**: icon 512 × 512 (export `assets/icon.png`), feature graphic `docs/store/android/feature-graphic.png` (1024 × 500), phone screenshots `docs/store/android/01.png` – `07.png` (1290 × 2580).
 
 **Data safety form**
 

@@ -4,6 +4,8 @@
 
 My Wallet is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your cards, private photos, IDs, passwords, bank details, notes and emergency info in one place. It opens with Face ID in under two seconds, and it's offline by default.
 
+![My Wallet · New name, new logo & Share](docs/screens/my-wallet.png)
+
 ![My Wallet · Phase 10](docs/screens/phase-10.png)
 
 ![My Wallet · Phase 9](docs/screens/phase-9.png)

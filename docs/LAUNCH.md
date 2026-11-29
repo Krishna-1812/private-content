@@ -45,7 +45,7 @@ After Apple finishes processing (often 10–30 min), open **TestFlight** in App 
 In App Store Connect → your app → the version page:
 
 1. Paste the subtitle, promotional text, description and keywords from [`store/LISTING.md`](store/LISTING.md).
-2. Upload screenshots from `docs/store/ios-6.9/` (01–06).
+2. Upload screenshots from `docs/store/ios-6.9/` (01–07).
 3. **Privacy Policy URL** and **Support URL**.
 4. **App Privacy** → *Data Not Collected*.
 5. **App Review Information** → paste the review notes from LISTING.md. No demo account is needed (there are no accounts).
