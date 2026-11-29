@@ -24,7 +24,7 @@ See [`RESEARCH.md`](./RESEARCH.md) for the research behind this plan.
 | Gallery originals | After a successful encrypted import, **offer to delete** the originals (default yes) + guide to empty "Recently Deleted" |
 | Internet | **Offline by default**; *optional, opt-in* extras only (e.g. privacy-preserving password breach check) |
 | Monetization | **Decide later** — build everything free, but behind a feature-entitlement layer so a Pro tier can be added without rework. Backup & recovery will never be paywalled. |
-| Design | **Soft Light** — bright, airy, frosted glass, **Sky & Mint** palette |
+| Design | **Pearl Glass** — warm pearl, frosted glass, muted solid tints, no gradients (redesigned after Phase 10) |
 | Languages | **English**, i18n-ready (all strings in translation files) |
 | Workflow | Built in **10 phases**; after each phase we stop, review, and continue only on approval |
 
@@ -116,16 +116,19 @@ See [`RESEARCH.md`](./RESEARCH.md) for the research behind this plan.
 
 ---
 
-## 4. Design system — "Soft Light · Sky & Mint"
+## 4. Design system — "Pearl Glass"
 
-- **Mood**: morning sky through frosted glass. Calm, bright, trustworthy, premium.
-- **Background**: near-white `#F6FAFD` with slowly drifting sky-blue, mint and soft-aqua light blobs ("aurora mist").
-- **Surfaces**: frosted white glass (blur + 70% white + hairline white border + soft long shadow tinted blue).
-- **Accent**: Sky `#3BA8F5` → Mint `#3DDBB1` gradient; Deep ink `#0E2A3F` for text; Teal `#12A594` for success.
-- **Category colours**: each section gets its own soft gradient (Cards = sky, Photos = lilac-sky, IDs = mint, Passwords = aqua, Bank = teal-blue, Notes = butter, Medical = coral-blush).
-- **Type**: Plus Jakarta Sans (UI & display), DM Mono (card numbers, codes).
+Redesigned after the 10 phases: the first look (sky→mint gradients) read as generic, so the app moved to a richer, quieter style.
+
+- **Mood**: light iOS-style glassmorphism on warm paper. Calm, rich, classy; nothing shouts.
+- **Background**: warm pearl `#F2EFE9` with a few soft, slowly drifting pools of muted sage, clay and slate light for the glass to catch.
+- **Surfaces**: frosted white glass (translucent white, bright hairline edge, top highlight, warm neutral shadow). Real blur on the floating tab bar.
+- **No gradients** anywhere: buttons and selected chips are solid ink `#1A1916`; the accent is a deep sage `#3F6656`, used sparingly.
+- **Category colours**: muted solid tints (Cards = slate, Photos = plum, IDs = sage, Passwords = teal, Bank = olive, Notes = ochre, Medical = clay), drawn as a soft wash with the icon in the tint.
+- **Cards**: rich solid finishes (navy, forest, graphite, burgundy, terracotta, midnight, black, champagne, ivory) with a fine grain like printed card stock and a metallic chip.
+- **Type**: Bricolage Grotesque for the brand and large titles; Geist for everything else; DM Mono for card numbers and codes.
 - **Motion**: spring-based (Reanimated), 60/120 fps; press-scale on every tappable; staggered entrances; haptics on key actions.
-- **Icons**: Lucide line icons, 1.75 px stroke, rounded.
+- **Icons**: Lucide line icons, rounded.
 
 ---
 
@@ -136,7 +139,7 @@ See [`RESEARCH.md`](./RESEARCH.md) for the research behind this plan.
 | Framework | Expo SDK 58, React Native 0.88, React 19, TypeScript (strict) |
 | Navigation | Expo Router (file-based, typed routes) |
 | Animation | react-native-reanimated 4 + gesture-handler |
-| Visuals | expo-linear-gradient, expo-blur, react-native-svg |
+| Visuals | expo-blur, react-native-svg (expo-linear-gradient only for photo scrims) |
 | Crypto | expo-crypto (AES-GCM, random), @noble/hashes (scrypt/HKDF) |
 | Secrets | expo-secure-store (Keychain / Keystore, biometric-protected items) |
 | Biometrics | expo-local-authentication |
@@ -213,7 +216,8 @@ Each phase ends with: working code on the branch, tests/typecheck/lint passing, 
 ### After the plan — My Wallet ✅
 
 - Renamed to **My Wallet** everywhere (name under the icon, every screen, permissions, store listing, privacy policy, docs). App ID `com.mywallet.vault`; backups are `.mywallet` files (old `.hush` backups still restore).
-- New logo: a white wallet with two cards tucked in and a keyhole clasp, on the sky→mint squircle. App icon, Android adaptive + monochrome icons, splash and favicon regenerated.
+- New logo: a frosted-glass wallet holding navy and forest cards with an ink keyhole clasp, on pearl. App icon, Android adaptive + monochrome icons, splash and favicon regenerated.
+- **Pearl Glass redesign**: see §4. No gradients; Bricolage Grotesque + Geist; muted category tints; rich solid card finishes.
 - Share on everything: photos and videos (one or many), every scan and PDF, IDs & documents (as text, a tidy PDF with the scans, or the original files), cards (no CVV/PIN, ever), notes and Medical IDs.
 
 ## 7. How you'll test on your iPhone

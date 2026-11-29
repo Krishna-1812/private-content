@@ -4,6 +4,8 @@
 
 My Wallet is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your cards, private photos, IDs, passwords, bank details, notes and emergency info in one place. It opens with Face ID in under two seconds, and it's offline by default.
 
+![My Wallet · Pearl Glass](docs/screens/pearl-glass.png)
+
 ![My Wallet · New name, new logo & Share](docs/screens/my-wallet.png)
 
 ![My Wallet · Phase 10](docs/screens/phase-10.png)
@@ -47,6 +49,7 @@ My Wallet is a calm, beautiful, encrypted vault for iPhone and Android. It keeps
 | 9 | Stealth & Security Center | ✅ Done |
 | 10 | Backup, restore, polish & launch prep | ✅ Done |
 | + | Renamed to **My Wallet**, new wallet logo, Share on everything | ✅ Done |
+| + | **Pearl Glass** redesign: no gradients, Bricolage Grotesque + Geist, rich card finishes | ✅ Done |
 
 ## Run it on your iPhone
 
