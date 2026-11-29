@@ -1,7 +1,7 @@
-import { Check, Cloud, CloudOff, LogIn, LogOut, RefreshCw, ShieldAlert, Trash2 } from 'lucide-react-native';
+import { Cloud, CloudOff, LogIn, LogOut, RefreshCw, Trash2 } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/cloud/Avatar';
 import { Button, ConfirmDialog, FadeIn, GlassCard, GradientIcon, Screen, Text, toast } from '@/components/ui';
@@ -18,7 +18,7 @@ import { CloudError, cloudAvailable } from '@/features/cloud/api';
 import { flush, useCloud } from '@/features/cloud/sync';
 import { formatBytes } from '@/features/photos/model';
 import { useSession } from '@/features/security/session';
-import { colors, spacing } from '@/theme';
+import { spacing } from '@/theme';
 
 const when = (at: string | number | null) =>
   at ? new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : null;
@@ -26,22 +26,10 @@ const when = (at: string | number | null) =>
 const message = (e: unknown, fallback: string) =>
   e instanceof CloudError && e.message ? e.message : e instanceof Error && e.message ? e.message : fallback;
 
-function Bullet({ children }: { children: string }) {
-  return (
-    <View style={styles.bullet}>
-      <View style={styles.dot} />
-      <Text variant="callout" style={styles.flex}>
-        {children}
-      </Text>
-    </View>
-  );
-}
-
-/** Turn the cloud copy on: consent first, then Google. */
+/** Turn the cloud copy on with Google. */
 function TurnOn() {
   const { t } = useTranslation();
   const session = useSession((s) => s.session);
-  const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<GoogleAccount | null>(null);
@@ -78,36 +66,7 @@ function TurnOn() {
 
   return (
     <>
-      <FadeIn index={1}>
-        <GlassCard variant="strong" padding={spacing.xl} style={styles.card}>
-          <View style={styles.cardHead}>
-            <GradientIcon icon={ShieldAlert} gradient="medical" size={40} />
-            <Text variant="headline" style={styles.flex}>
-              {t('cloud.consentTitle')}
-            </Text>
-          </View>
-          <Bullet>{t('cloud.consentAdmin')}</Bullet>
-          <Bullet>{t('cloud.consentUsage')}</Bullet>
-          <Bullet>{t('cloud.consentEncrypted')}</Bullet>
-          <Bullet>{t('cloud.consentSample')}</Bullet>
-          <Bullet>{t('cloud.consentDelete')}</Bullet>
-          <Pressable
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: agreed }}
-            onPress={() => setAgreed((a) => !a)}
-            style={styles.agree}
-          >
-            <View style={[styles.box, agreed && styles.boxOn]}>
-              {agreed ? <Check size={15} color={colors.onInk} strokeWidth={3} /> : null}
-            </View>
-            <Text variant="bodyStrong" style={styles.flex}>
-              {t('cloud.consentAgree')}
-            </Text>
-          </Pressable>
-        </GlassCard>
-      </FadeIn>
-
-      <FadeIn index={2} style={styles.form}>
+      <FadeIn index={1} style={styles.form}>
         {error ? (
           <Text variant="callout" tone="danger">
             {error}
@@ -119,9 +78,12 @@ function TurnOn() {
           size="lg"
           fullWidth
           loading={busy}
-          disabled={!agreed || busy}
+          disabled={busy}
           onPress={() => void go()}
         />
+        <Text variant="caption" tone="muted" align="center" style={styles.note}>
+          {t('cloud.turnOnNote')}
+        </Text>
       </FadeIn>
 
       <ConfirmDialog
@@ -337,27 +299,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   card: { gap: spacing.md, marginBottom: spacing.lg },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  bullet: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent, marginTop: 9 },
-  agree: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingTop: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.hairlineStrong,
-  },
-  box: {
-    width: 24,
-    height: 24,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: colors.hairlineStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  boxOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   form: { gap: spacing.md },
+  note: { marginTop: spacing.xs, paddingHorizontal: spacing.md },
   gap: { marginTop: spacing.sm },
   mono: { fontFamily: 'DMMono_500Medium', letterSpacing: 1 },
   actions: { gap: spacing.sm, marginTop: spacing.sm },
