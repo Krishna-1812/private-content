@@ -5,6 +5,7 @@ import { getMediaStore } from '@/features/media/mediaStore';
 import { KV_KEYS, secureKV } from '@/features/security/adapters/secureKV';
 import { b64, utf8 } from '@/features/security/crypto/bytes';
 import { getVault, useSession } from '@/features/security/session';
+import { configureAnalytics, startAnalytics, track } from '@/features/analytics/track';
 import { onVaultChange, type VaultChange } from '@/lib/changeBus';
 
 import { CloudError, MEDIA_CHUNK, cloudJson, cloudPutBytes } from './api';
@@ -19,10 +20,12 @@ import { CloudError, MEDIA_CHUNK, cloudJson, cloudPutBytes } from './api';
  * vault database under a reserved `cloud:` key that is itself never uploaded.
  */
 export interface CloudConfig {
-  username: string;
+  /** The Google account the copy belongs to. */
+  email: string;
+  name: string | null;
+  picture: string | null;
   token: string;
   vaultId: string;
-  cloudSlot: string;
   adminSlot: string;
   /** Fingerprint of the admin key the vault key was sealed to. */
   adminFingerprint: string;
@@ -60,6 +63,8 @@ let generation = 0;
 let timer: ReturnType<typeof setTimeout> | null = null;
 let running = false;
 let retryMs = 15_000;
+/** Bytes sent in the current run (for the sync-health stats). */
+let uploadedBytes = 0;
 
 const keyFor = (c: VaultChange) =>
   c.kind === 'item'
@@ -129,7 +134,6 @@ async function pushHeader(config: CloudConfig) {
     json: {
       vaultId: config.vaultId,
       header: row.header,
-      cloudSlot: config.cloudSlot,
       adminSlot: config.adminSlot,
     },
   });
@@ -154,6 +158,7 @@ async function pushRecords(config: CloudConfig, keys: [string, number][]) {
   const send = async () => {
     if (!inBatch.length) return;
     await cloudJson('POST', 'vault/batch', { token: config.token, json: batch });
+    uploadedBytes += size;
     settle(inBatch);
     batch = { items: [], deleteItems: [], meta: [], deleteMeta: [] };
     size = 0;
@@ -202,6 +207,7 @@ async function pushFile(config: CloudConfig, entry: [string, number]) {
     for (let i = 0; i < chunks; i++) {
       const bytes = await reader.read(i * MEDIA_CHUNK, Math.min(MEDIA_CHUNK, reader.size - i * MEDIA_CHUNK));
       await cloudPutBytes(`${path}/${i}`, config.token, bytes);
+      uploadedBytes += bytes.length;
       useCloud.setState({
         progress: { done: Math.min(reader.size, (i + 1) * MEDIA_CHUNK), total: reader.size },
       });
@@ -220,9 +226,12 @@ export async function flush(): Promise<void> {
   if (!config || running || !dirty.size) return;
   running = true;
   useCloud.setState({ status: 'syncing', error: null });
+  const started = Date.now();
+  let changes = 0;
   try {
     while (dirty.size) {
       const snapshot = [...dirty.entries()];
+      changes += snapshot.length;
       const header = snapshot.find(([k]) => k === 'h');
       if (header) {
         await pushHeader(config);
@@ -234,8 +243,10 @@ export async function flush(): Promise<void> {
     }
     retryMs = 15_000;
     useCloud.setState({ status: 'idle', lastSyncAt: Date.now() });
+    track('cloud_sync', { changes, bytes: Math.round(uploadedBytes), ms: Date.now() - started });
   } catch (e) {
     const status = e instanceof CloudError ? e.status : 0;
+    track('cloud_sync_failed', { status, message: e instanceof Error ? e.message.slice(0, 120) : 'error' });
     if (status === 401) {
       useCloud.setState({ status: 'signedOut', error: 'Sign in again to keep your cloud copy up to date.' });
     } else {
@@ -249,6 +260,7 @@ export async function flush(): Promise<void> {
     void saveDirty(config.vaultId).catch(() => {});
   } finally {
     running = false;
+    uploadedBytes = 0;
   }
 }
 
@@ -285,14 +297,26 @@ export async function startCloudSync() {
       useCloud.setState({ config: null, status: 'off', pending: 0, error: null });
     }
   });
+  configureAnalytics({
+    token: () => useCloud.getState().config?.token ?? null,
+    send: async (body) => {
+      const token = useCloud.getState().config?.token;
+      if (token) await cloudJson('POST', 'events', { token, json: body });
+    },
+  });
+  useSession.subscribe((state, prev) => {
+    if (state.lockEpoch !== prev.lockEpoch) track('lock');
+  });
   try {
     const raw = await secureKV.get(KV_KEYS.cloud);
-    if (!raw) return;
-    const config = JSON.parse(raw) as CloudConfig;
-    useCloud.setState({ config, status: 'idle' });
-    await loadDirty(config.vaultId);
-    schedule(2000);
+    if (raw) {
+      const config = JSON.parse(raw) as CloudConfig;
+      useCloud.setState({ config, status: 'idle' });
+      await loadDirty(config.vaultId);
+      schedule(2000);
+    }
   } catch {
     // no cloud account
   }
+  startAnalytics();
 }

@@ -1,18 +1,40 @@
 import { getMediaStore } from '@/features/media/mediaStore';
-import { b64, wipe } from '@/features/security/crypto/bytes';
+import { b64 } from '@/features/security/crypto/bytes';
+import { unwrapWithRecovery, type VaultHeader } from '@/features/security/crypto/vaultKeys';
 import { getVault, useSession } from '@/features/security/session';
 import type { VaultSession } from '@/features/security/vaultService';
 
-import { CloudError, MEDIA_CHUNK, cloudBytes, cloudJson, type CloudMe, type CloudVaultSnapshot } from './api';
-import {
-  adminFingerprint,
-  deriveAccountKeys,
-  normalizeUsername,
-  openCloudSlot,
-  sealAdminSlot,
-  sealCloudSlot,
-} from './keys';
+import { CloudError, cloudBytes, cloudJson, type CloudVaultSnapshot } from './api';
+import { googleCode } from './google';
+import { adminFingerprint, sealAdminSlot } from './keys';
 import { flush, markEverything, saveConfig, useCloud } from './sync';
+
+/** Bumped with the consent wording; must match the server's CONSENT_VERSION. */
+export const CONSENT_VERSION = 2;
+
+export interface CloudProfile {
+  email: string;
+  name: string | null;
+  picture: string | null;
+  createdAt: string;
+  lastSyncAt: string | null;
+  consented: boolean;
+  vaultId: string | null;
+  items: number;
+  files: number;
+  bytes: number;
+}
+
+export interface GoogleAccount {
+  token: string;
+  profile: CloudProfile;
+}
+
+/** Signs in with Google and returns the friend's cloud account. */
+export async function signInWithGoogle(): Promise<GoogleAccount> {
+  const code = await googleCode('user');
+  return cloudJson<GoogleAccount>('POST', 'auth/exchange', { json: { code } });
+}
 
 /** The admin's public key, from the server. Without it the cloud copy can't start. */
 export async function fetchAdminKey(): Promise<{ publicKey: string; fingerprint: string }> {
@@ -22,60 +44,46 @@ export async function fetchAdminKey(): Promise<{ publicKey: string; fingerprint:
   return { publicKey: adminPublicKey, fingerprint: adminFingerprint(adminPublicKey) };
 }
 
+export const agree = (token: string) =>
+  cloudJson('POST', 'consent', { token, json: { version: CONSENT_VERSION } });
+
 /**
- * Turns the cloud copy on for the unlocked real vault: creates the account
- * (or signs in), seals the vault key for the friend's password and for the
- * admin, then uploads everything.
+ * Links the unlocked real vault to a signed-in Google account: records the
+ * friend's consent, seals the vault key to the admin key, then uploads
+ * everything. (Restoring on a new device uses the Recovery Kit instead.)
  */
-export async function enableCloud(input: {
-  mode: 'signup' | 'login';
-  username: string;
-  password: string;
-  inviteCode?: string;
-}): Promise<void> {
+export async function linkVault(account: GoogleAccount): Promise<void> {
   const session = useSession.getState().session;
   if (!session || session.decoy) throw new Error('Unlock My Wallet first');
-  const username = normalizeUsername(input.username);
   const admin = await fetchAdminKey();
-  const keys = await deriveAccountKeys(username, input.password);
-  try {
-    const { token } = await cloudJson<{ token: string }>('POST', input.mode, {
-      json: {
-        username,
-        authKey: b64.encode(keys.authKey),
-        inviteCode: input.inviteCode,
-        consent: input.mode === 'signup' ? true : undefined,
-      },
-    });
-    await saveConfig({
-      username,
-      token,
-      vaultId: session.vaultId,
-      cloudSlot: sealCloudSlot(keys.wrapKey, session.vaultKey, session.vaultId),
-      adminSlot: sealAdminSlot(admin.publicKey, session.vaultKey, session.vaultId),
-      adminFingerprint: admin.fingerprint,
-      enabledAt: Date.now(),
-    });
-  } finally {
-    wipe(keys.authKey, keys.wrapKey);
-  }
+  await agree(account.token);
+  await saveConfig({
+    email: account.profile.email,
+    name: account.profile.name,
+    picture: account.profile.picture,
+    token: account.token,
+    vaultId: session.vaultId,
+    adminSlot: sealAdminSlot(admin.publicKey, session.vaultKey, session.vaultId),
+    adminFingerprint: admin.fingerprint,
+    enabledAt: Date.now(),
+  });
   await markEverything();
   await flush();
 }
 
-/** Signs back in after the session expired, keeping everything else. */
-export async function reconnectCloud(password: string): Promise<void> {
+/** Signs back in with Google after the session expired, keeping everything else. */
+export async function reconnectCloud(): Promise<void> {
   const config = useCloud.getState().config;
   if (!config) throw new Error('Cloud copy is off');
-  const keys = await deriveAccountKeys(config.username, password);
-  try {
-    const { token } = await cloudJson<{ token: string }>('POST', 'login', {
-      json: { username: config.username, authKey: b64.encode(keys.authKey) },
-    });
-    await saveConfig({ ...config, token });
-  } finally {
-    wipe(keys.authKey, keys.wrapKey);
-  }
+  const account = await signInWithGoogle();
+  if (account.profile.email !== config.email)
+    throw new CloudError(`Sign in as ${config.email} to keep this cloud copy`, 0);
+  await saveConfig({
+    ...config,
+    token: account.token,
+    name: account.profile.name,
+    picture: account.profile.picture,
+  });
   await markEverything();
   await flush();
 }
@@ -83,7 +91,7 @@ export async function reconnectCloud(password: string): Promise<void> {
 export const fetchMe = () => {
   const config = useCloud.getState().config;
   if (!config) throw new Error('Cloud copy is off');
-  return cloudJson<CloudMe>('GET', 'me', { token: config.token });
+  return cloudJson<CloudProfile>('GET', 'me', { token: config.token });
 };
 
 /** Stops syncing; with `deleteCopy` also erases the account and everything stored in the cloud. */
@@ -100,34 +108,33 @@ export async function disableCloud(deleteCopy: boolean): Promise<void> {
   await saveConfig(null);
 }
 
+export class WrongRecoveryKitError extends Error {
+  constructor() {
+    super('Those 12 words don’t open this cloud copy');
+    this.name = 'WrongRecoveryKitError';
+  }
+}
+
 /**
- * Restores a vault from the cloud onto this device (which has no vault yet).
- * Returns the opened session; the caller then asks for a new PIN, which
- * binds the vault to this device.
+ * Restores a vault from the cloud onto this device (which has no vault yet),
+ * unlocking it with the friend's Recovery Kit. Returns the opened session;
+ * the caller then asks for a new PIN, which binds the vault to this device.
  */
 export async function restoreFromCloud(
-  input: { username: string; password: string },
+  account: GoogleAccount,
+  words: string[],
   onProgress?: (done: number, total: number) => void,
 ): Promise<VaultSession> {
-  const username = normalizeUsername(input.username);
-  const keys = await deriveAccountKeys(username, input.password);
-  let vaultKey: Uint8Array;
-  let token: string;
-  let snap: CloudVaultSnapshot;
-  try {
-    ({ token } = await cloudJson<{ token: string }>('POST', 'login', {
-      json: { username, authKey: b64.encode(keys.authKey) },
-    }));
-    snap = await cloudJson<CloudVaultSnapshot>('GET', 'vault', { token });
-    if (!snap.vault) throw new CloudError('This account has no cloud copy yet.', 404);
-    vaultKey = openCloudSlot(keys.wrapKey, snap.vault.cloudSlot, snap.vault.vaultId);
-  } finally {
-    wipe(keys.authKey, keys.wrapKey);
-  }
+  const { token, profile } = account;
+  if (!profile.consented) await agree(token);
+  const snap = await cloudJson<CloudVaultSnapshot>('GET', 'vault', { token });
+  if (!snap.vault) throw new CloudError('This Google account has no cloud copy yet.', 404);
+  const vaultKey = unwrapWithRecovery(JSON.parse(snap.vault.header) as VaultHeader, words);
+  if (!vaultKey) throw new WrongRecoveryKitError();
+
   const { vaultId } = snap.vault;
   const { db, service } = await getVault();
   const store = await getMediaStore(vaultId);
-
   // Start clean, then bring everything down; the header goes in last so an
   // interrupted restore never leaves a half-made vault behind.
   await db.deleteVault(vaultId);
@@ -160,15 +167,14 @@ export async function restoreFromCloud(
 
   const session = await service.openWithVaultKey(vaultKey);
   await saveConfig({
-    username,
+    email: profile.email,
+    name: profile.name,
+    picture: profile.picture,
     token,
     vaultId,
-    cloudSlot: snap.vault.cloudSlot,
     adminSlot: snap.vault.adminSlot,
     adminFingerprint: '',
     enabledAt: Date.now(),
   });
   return session;
 }
-
-export const CHUNK_BYTES = MEDIA_CHUNK;

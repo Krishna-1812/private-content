@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 
+import { track } from '@/features/analytics/track';
 import { getVault, useSession } from '@/features/security/session';
 
 import { createRepository, type VaultItem } from './repository';
@@ -42,14 +43,18 @@ export const useItems = create<ItemsState>((set, get) => ({
   },
 
   async put(input) {
+    const isNew = !get().items.some((i) => i.id === input.id);
     const item = await (await repo()).put(input);
+    track(isNew ? 'item_added' : 'item_edited', { type: item.type });
     const rest = get().items.filter((i) => i.id !== item.id);
     set({ items: [...rest, item as VaultItem] });
     return item;
   },
 
   async remove(id) {
+    const type = get().items.find((i) => i.id === id)?.type ?? 'unknown';
     await (await repo()).remove(id);
+    track('item_deleted', { type });
     set({ items: get().items.filter((i) => i.id !== id) });
   },
 

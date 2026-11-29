@@ -60,9 +60,7 @@ for (const line of lines) {
 }
 if (inList) html += '</ul>\n';
 
-writeFileSync(
-  new URL('../docs/legal/privacy-policy.html', import.meta.url),
-  `<!doctype html>
+const page = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -86,6 +84,8 @@ writeFileSync(
 <body><main><div class="card">
 ${html}</div></main></body>
 </html>
-`,
-);
-console.log('Wrote docs/legal/privacy-policy.html and src/features/legal/privacyPolicy.generated.ts');
+`;
+writeFileSync(new URL('../docs/legal/privacy-policy.html', import.meta.url), page);
+// Also served by the website (Google's consent screen links to it).
+writeFileSync(new URL('../public/privacy-policy.html', import.meta.url), page);
+console.log('Wrote docs/legal/privacy-policy.html, public/privacy-policy.html and src/features/legal/privacyPolicy.generated.ts');

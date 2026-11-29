@@ -13,7 +13,7 @@ export const SECURITY_HEADERS: Record<string, string> = {
     "default-src 'self'",
     "script-src 'self' 'wasm-unsafe-eval'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    "img-src 'self' data: blob: https://*.googleusercontent.com",
     "media-src 'self' blob:",
     "font-src 'self' data:",
     "connect-src 'self' data: blob: https://api.pwnedpasswords.com",

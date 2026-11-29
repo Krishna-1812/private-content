@@ -7,6 +7,7 @@ import { decryptFromStore } from '@/features/media/fileCrypto';
 import { createRepository, type VaultItem } from '@/features/vault/repository';
 
 import { cloudBytes, cloudJson, type CloudVaultSnapshot } from './api';
+import { googleCode } from './google';
 import { adminAuthKey, createAdminKeys, openAdminKey, openAdminSlot, type AdminKdf } from './keys';
 
 /**
@@ -18,20 +19,25 @@ export interface AdminSession {
   secretKey: Uint8Array;
 }
 
-export interface AdminUser {
-  id: string;
-  username: string;
-  createdAt: string;
-  consentAt: string;
-  lastSyncAt: string | null;
-  items: number;
-  files: number;
-  bytes: number;
+/** Step one: the admin's own Google account (it must match ADMIN_EMAIL on the server). */
+export async function adminGoogle(): Promise<{ googleToken: string; email: string }> {
+  const code = await googleCode('admin');
+  const { adminGoogleToken, email } = await cloudJson<{ adminGoogleToken: string; email: string }>(
+    'POST',
+    'auth/exchange',
+    { json: { code } },
+  );
+  return { googleToken: adminGoogleToken, email };
 }
 
-export async function adminSetup(setupCode: string, password: string): Promise<AdminSession> {
+export async function adminSetup(
+  googleToken: string,
+  setupCode: string,
+  password: string,
+): Promise<AdminSession> {
   const keys = await createAdminKeys(password);
   const { token } = await cloudJson<{ token: string }>('POST', 'admin/setup', {
+    token: googleToken,
     headers: { 'x-setup-token': setupCode },
     json: {
       publicKey: keys.publicKey,
@@ -47,10 +53,11 @@ export async function adminIsSetUp(): Promise<boolean> {
   return !!(await cloudJson<{ kdf: AdminKdf | null }>('GET', 'admin/kdf')).kdf;
 }
 
-export async function adminLogin(password: string): Promise<AdminSession> {
+export async function adminLogin(googleToken: string, password: string): Promise<AdminSession> {
   const { kdf } = await cloudJson<{ kdf: AdminKdf | null }>('GET', 'admin/kdf');
   if (!kdf) throw new Error('Admin isn’t set up yet');
   const { token } = await cloudJson<{ token: string }>('POST', 'admin/login', {
+    token: googleToken,
     json: { authKey: b64.encode(await adminAuthKey(password, kdf)) },
   });
   const { wrappedPrivateKey } = await cloudJson<{ wrappedPrivateKey: string }>('GET', 'admin/key', { token });
@@ -58,8 +65,100 @@ export async function adminLogin(password: string): Promise<AdminSession> {
   return { token, secretKey };
 }
 
-export const adminUsers = (s: AdminSession) =>
-  cloudJson<AdminUser[]>('GET', 'admin/users', { token: s.token });
+export interface Person {
+  id: string;
+  email: string | null;
+  name: string | null;
+  picture: string | null;
+  createdAt: string;
+  consentAt: string | null;
+  lastSeenAt: string | null;
+  lastSyncAt: string | null;
+  sessions: number;
+  events: number;
+  items: number;
+  files: number;
+  bytes: number;
+  platforms: string[];
+  hasVault: boolean;
+}
+
+export interface Analytics {
+  days: number;
+  totals: {
+    users: number;
+    consented: number;
+    withVault: number;
+    active1: number;
+    active7: number;
+    active30: number;
+    sessions: number;
+    events: number;
+    errors: number;
+    items: number;
+    files: number;
+    bytes: number;
+    devices: number;
+    avgSessionSec: number;
+    medianSessionSec: number;
+  };
+  daily: { day: string; active: number; sessions: number; events: number; errors: number; signups: number }[];
+  hours: { hour: number; events: number }[];
+  screens: { screen: string; views: number; users: number }[];
+  features: { name: string; count: number; users: number }[];
+  platforms: { label: string; users: number; devices: number }[];
+  versions: { label: string; users: number }[];
+  systems: { label: string; users: number }[];
+  browsers: { label: string; users: number }[];
+  sync: { runs: number; failures: number; bytes: number; avgMs: number };
+  errors: {
+    at: string;
+    screen: string | null;
+    props: Record<string, unknown> | null;
+    email: string | null;
+    name: string | null;
+  }[];
+  people: Person[];
+}
+
+export interface PersonActivity {
+  profile: Pick<
+    Person,
+    'id' | 'email' | 'name' | 'picture' | 'createdAt' | 'consentAt' | 'lastSeenAt' | 'lastSyncAt'
+  >;
+  sessions: number;
+  avgSessionSec: number;
+  devices: {
+    device_id: string;
+    platform: string | null;
+    os: string | null;
+    os_version: string | null;
+    model: string | null;
+    app_version: string | null;
+    browser: string | null;
+    screen: string | null;
+    locale: string | null;
+    timezone: string | null;
+    first_seen: string;
+    last_seen: string;
+  }[];
+  daily: { day: string; events: number; sessions: number }[];
+  features: { name: string; count: number }[];
+  screens: { screen: string; views: number }[];
+  events: {
+    name: string;
+    screen: string | null;
+    props: Record<string, unknown> | null;
+    at: string;
+    device_id: string | null;
+  }[];
+}
+
+export const adminAnalytics = (s: AdminSession, days: number) =>
+  cloudJson<Analytics>('GET', `admin/analytics?days=${days}`, { token: s.token });
+
+export const adminPersonActivity = (s: AdminSession, id: string, days: number) =>
+  cloudJson<PersonActivity>('GET', `admin/users/${id}/activity?days=${days}`, { token: s.token });
 
 export const adminDeleteUser = (s: AdminSession, id: string) =>
   cloudJson('DELETE', `admin/users/${id}`, { token: s.token });

@@ -14,7 +14,7 @@ import {
   Geist_800ExtraBold,
 } from '@expo-google-fonts/geist';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { BlurTargetView } from 'expo-blur';
@@ -23,6 +23,7 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { GlassBackdrop } from '@/components/glass/backdrop';
+import { trackScreen } from '@/features/analytics/track';
 import { OverlayHost } from '@/components/glass/GlassModal';
 import { GlassLightProvider } from '@/components/glass/light';
 import { ToastHost } from '@/components/ui/Toast';
@@ -48,6 +49,9 @@ export default function RootLayout() {
     DMMono_500Medium,
   });
   const status = useSession((s) => s.status);
+  // Usage analytics (only sent for friends who agreed, see features/analytics).
+  const pathname = usePathname();
+  useEffect(() => trackScreen(pathname), [pathname]);
   // The whole app: what toasts, dialogs and sheets blur on Android.
   const appBackdrop = useRef<ComponentRef<typeof View>>(null);
   const init = useSession((s) => s.init);

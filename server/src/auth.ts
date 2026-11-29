@@ -55,4 +55,3 @@ export function rateLimiter(limit: number, windowMs: number) {
   };
 }
 
-export const USERNAME = /^[a-z0-9][a-z0-9._-]{2,31}$/;

@@ -68,19 +68,10 @@ export const cloudPutBytes = (path: string, token: string, bytes: Uint8Array) =>
 
 /** Server shapes. */
 export interface CloudVaultSnapshot {
-  vault: { vaultId: string; header: string; cloudSlot: string; adminSlot: string } | null;
+  vault: { vaultId: string; header: string; adminSlot: string } | null;
   items: { id: string; blob: string; createdAt: number; updatedAt: number }[];
   meta: { key: string; value: string }[];
   media: { name: string; size: number; chunks: number }[];
-}
-
-export interface CloudMe {
-  username: string;
-  createdAt: string;
-  lastSyncAt: string | null;
-  items: number;
-  files: number;
-  bytes: number;
 }
 
 export const MEDIA_CHUNK = 4 * 1024 * 1024;

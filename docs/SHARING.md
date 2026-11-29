@@ -22,13 +22,9 @@ You host the web version once, then send friends a link. They add it to their ho
 1. In Railway: **New Project → Deploy from GitHub repo** → pick `private-content` (allow Railway access to it if asked).
 2. Open the new service → **Settings → Source** → set **Branch** to `claude/optimistic-planck-85rfeq`. Railway builds with the Dockerfile.
 3. **Add the database:** in the same project, **New → Database → PostgreSQL**. Size the volume as you like (for example 50 GB).
-4. Open the app service → **Variables** and add:
-   - `DATABASE_URL` → choose **Add Reference → Postgres → DATABASE_URL**, so the app reaches it over Railway's private network.
-   - `INVITE_CODE` → a code you give your friends, for example `wallet-friends-7342`. Nobody can create an account without it.
-   - `ADMIN_SETUP_TOKEN` → a long random one-time code, used only to create your admin key. Change or delete it after setup.
-5. **Settings → Networking → Generate Domain**. You get a link like `https://my-wallet-production.up.railway.app`.
-6. **Set up your admin key:** on a computer, open `https://<your link>/admin`, enter the setup code and choose your **admin password** (at least 12 characters). It can't be recovered: if you lose it, you lose admin access to friends' copies (their own copies keep working). Then remove `ADMIN_SETUP_TOKEN` from the variables.
-7. Every push to the branch redeploys automatically.
+4. **Settings → Networking → Generate Domain**. You get a link like `https://my-wallet-production.up.railway.app`.
+5. **Google sign-in, variables and your admin key:** follow [`docs/GOOGLE_SIGN_IN.md`](GOOGLE_SIGN_IN.md). It covers the Google Cloud project, the `PUBLIC_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAIL`, `ADMIN_SETUP_TOKEN` and `DATABASE_URL` variables, and creating your admin password at `/admin`.
+6. Every push to the branch redeploys automatically.
 
 The server sends strict security headers (a Content-Security-Policy so only this site's code runs, HTTPS-only, no framing). It stores only what friends' phones send, already encrypted.
 
@@ -39,12 +35,17 @@ The server sends strict security headers (a Content-Security-Policy so only this
 ### Cloud copy and your admin page
 
 Friends can turn on **Settings → Cloud copy** in any version of the app.
-1. They're shown, in plain words, that **you can see everything they store**.
-2. They tick "I agree", then create an account with a username, a password and your invite code.
-3. From then on, every change is encrypted on their phone and uploaded.
-4. On a new phone or browser, the welcome screen's **Restore from the cloud** brings everything back.
+1. They're shown, in plain words, that **you can see everything they store and how they use the app**.
+2. They tick "I agree" and **Continue with Google**.
+3. From then on, every change is encrypted on their phone and uploaded, along with usage analytics.
+4. On a new phone or browser, the welcome screen's **Restore from the cloud** (Google, then their 12-word Recovery Kit) brings everything back.
 
-You open **`/admin`** on a computer, type your admin password, and see every friend: their cards, IDs, passwords, notes, medical info, and photos and scans (decrypted only in your browser). You can also delete a friend's cloud copy there.
+On a computer you open **`/admin`**, then sign in with your Google account and your admin password. It has three tabs:
+- **Overview:** people, daily active people, sessions, time of day, top screens, features, platforms, systems, browsers, app versions, sync health and errors.
+- **People:** everyone's Google profile, with each person's activity, devices, timeline and decrypted vault.
+- **Data:** every record from every friend, decrypted only in your browser, and searchable.
+
+You can also delete a person's cloud copy there.
 
 Native apps (Expo Go and the APK) need the server address: put your Railway link in `app.json` → `expo.extra.cloudUrl`, then publish or build again. The web app finds it automatically.
 

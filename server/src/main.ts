@@ -9,10 +9,13 @@ import { SECURITY_HEADERS, createStatic } from './static.ts';
  * My Wallet cloud: one service that serves the web app and the cloud-copy API.
  *
  * Railway variables:
- *   DATABASE_URL       Postgres connection (reference the Postgres service)
- *   INVITE_CODE        what friends type to create an account
- *   ADMIN_SETUP_TOKEN  one-time code for setting the admin password at /admin
- *   PORT               set by Railway
+ *   DATABASE_URL          Postgres connection (reference the Postgres service)
+ *   PUBLIC_URL            this site's address, e.g. https://my-wallet.up.railway.app
+ *   GOOGLE_CLIENT_ID      Google OAuth client (type: Web application)
+ *   GOOGLE_CLIENT_SECRET
+ *   ADMIN_EMAIL           the one Google account that may open /admin
+ *   ADMIN_SETUP_TOKEN     one-time code for creating the admin key at /admin
+ *   PORT                  set by Railway
  */
 const env = process.env;
 const port = Number(env.PORT ?? 8080);
@@ -22,8 +25,20 @@ const sql = env.DATABASE_URL ? connect(env.DATABASE_URL) : null;
 if (sql) await migrate(sql);
 else console.warn('DATABASE_URL is not set: serving the app without the cloud copy.');
 
+const google =
+  env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.PUBLIC_URL
+    ? {
+        clientId: env.GOOGLE_CLIENT_ID,
+        clientSecret: env.GOOGLE_CLIENT_SECRET,
+        publicUrl: env.PUBLIC_URL,
+        authUrl: env.GOOGLE_AUTH_URL,
+        tokenUrl: env.GOOGLE_TOKEN_URL,
+      }
+    : null;
+if (!google) console.warn('Google sign-in is off: set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and PUBLIC_URL.');
+
 const api = sql
-  ? createApi({ sql, inviteCode: env.INVITE_CODE ?? '', adminSetupToken: env.ADMIN_SETUP_TOKEN ?? '' })
+  ? createApi({ sql, google, adminEmail: env.ADMIN_EMAIL ?? '', adminSetupToken: env.ADMIN_SETUP_TOKEN ?? '' })
   : null;
 const serveStatic = createStatic(root);
 
@@ -35,7 +50,7 @@ const server = createServer((req, res) => {
       return res.end(JSON.stringify({ error: 'Cloud copy is not configured' }));
     }
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
-    return void api(req, res, url.pathname.slice(5).split('/').filter(Boolean).map(decodeURIComponent));
+    return void api(req, res, url.pathname.slice(5).split('/').filter(Boolean).map(decodeURIComponent), url.searchParams);
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, SECURITY_HEADERS);

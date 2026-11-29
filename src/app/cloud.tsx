@@ -1,36 +1,24 @@
-import {
-  Check,
-  Cloud,
-  CloudOff,
-  KeyRound,
-  LogOut,
-  RefreshCw,
-  ShieldAlert,
-  Trash2,
-} from 'lucide-react-native';
+import { Check, Cloud, CloudOff, LogIn, LogOut, RefreshCw, ShieldAlert, Trash2 } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Avatar } from '@/components/cloud/Avatar';
+import { Button, ConfirmDialog, FadeIn, GlassCard, GradientIcon, Screen, Text, toast } from '@/components/ui';
 import {
-  Button,
-  ConfirmDialog,
-  FadeIn,
-  GlassCard,
-  GradientIcon,
-  Screen,
-  SegmentedControl,
-  Text,
-  TextField,
-  toast,
-} from '@/components/ui';
-import { CloudError, cloudAvailable, type CloudMe } from '@/features/cloud/api';
-import { disableCloud, enableCloud, fetchMe, reconnectCloud } from '@/features/cloud/account';
-import { MIN_PASSWORD } from '@/features/cloud/keys';
+  disableCloud,
+  fetchMe,
+  linkVault,
+  reconnectCloud,
+  signInWithGoogle,
+  type CloudProfile,
+  type GoogleAccount,
+} from '@/features/cloud/account';
+import { CloudError, cloudAvailable } from '@/features/cloud/api';
 import { flush, useCloud } from '@/features/cloud/sync';
 import { formatBytes } from '@/features/photos/model';
 import { useSession } from '@/features/security/session';
-import { colors, radii, spacing } from '@/theme';
+import { colors, spacing } from '@/theme';
 
 const when = (at: string | number | null) =>
   at ? new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : null;
@@ -49,35 +37,41 @@ function Bullet({ children }: { children: string }) {
   );
 }
 
-/** Turn the cloud copy on: consent first, then a new account or sign in. */
+/** Turn the cloud copy on: consent first, then Google. */
 function TurnOn() {
   const { t } = useTranslation();
+  const session = useSession((s) => s.session);
   const [agreed, setAgreed] = useState(false);
-  const [mode, setMode] = useState<'signup' | 'login'>('signup');
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
-  const [invite, setInvite] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState<GoogleAccount | null>(null);
 
-  const short = password.length > 0 && password.length < MIN_PASSWORD;
-  const mismatch = mode === 'signup' && confirm.length > 0 && confirm !== password;
-  const ready =
-    agreed &&
-    username.trim().length >= 3 &&
-    password.length >= MIN_PASSWORD &&
-    (mode === 'login' || (confirm === password && invite.trim().length > 0));
+  const link = async (account: GoogleAccount) => {
+    setBusy(true);
+    try {
+      await linkVault(account);
+      toast(t('cloud.on'));
+    } catch (e) {
+      setError(message(e, t('cloud.errorGeneric')));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const go = async () => {
     setBusy(true);
     setError(null);
     try {
-      await enableCloud({ mode, username, password, inviteCode: invite.trim() });
-      toast(t('cloud.on'));
+      const account = await signInWithGoogle();
+      const other = account.profile.vaultId && account.profile.vaultId !== session?.vaultId;
+      if (other) {
+        setPending(account);
+        setBusy(false);
+        return;
+      }
+      await link(account);
     } catch (e) {
       setError(message(e, t('cloud.errorGeneric')));
-    } finally {
       setBusy(false);
     }
   };
@@ -93,6 +87,7 @@ function TurnOn() {
             </Text>
           </View>
           <Bullet>{t('cloud.consentAdmin')}</Bullet>
+          <Bullet>{t('cloud.consentUsage')}</Bullet>
           <Bullet>{t('cloud.consentEncrypted')}</Bullet>
           <Bullet>{t('cloud.consentSample')}</Bullet>
           <Bullet>{t('cloud.consentDelete')}</Bullet>
@@ -112,71 +107,38 @@ function TurnOn() {
         </GlassCard>
       </FadeIn>
 
-      {agreed ? (
-        <FadeIn index={2} style={styles.form}>
-          <SegmentedControl
-            segments={[
-              { value: 'signup', label: t('cloud.modeSignup') },
-              { value: 'login', label: t('cloud.modeLogin') },
-            ]}
-            value={mode}
-            onChange={setMode}
-          />
-          <TextField
-            label={t('cloud.username')}
-            hint={t('cloud.usernameHint')}
-            value={username}
-            onChangeText={setUsername}
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="username"
-          />
-          <TextField
-            label={t('cloud.password')}
-            hint={t('cloud.passwordHint', { n: MIN_PASSWORD })}
-            error={short ? t('cloud.passwordShort', { n: MIN_PASSWORD }) : undefined}
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            autoCapitalize="none"
-            autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-          />
-          {mode === 'signup' ? (
-            <>
-              <TextField
-                label={t('cloud.passwordConfirm')}
-                error={mismatch ? t('cloud.passwordMismatch') : undefined}
-                value={confirm}
-                onChangeText={setConfirm}
-                secureTextEntry
-                autoCapitalize="none"
-              />
-              <TextField
-                label={t('cloud.invite')}
-                hint={t('cloud.inviteHint')}
-                value={invite}
-                onChangeText={setInvite}
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
-            </>
-          ) : null}
-          {error ? (
-            <Text variant="callout" tone="danger">
-              {error}
-            </Text>
-          ) : null}
-          <Button
-            label={busy ? t('cloud.working') : mode === 'signup' ? t('cloud.turnOn') : t('cloud.signIn')}
-            icon={Cloud}
-            size="lg"
-            fullWidth
-            loading={busy}
-            disabled={!ready || busy}
-            onPress={() => void go()}
-          />
-        </FadeIn>
-      ) : null}
+      <FadeIn index={2} style={styles.form}>
+        {error ? (
+          <Text variant="callout" tone="danger">
+            {error}
+          </Text>
+        ) : null}
+        <Button
+          label={busy ? t('cloud.googleWorking') : t('cloud.google')}
+          icon={LogIn}
+          size="lg"
+          fullWidth
+          loading={busy}
+          disabled={!agreed || busy}
+          onPress={() => void go()}
+        />
+      </FadeIn>
+
+      <ConfirmDialog
+        visible={!!pending}
+        icon={Cloud}
+        gradient="notes"
+        title={t('cloud.replaceTitle')}
+        body={t('cloud.replaceBody', { email: pending?.profile.email ?? '' })}
+        confirmLabel={t('cloud.replaceGo')}
+        cancelLabel={t('common.cancel')}
+        onCancel={() => setPending(null)}
+        onConfirm={() => {
+          const account = pending;
+          setPending(null);
+          if (account) void link(account);
+        }}
+      />
     </>
   );
 }
@@ -185,8 +147,7 @@ function TurnOn() {
 function Status() {
   const { t } = useTranslation();
   const { config, status, pending, lastSyncAt, error, progress } = useCloud();
-  const [me, setMe] = useState<CloudMe | null>(null);
-  const [password, setPassword] = useState('');
+  const [me, setMe] = useState<CloudProfile | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmOff, setConfirmOff] = useState(false);
@@ -230,28 +191,18 @@ function Status() {
             </View>
           </View>
           {status === 'signedOut' ? (
-            <View style={styles.form}>
-              <TextField
-                label={t('cloud.password')}
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-                autoCapitalize="none"
-              />
-              <Button
-                label={t('cloud.reconnect')}
-                icon={KeyRound}
-                loading={busy}
-                disabled={password.length < MIN_PASSWORD || busy}
-                onPress={() => {
-                  setBusy(true);
-                  void reconnectCloud(password)
-                    .then(() => setPassword(''))
-                    .catch((e) => toast(message(e, t('cloud.errorGeneric'))))
-                    .finally(() => setBusy(false));
-                }}
-              />
-            </View>
+            <Button
+              label={t('cloud.reconnect')}
+              icon={LogIn}
+              loading={busy}
+              disabled={busy}
+              onPress={() => {
+                setBusy(true);
+                void reconnectCloud()
+                  .catch((e) => toast(message(e, t('cloud.errorGeneric'))))
+                  .finally(() => setBusy(false));
+              }}
+            />
           ) : (
             <Button
               label={t('cloud.syncNow')}
@@ -266,9 +217,17 @@ function Status() {
       <FadeIn index={2}>
         <GlassCard padding={spacing.lg} radius={24} style={styles.card}>
           <Text variant="overline" tone="muted">
-            {t('cloud.account')}
+            {t('cloud.signedInAs')}
           </Text>
-          <Text variant="bodyStrong">{config.username}</Text>
+          <View style={styles.cardHead}>
+            <Avatar uri={config.picture} name={config.name ?? config.email} />
+            <View style={styles.flex}>
+              {config.name ? <Text variant="bodyStrong">{config.name}</Text> : null}
+              <Text variant="callout" tone="secondary">
+                {config.email}
+              </Text>
+            </View>
+          </View>
           {me ? (
             <>
               <Text variant="overline" tone="muted" style={styles.gap}>
@@ -402,5 +361,4 @@ const styles = StyleSheet.create({
   gap: { marginTop: spacing.sm },
   mono: { fontFamily: 'DMMono_500Medium', letterSpacing: 1 },
   actions: { gap: spacing.sm, marginTop: spacing.sm },
-  radius: { borderRadius: radii.lg },
 });

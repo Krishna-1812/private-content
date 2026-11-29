@@ -1,0 +1,62 @@
+# Google sign-in: setup (about 10 minutes)
+
+Friends sign in to the cloud copy with Google, and you sign in to `/admin` with your Google account plus your admin password. One Google OAuth client covers the website, the Android app and Expo Go, because sign-in always runs through your Railway server.
+
+You need your Railway link first (Railway → service → Settings → Networking → Generate Domain), for example `https://my-wallet-production.up.railway.app`. Below it's written as `https://YOUR-LINK`.
+
+## 1. Create the project
+
+1. Open **https://console.cloud.google.com** and sign in.
+2. Top bar → project picker → **New project**. Name it `My Wallet` → **Create**, then select it.
+
+## 2. Consent screen (what people see when they sign in)
+
+1. Menu ☰ → **APIs & Services → OAuth consent screen** (Google may call this **Google Auth Platform**) → **Get started**.
+2. **App information:** App name `My Wallet`; User support email: your Gmail.
+3. **Audience:** **External**.
+4. **Contact information:** your Gmail → agree to the policy → **Create**.
+5. **Branding** (left menu), optional but nice:
+   - Application home page: `https://YOUR-LINK`
+   - Privacy policy link: `https://YOUR-LINK/privacy-policy.html`
+   - Save.
+6. **Data access** (left menu) → **Add or remove scopes** → tick `openid`, `.../auth/userinfo.email` and `.../auth/userinfo.profile` → **Update** → **Save**. These are basic scopes, so Google doesn't need to review the app.
+7. **Audience** (left menu) → **Publishing status** → **Publish app** → Confirm. This lets **any Google account** sign in. In "Testing" mode, only the test users you list can.
+
+## 3. Create the OAuth client
+
+1. **Clients** (left menu) → **Create client**.
+2. Application type **Web application**, name `My Wallet web`.
+3. **Authorized JavaScript origins** → Add URI → `https://YOUR-LINK`
+4. **Authorized redirect URIs** → Add URI → `https://YOUR-LINK/api/auth/google/callback`
+5. **Create**. Copy the **Client ID** and the **Client secret** (download the JSON too; Google only shows the secret once).
+
+If you later add your own domain in Railway, add its two URIs here as well and update `PUBLIC_URL`.
+
+## 4. Railway variables
+
+On the app service → **Variables**, set:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | **Add Reference → Postgres → DATABASE_URL** |
+| `PUBLIC_URL` | `https://YOUR-LINK` (no slash at the end) |
+| `GOOGLE_CLIENT_ID` | the Client ID |
+| `GOOGLE_CLIENT_SECRET` | the Client secret |
+| `ADMIN_EMAIL` | the Gmail address you'll use as admin (the only account allowed into `/admin`) |
+| `ADMIN_SETUP_TOKEN` | a long random code, for example 40 random letters and digits (used once) |
+
+Railway redeploys by itself.
+
+## 5. Create your admin key
+
+1. On a computer, open `https://YOUR-LINK/admin` → **Continue with Google** → choose your admin Gmail.
+2. Enter the setup code (`ADMIN_SETUP_TOKEN`) and choose an **admin password** of 12+ characters. It can't be recovered, so store it in a password manager.
+3. Delete the `ADMIN_SETUP_TOKEN` variable in Railway.
+
+From then on, `/admin` asks for your Google account, then your admin password.
+
+## 6. Friends
+
+- **Website / home-screen app:** send them `https://YOUR-LINK`. In the app: Settings → **Cloud copy** → they read what you can see, tick "I agree" → **Continue with Google**.
+- **Android APK and Expo Go:** set `"cloudUrl": "https://YOUR-LINK"` under `expo.extra` in `app.json`, then build or publish again (see `docs/SHARING.md`).
+- **New phone:** welcome screen → **Restore from the cloud** → Google → their 12-word Recovery Kit → a new PIN.

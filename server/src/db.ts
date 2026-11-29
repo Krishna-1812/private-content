@@ -91,5 +91,52 @@ export async function migrate(sql: Sql) {
       auth_hash bytea NOT NULL,
       created_at timestamptz NOT NULL DEFAULT now()
     )`;
+  // Google accounts (passwords are gone; Google proves who someone is).
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS google_sub text UNIQUE`;
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS email text`;
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS name text`;
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS picture text`;
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at timestamptz`;
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS consent_version integer`;
+  await sql`ALTER TABLE users ALTER COLUMN username DROP NOT NULL`;
+  await sql`ALTER TABLE users ALTER COLUMN auth_salt DROP NOT NULL`;
+  await sql`ALTER TABLE users ALTER COLUMN auth_hash DROP NOT NULL`;
+  await sql`ALTER TABLE users ALTER COLUMN consent_at DROP NOT NULL`;
+  await sql`ALTER TABLE vaults ALTER COLUMN cloud_slot DROP NOT NULL`;
+  await sql`ALTER TABLE sessions ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'user'`;
+  await sql`UPDATE sessions SET kind = 'admin' WHERE is_admin AND kind = 'user'`;
+
+  // Usage analytics (only from friends who agreed to it).
+  await sql`
+    CREATE TABLE IF NOT EXISTS devices (
+      user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      device_id text NOT NULL,
+      platform text,
+      os text,
+      os_version text,
+      model text,
+      app_version text,
+      browser text,
+      screen text,
+      locale text,
+      timezone text,
+      first_seen timestamptz NOT NULL DEFAULT now(),
+      last_seen timestamptz NOT NULL DEFAULT now(),
+      PRIMARY KEY (user_id, device_id)
+    )`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS events (
+      id bigserial PRIMARY KEY,
+      user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      device_id text,
+      session_id text,
+      name text NOT NULL,
+      screen text,
+      props jsonb,
+      at timestamptz NOT NULL
+    )`;
+  await sql`CREATE INDEX IF NOT EXISTS events_at ON events (at)`;
+  await sql`CREATE INDEX IF NOT EXISTS events_user_at ON events (user_id, at)`;
+
   await sql`DELETE FROM sessions WHERE expires_at < now()`;
 }

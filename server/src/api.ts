@@ -1,133 +1,95 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-import {
-  USERNAME,
-  hashAuthKey,
-  newToken,
-  rateLimiter,
-  safeEqualString,
-  tokenHash,
-  verifyAuthKey,
-} from './auth.ts';
+import { analyticsOverview, ingestEvents, personActivity, type IncomingDevice, type IncomingEvent } from './analytics.ts';
+import { hashAuthKey, newToken, rateLimiter, safeEqualString, tokenHash, verifyAuthKey } from './auth.ts';
 import type { Sql } from './db.ts';
+import { finish, safeReturnUrl, startUrl, takeCode, type AuthMode, type GoogleConfig } from './google.ts';
+import { HttpError, b64, bearer, clientIp, num, readBody, readJson, redirect, send, str } from './http.ts';
 
 export interface ApiConfig {
   sql: Sql;
-  /** Friends need this code to create an account (Railway variable INVITE_CODE). */
-  inviteCode: string;
-  /** One-time code that lets the admin page set the admin key (ADMIN_SETUP_TOKEN). */
+  /** Google OAuth (Web application client). Without it, sign-in is off. */
+  google: GoogleConfig | null;
+  /** The one Google account allowed to open the admin page. */
+  adminEmail: string;
+  /** One-time code that lets the admin set the admin key (ADMIN_SETUP_TOKEN). */
   adminSetupToken: string;
 }
 
-class HttpError extends Error {
-  readonly status: number;
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
-  }
-}
+/** Bumped when the consent wording changes; friends agree again. */
+export const CONSENT_VERSION = 2;
 
-const JSON_LIMIT = 8 * 1024 * 1024;
 const CHUNK_LIMIT = 4 * 1024 * 1024 + 1024;
 const MAX_CHUNKS = 1024; // 4 GB per file
 const USER_SESSION_MS = 180 * 24 * 3600 * 1000;
 const ADMIN_SESSION_MS = 12 * 3600 * 1000;
+const ADMIN_GOOGLE_MS = 15 * 60 * 1000;
 const MEDIA_NAME = /^[a-z0-9][a-z0-9._-]{0,80}$/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const signInLimit = rateLimiter(10, 5 * 60 * 1000);
-const adminLimit = rateLimiter(5, 15 * 60 * 1000);
+type SessionKind = 'user' | 'admin' | 'admin_google';
 
-function readBody(req: IncomingMessage, limit: number): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    const parts: Buffer[] = [];
-    let size = 0;
-    req.on('data', (c: Buffer) => {
-      size += c.length;
-      if (size > limit) {
-        reject(new HttpError(413, 'Too large'));
-        req.destroy();
-        return;
-      }
-      parts.push(c);
-    });
-    req.on('end', () => resolve(Buffer.concat(parts)));
-    req.on('error', reject);
-  });
-}
+const exchangeLimit = rateLimiter(30, 5 * 60 * 1000);
+const adminLimit = rateLimiter(8, 15 * 60 * 1000);
 
-async function readJson<T>(req: IncomingMessage): Promise<T> {
-  try {
-    return JSON.parse((await readBody(req, JSON_LIMIT)).toString('utf8')) as T;
-  } catch (e) {
-    if (e instanceof HttpError) throw e;
-    throw new HttpError(400, 'Bad JSON');
-  }
-}
-
-function send(res: ServerResponse, status: number, body?: unknown) {
-  const json = body === undefined ? '' : JSON.stringify(body);
-  res.writeHead(status, {
-    'content-type': 'application/json; charset=utf-8',
-    'cache-control': 'no-store',
-  });
-  res.end(json);
-}
-
-const b64 = (s: unknown, max = 16 * 1024 * 1024): Buffer => {
-  if (typeof s !== 'string' || s.length > max * 1.4) throw new HttpError(400, 'Bad bytes');
-  return Buffer.from(s, 'base64');
-};
-const str = (s: unknown, max = 200_000): string => {
-  if (typeof s !== 'string' || !s.length || s.length > max) throw new HttpError(400, 'Bad field');
-  return s;
-};
-const num = (n: unknown): number => {
-  if (typeof n !== 'number' || !Number.isFinite(n)) throw new HttpError(400, 'Bad number');
-  return Math.round(n);
-};
-
-function clientIp(req: IncomingMessage) {
-  const fwd = req.headers['x-forwarded-for'];
-  return (typeof fwd === 'string' ? fwd.split(',')[0]?.trim() : '') || req.socket.remoteAddress || '?';
-}
+const clampDays = (q: URLSearchParams) => Math.min(365, Math.max(1, Number(q.get('days') ?? 30) || 30));
 
 export function createApi(cfg: ApiConfig) {
   const { sql } = cfg;
 
-  async function session(req: IncomingMessage, admin: boolean): Promise<string> {
-    const auth = req.headers.authorization ?? '';
-    const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+  async function session(req: IncomingMessage, kind: SessionKind): Promise<string> {
+    const token = bearer(req);
     if (!token) throw new HttpError(401, 'Sign in');
-    const [row] = await sql<{ user_id: string | null; is_admin: boolean }[]>`
-      SELECT user_id, is_admin FROM sessions
-      WHERE token_hash = ${tokenHash(token)} AND expires_at > now()`;
-    if (!row || row.is_admin !== admin) throw new HttpError(401, 'Sign in');
-    return admin ? 'admin' : (row.user_id as string);
+    const [row] = await sql<{ user_id: string | null; kind: string }[]>`
+      SELECT user_id, kind FROM sessions WHERE token_hash = ${tokenHash(token)} AND expires_at > now()`;
+    if (!row || row.kind !== kind) throw new HttpError(401, 'Sign in');
+    return row.user_id ?? kind;
   }
 
-  async function startSession(userId: string | null, admin: boolean) {
+  async function startSession(userId: string | null, kind: SessionKind) {
     const { token, hash } = newToken();
-    const expires = new Date(Date.now() + (admin ? ADMIN_SESSION_MS : USER_SESSION_MS));
-    await sql`INSERT INTO sessions (token_hash, user_id, is_admin, expires_at)
-              VALUES (${hash}, ${userId}, ${admin}, ${expires})`;
+    const ms = kind === 'user' ? USER_SESSION_MS : kind === 'admin' ? ADMIN_SESSION_MS : ADMIN_GOOGLE_MS;
+    await sql`INSERT INTO sessions (token_hash, user_id, is_admin, kind, expires_at)
+              VALUES (${hash}, ${userId}, ${kind !== 'user'}, ${kind}, ${new Date(Date.now() + ms)})`;
     return token;
   }
 
+  async function consented(userId: string) {
+    const [u] = await sql`SELECT consent_version FROM users WHERE id = ${userId}`;
+    if (!u || (u.consent_version ?? 0) < CONSENT_VERSION) throw new HttpError(403, 'Agree to the cloud copy terms first');
+  }
+
+  async function profileOf(userId: string) {
+    const [u] = await sql`
+      SELECT u.email, u.name, u.picture, u.created_at, u.last_sync_at, u.consent_version, v.vault_id,
+        (SELECT count(*) FROM items WHERE user_id = u.id)::int AS items,
+        (SELECT count(*) FROM media WHERE user_id = u.id AND complete)::int AS files,
+        (COALESCE((SELECT sum(length(blob)) FROM items WHERE user_id = u.id), 0)
+          + COALESCE((SELECT sum(size) FROM media WHERE user_id = u.id), 0))::bigint AS bytes
+      FROM users u LEFT JOIN vaults v ON v.user_id = u.id WHERE u.id = ${userId}`;
+    if (!u) throw new HttpError(401, 'Sign in');
+    return {
+      email: u.email,
+      name: u.name,
+      picture: u.picture,
+      createdAt: u.created_at,
+      lastSyncAt: u.last_sync_at,
+      consented: (u.consent_version ?? 0) >= CONSENT_VERSION,
+      vaultId: u.vault_id ?? null,
+      items: u.items,
+      files: u.files,
+      bytes: Number(u.bytes),
+    };
+  }
+
   async function vaultOf(userId: string) {
-    const [vault] = await sql`SELECT vault_id, header, cloud_slot, admin_slot, updated_at FROM vaults WHERE user_id = ${userId}`;
+    const [vault] = await sql`SELECT vault_id, header, admin_slot, updated_at FROM vaults WHERE user_id = ${userId}`;
     const items = await sql`SELECT item_id, blob, created_at, updated_at FROM items WHERE user_id = ${userId}`;
     const meta = await sql`SELECT key, value FROM meta WHERE user_id = ${userId}`;
     const media = await sql`SELECT name, size, chunks FROM media WHERE user_id = ${userId} AND complete`;
     return {
       vault: vault
-        ? {
-            vaultId: vault.vault_id,
-            header: vault.header,
-            cloudSlot: vault.cloud_slot,
-            adminSlot: vault.admin_slot,
-            updatedAt: vault.updated_at,
-          }
+        ? { vaultId: vault.vault_id, header: vault.header, adminSlot: vault.admin_slot, updatedAt: vault.updated_at }
         : null,
       items: items.map((r) => ({
         id: r.item_id,
@@ -147,9 +109,10 @@ export function createApi(cfg: ApiConfig) {
     res.end(Buffer.from(row.data));
   }
 
-  const touch = (userId: string) => sql`UPDATE users SET last_sync_at = now() WHERE id = ${userId}`;
+  const touch = (userId: string) =>
+    sql`UPDATE users SET last_sync_at = now(), last_seen_at = now() WHERE id = ${userId}`;
 
-  async function route(req: IncomingMessage, res: ServerResponse, path: string[]) {
+  async function route(req: IncomingMessage, res: ServerResponse, path: string[], query: URLSearchParams) {
     const m = req.method ?? 'GET';
     const [a, b, c, d] = path;
 
@@ -158,36 +121,42 @@ export function createApi(cfg: ApiConfig) {
 
     if (a === 'config' && m === 'GET') {
       const [admin] = await sql`SELECT public_key FROM admin WHERE id = 1`;
-      return send(res, 200, { adminPublicKey: admin?.public_key ?? null });
+      return send(res, 200, {
+        adminPublicKey: admin?.public_key ?? null,
+        google: !!cfg.google,
+        consentVersion: CONSENT_VERSION,
+      });
     }
 
-    if ((a === 'signup' || a === 'login') && m === 'POST') {
-      if (!signInLimit(`${a}|${clientIp(req)}`)) throw new HttpError(429, 'Too many attempts. Try later.');
-      const body = await readJson<{ username?: string; authKey?: string; inviteCode?: string; consent?: boolean }>(req);
-      const username = String(body.username ?? '').trim().toLowerCase();
-      if (!USERNAME.test(username)) throw new HttpError(400, 'Username: 3–32 letters, numbers, . _ -');
-      const authKey = b64(body.authKey);
-      if (authKey.length !== 32) throw new HttpError(400, 'Bad key');
-
-      if (a === 'signup') {
-        if (!cfg.inviteCode || !safeEqualString(String(body.inviteCode ?? ''), cfg.inviteCode))
-          throw new HttpError(403, 'Wrong invite code');
-        if (body.consent !== true) throw new HttpError(400, 'Consent required');
-        const [admin] = await sql`SELECT 1 FROM admin WHERE id = 1`;
-        if (!admin) throw new HttpError(503, 'Cloud copy is not set up yet');
-        const { salt, hash } = await hashAuthKey(authKey);
-        const rows = await sql`
-          INSERT INTO users (username, auth_salt, auth_hash, consent_at)
-          VALUES (${username}, ${salt}, ${hash}, now())
-          ON CONFLICT (username) DO NOTHING RETURNING id`;
-        if (!rows[0]) throw new HttpError(409, 'That username is taken');
-        return send(res, 200, { token: await startSession(rows[0].id, false) });
+    // ── Google sign-in ───────────────────────────────────────────────────
+    if (a === 'auth') {
+      if (!cfg.google) throw new HttpError(503, 'Google sign-in isn’t set up yet');
+      if (b === 'google' && c === 'start' && m === 'GET') {
+        const mode: AuthMode = query.get('mode') === 'admin' ? 'admin' : 'user';
+        return redirect(res, startUrl(cfg.google, mode, safeReturnUrl(cfg.google, query.get('return'))));
       }
-
-      const [user] = await sql`SELECT id, auth_salt, auth_hash FROM users WHERE username = ${username}`;
-      const ok = user ? await verifyAuthKey(authKey, Buffer.from(user.auth_salt), Buffer.from(user.auth_hash)) : false;
-      if (!ok) throw new HttpError(401, 'Wrong username or password');
-      return send(res, 200, { token: await startSession(user!.id, false) });
+      if (b === 'google' && c === 'callback' && m === 'GET') {
+        return redirect(res, (await finish(cfg.google, query)).location);
+      }
+      if (b === 'exchange' && m === 'POST') {
+        if (!exchangeLimit(clientIp(req))) throw new HttpError(429, 'Too many attempts. Try later.');
+        const { code } = await readJson<{ code?: string }>(req);
+        const { mode, profile } = takeCode(str(code, 200));
+        if (mode === 'admin') {
+          if (!cfg.adminEmail || profile.email !== cfg.adminEmail.trim().toLowerCase())
+            throw new HttpError(403, 'This Google account isn’t the admin');
+          return send(res, 200, { adminGoogleToken: await startSession(null, 'admin_google'), email: profile.email });
+        }
+        const [user] = await sql`
+          INSERT INTO users (google_sub, email, name, picture, username, last_seen_at)
+          VALUES (${profile.sub}, ${profile.email}, ${profile.name}, ${profile.picture}, ${profile.email}, now())
+          ON CONFLICT (google_sub) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name,
+            picture = EXCLUDED.picture, last_seen_at = now()
+          RETURNING id`;
+        const token = await startSession(user!.id, 'user');
+        return send(res, 200, { token, profile: await profileOf(user!.id) });
+      }
+      throw new HttpError(404, 'Not found');
     }
 
     // ── Admin ────────────────────────────────────────────────────────────
@@ -198,6 +167,7 @@ export function createApi(cfg: ApiConfig) {
       }
       if (b === 'setup' && m === 'POST') {
         if (!adminLimit(`setup|${clientIp(req)}`)) throw new HttpError(429, 'Too many attempts. Try later.');
+        await session(req, 'admin_google');
         const given = String(req.headers['x-setup-token'] ?? '');
         if (!cfg.adminSetupToken || !safeEqualString(given, cfg.adminSetupToken))
           throw new HttpError(403, 'Wrong setup code');
@@ -210,51 +180,34 @@ export function createApi(cfg: ApiConfig) {
           VALUES (1, ${str(body.publicKey, 200)}, ${str(body.wrappedPrivateKey, 2000)}, ${sql.json(body.kdf as never)}, ${salt}, ${hash})
           ON CONFLICT (id) DO NOTHING RETURNING id`;
         if (!rows[0]) throw new HttpError(409, 'Admin is already set up');
-        return send(res, 200, { token: await startSession(null, true) });
+        return send(res, 200, { token: await startSession(null, 'admin') });
       }
       if (b === 'login' && m === 'POST') {
         if (!adminLimit(`login|${clientIp(req)}`)) throw new HttpError(429, 'Too many attempts. Try later.');
+        await session(req, 'admin_google');
         const body = await readJson<{ authKey?: string }>(req);
         const [row] = await sql`SELECT auth_salt, auth_hash FROM admin WHERE id = 1`;
-        const ok = row ? await verifyAuthKey(b64(body.authKey), Buffer.from(row.auth_salt), Buffer.from(row.auth_hash)) : false;
+        const ok = row
+          ? await verifyAuthKey(b64(body.authKey), Buffer.from(row.auth_salt), Buffer.from(row.auth_hash))
+          : false;
         if (!ok) throw new HttpError(401, 'Wrong admin password');
-        return send(res, 200, { token: await startSession(null, true) });
+        return send(res, 200, { token: await startSession(null, 'admin') });
       }
 
-      await session(req, true);
+      await session(req, 'admin');
       if (b === 'users' && c && !UUID.test(c)) throw new HttpError(404, 'Not found');
       if (b === 'key' && m === 'GET') {
         const [row] = await sql`SELECT public_key, wrapped_private_key FROM admin WHERE id = 1`;
         return send(res, 200, { publicKey: row?.public_key, wrappedPrivateKey: row?.wrapped_private_key });
       }
       if (b === 'logout' && m === 'POST') {
-        await sql`DELETE FROM sessions WHERE token_hash = ${tokenHash(String(req.headers.authorization).slice(7))}`;
+        await sql`DELETE FROM sessions WHERE token_hash = ${tokenHash(bearer(req))}`;
         return send(res, 200, { ok: true });
       }
-      if (b === 'users' && !c && m === 'GET') {
-        const users = await sql`
-          SELECT u.id, u.username, u.created_at, u.consent_at, u.last_sync_at,
-            (SELECT count(*) FROM items i WHERE i.user_id = u.id)::int AS items,
-            (SELECT count(*) FROM media x WHERE x.user_id = u.id AND x.complete)::int AS files,
-            (COALESCE((SELECT sum(length(blob)) FROM items i WHERE i.user_id = u.id), 0)
-              + COALESCE((SELECT sum(size) FROM media x WHERE x.user_id = u.id), 0))::bigint AS bytes
-          FROM users u ORDER BY u.created_at`;
-        return send(
-          res,
-          200,
-          users.map((u) => ({
-            id: u.id,
-            username: u.username,
-            createdAt: u.created_at,
-            consentAt: u.consent_at,
-            lastSyncAt: u.last_sync_at,
-            items: u.items,
-            files: u.files,
-            bytes: Number(u.bytes),
-          })),
-        );
-      }
+      if (b === 'analytics' && m === 'GET') return send(res, 200, await analyticsOverview(sql, clampDays(query)));
       if (b === 'users' && c && !d && m === 'GET') return send(res, 200, await vaultOf(c));
+      if (b === 'users' && c && d === 'activity' && m === 'GET')
+        return send(res, 200, await personActivity(sql, c, clampDays(query)));
       if (b === 'users' && c && !d && m === 'DELETE') {
         await sql`DELETE FROM users WHERE id = ${c}`;
         return send(res, 200, { ok: true });
@@ -265,45 +218,39 @@ export function createApi(cfg: ApiConfig) {
     }
 
     // ── Signed-in friend ─────────────────────────────────────────────────
-    const userId = await session(req, false);
+    const userId = await session(req, 'user');
 
     if (a === 'logout' && m === 'POST') {
-      await sql`DELETE FROM sessions WHERE token_hash = ${tokenHash(String(req.headers.authorization).slice(7))}`;
+      await sql`DELETE FROM sessions WHERE token_hash = ${tokenHash(bearer(req))}`;
       return send(res, 200, { ok: true });
     }
-
-    if (a === 'me' && m === 'GET') {
-      const [u] = await sql`
-        SELECT username, created_at, last_sync_at,
-          (SELECT count(*) FROM items WHERE user_id = ${userId})::int AS items,
-          (SELECT count(*) FROM media WHERE user_id = ${userId} AND complete)::int AS files,
-          (COALESCE((SELECT sum(length(blob)) FROM items WHERE user_id = ${userId}), 0)
-            + COALESCE((SELECT sum(size) FROM media WHERE user_id = ${userId}), 0))::bigint AS bytes
-        FROM users WHERE id = ${userId}`;
-      if (!u) throw new HttpError(401, 'Sign in');
-      return send(res, 200, {
-        username: u.username,
-        createdAt: u.created_at,
-        lastSyncAt: u.last_sync_at,
-        items: u.items,
-        files: u.files,
-        bytes: Number(u.bytes),
-      });
-    }
+    if (a === 'me' && m === 'GET') return send(res, 200, await profileOf(userId));
     if (a === 'me' && m === 'DELETE') {
       await sql`DELETE FROM users WHERE id = ${userId}`;
       return send(res, 200, { ok: true });
     }
+    if (a === 'consent' && m === 'POST') {
+      const { version } = await readJson<{ version?: number }>(req);
+      if (version !== CONSENT_VERSION) throw new HttpError(409, 'Please update the app and try again');
+      await sql`UPDATE users SET consent_at = now(), consent_version = ${CONSENT_VERSION} WHERE id = ${userId}`;
+      return send(res, 200, { ok: true });
+    }
+    if (a === 'events' && m === 'POST') {
+      await consented(userId);
+      const body = await readJson<{ device?: IncomingDevice; events?: IncomingEvent[] }>(req, 1024 * 1024);
+      return send(res, 200, { stored: await ingestEvents(sql, userId, body.device ?? {}, body.events ?? []) });
+    }
 
     if (a !== 'vault') throw new HttpError(404, 'Not found');
+    await consented(userId);
 
     if (!b && m === 'GET') return send(res, 200, await vaultOf(userId));
     if (!b && m === 'PUT') {
-      const body = await readJson<{ vaultId?: string; header?: string; cloudSlot?: string; adminSlot?: string }>(req);
+      const body = await readJson<{ vaultId?: string; header?: string; adminSlot?: string }>(req);
       const vaultId = str(body.vaultId, 100);
       const [existing] = await sql`SELECT vault_id FROM vaults WHERE user_id = ${userId}`;
       if (existing && existing.vault_id !== vaultId) {
-        // A different vault (the friend reset the app): start the copy fresh.
+        // A different vault (a new phone that didn't restore, or a reset): start the copy fresh.
         await sql.begin(async (tx) => {
           await tx`DELETE FROM items WHERE user_id = ${userId}`;
           await tx`DELETE FROM meta WHERE user_id = ${userId}`;
@@ -312,9 +259,9 @@ export function createApi(cfg: ApiConfig) {
       }
       await sql`
         INSERT INTO vaults (user_id, vault_id, header, cloud_slot, admin_slot, updated_at)
-        VALUES (${userId}, ${vaultId}, ${str(body.header)}, ${str(body.cloudSlot, 4000)}, ${str(body.adminSlot, 4000)}, now())
+        VALUES (${userId}, ${vaultId}, ${str(body.header)}, NULL, ${str(body.adminSlot, 4000)}, now())
         ON CONFLICT (user_id) DO UPDATE SET vault_id = EXCLUDED.vault_id, header = EXCLUDED.header,
-          cloud_slot = EXCLUDED.cloud_slot, admin_slot = EXCLUDED.admin_slot, updated_at = now()`;
+          admin_slot = EXCLUDED.admin_slot, updated_at = now()`;
       await touch(userId);
       return send(res, 200, { ok: true });
     }
@@ -333,12 +280,14 @@ export function createApi(cfg: ApiConfig) {
             VALUES (${userId}, ${str(it.id, 100)}, ${b64(it.blob)}, ${num(it.createdAt)}, ${num(it.updatedAt)})
             ON CONFLICT (user_id, item_id) DO UPDATE SET blob = EXCLUDED.blob,
               created_at = EXCLUDED.created_at, updated_at = EXCLUDED.updated_at`;
-        for (const id of body.deleteItems ?? []) await tx`DELETE FROM items WHERE user_id = ${userId} AND item_id = ${str(id, 100)}`;
+        for (const id of body.deleteItems ?? [])
+          await tx`DELETE FROM items WHERE user_id = ${userId} AND item_id = ${str(id, 100)}`;
         for (const e of body.meta ?? [])
           await tx`
             INSERT INTO meta (user_id, key, value) VALUES (${userId}, ${str(e.key, 300)}, ${b64(e.value)})
             ON CONFLICT (user_id, key) DO UPDATE SET value = EXCLUDED.value`;
-        for (const k of body.deleteMeta ?? []) await tx`DELETE FROM meta WHERE user_id = ${userId} AND key = ${str(k, 300)}`;
+        for (const k of body.deleteMeta ?? [])
+          await tx`DELETE FROM meta WHERE user_id = ${userId} AND key = ${str(k, 300)}`;
       });
       await touch(userId);
       return send(res, 200, { ok: true });
@@ -354,7 +303,8 @@ export function createApi(cfg: ApiConfig) {
       if (d === 'commit' && m === 'POST') {
         const body = await readJson<{ chunks?: number; size?: number }>(req);
         const chunks = num(body.chunks);
-        const [counted] = await sql`SELECT count(*)::int AS n FROM media_chunks WHERE user_id = ${userId} AND name = ${c} AND idx < ${chunks}`;
+        const [counted] = await sql`
+          SELECT count(*)::int AS n FROM media_chunks WHERE user_id = ${userId} AND name = ${c} AND idx < ${chunks}`;
         if (counted?.n !== chunks) throw new HttpError(409, 'Missing chunks');
         await sql`DELETE FROM media_chunks WHERE user_id = ${userId} AND name = ${c} AND idx >= ${chunks}`;
         await sql`UPDATE media SET complete = true, chunks = ${chunks}, size = ${num(body.size)}, updated_at = now()
@@ -381,9 +331,14 @@ export function createApi(cfg: ApiConfig) {
     throw new HttpError(404, 'Not found');
   }
 
-  return async function handle(req: IncomingMessage, res: ServerResponse, path: string[]) {
+  return async function handle(
+    req: IncomingMessage,
+    res: ServerResponse,
+    path: string[],
+    query = new URLSearchParams(),
+  ) {
     try {
-      await route(req, res, path);
+      await route(req, res, path, query);
     } catch (e) {
       if (e instanceof HttpError) return send(res, e.status, { error: e.message });
       console.error('api error', e);

@@ -54,6 +54,7 @@ My Wallet is a calm, beautiful, encrypted vault for iPhone and Android. It keeps
 | + | **Pearl Glass** redesign: no gradients, Bricolage Grotesque + Geist, rich card finishes | ✅ Done |
 | + | **Liquid Glass**: native iOS 26 glass, ported glass shader elsewhere, tilt light, lifted lenses, morphing dialogs | ✅ Done |
 | + | **Friends test**: home-screen web app on Railway, Expo Go and APK sharing, opt-in end-to-end encrypted **cloud copy** with an admin page | ✅ Done |
+| + | **Google sign-in** for friends and admin, usage analytics, and a detailed **admin analytics dashboard** (`/admin`) | ✅ Done |
 
 ## Run it on your iPhone
 
@@ -134,7 +135,7 @@ You only need to rebuild (step 5) when a phase adds new native modules. Every ph
 
 ## Share it with testers
 
-**Free, no Apple Developer account:** see [`docs/SHARING.md`](docs/SHARING.md). It covers a home-screen web app for everyone (hosted on Railway), an Expo Go link for iPhone, and an APK link for Android.
+**Free, no Apple Developer account:** see [`docs/SHARING.md`](docs/SHARING.md) and, for Google sign-in, [`docs/GOOGLE_SIGN_IN.md`](docs/GOOGLE_SIGN_IN.md). It covers a home-screen web app for everyone (hosted on Railway), an Expo Go link for iPhone, and an APK link for Android.
 
 **With the Apple Developer Program:**
 

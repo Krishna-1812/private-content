@@ -1,27 +1,34 @@
 import { router } from 'expo-router';
-import { CloudDownload } from 'lucide-react-native';
+import { CloudDownload, LogIn } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { Avatar } from '@/components/cloud/Avatar';
 import { FlowShell } from '@/components/security/FlowShell';
+import { PhraseInput, usePhrase } from '@/components/security/PhraseInput';
 import { PinEntry } from '@/components/security/PinEntry';
-import { Button, GlassCard, GradientIcon, Screen, Text, TextField } from '@/components/ui';
+import { Button, GlassCard, GradientIcon, Screen, Text } from '@/components/ui';
+import {
+  restoreFromCloud,
+  signInWithGoogle,
+  WrongRecoveryKitError,
+  type GoogleAccount,
+} from '@/features/cloud/account';
 import { CloudError } from '@/features/cloud/api';
-import { restoreFromCloud } from '@/features/cloud/account';
-import { MIN_PASSWORD } from '@/features/cloud/keys';
 import { afterUnlock } from '@/features/security/activity';
+import { isValidPhrase } from '@/features/security/crypto/recovery';
 import { pinProblem } from '@/features/security/pinRules';
 import { getVault, useSession } from '@/features/security/session';
 import type { VaultSession } from '@/features/security/vaultService';
 import { colors, radii, spacing } from '@/theme';
 
-/** A new phone or browser: sign in, bring the vault down, choose a PIN for this device. */
+/** A new phone or browser: Google, then the Recovery Kit, then a PIN for this device. */
 export default function RestoreFromCloud() {
   const { t } = useTranslation();
   const unlock = useSession((s) => s.unlock);
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [account, setAccount] = useState<GoogleAccount | null>(null);
+  const { text, setText, words, complete } = usePhrase();
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -60,21 +67,33 @@ export default function RestoreFromCloud() {
     );
   }
 
-  const go = async () => {
+  const google = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      setAccount(await signInWithGoogle());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('cloud.errorGeneric'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const restore = async () => {
+    if (!account) return;
+    if (!isValidPhrase(words)) return setError(t('recover.invalid'));
     setBusy(true);
     setError(null);
     setProgress({ done: 0, total: 1 });
     try {
-      setRestored(
-        await restoreFromCloud({ username, password }, (done, total) => setProgress({ done, total })),
-      );
+      setRestored(await restoreFromCloud(account, words, (done, total) => setProgress({ done, total })));
     } catch (e) {
       setError(
-        e instanceof CloudError || e instanceof Error
-          ? e.message.includes('decrypt') || e.message.includes('auth')
-            ? t('cloud.errorGeneric')
-            : e.message
-          : t('cloud.errorGeneric'),
+        e instanceof WrongRecoveryKitError
+          ? t('cloud.wrongWords')
+          : e instanceof CloudError || e instanceof Error
+            ? e.message
+            : t('cloud.errorGeneric'),
       );
     } finally {
       setBusy(false);
@@ -87,56 +106,77 @@ export default function RestoreFromCloud() {
   return (
     <Screen back title={t('cloud.restoreTitle')} subtitle={t('cloud.restoreBody')}>
       <GlassCard variant="strong" padding={spacing.xl} style={styles.card}>
-        <View style={styles.head}>
-          <GradientIcon icon={CloudDownload} gradient="ids" size={44} />
-          <Text variant="callout" tone="secondary" style={styles.flex}>
-            {t('cloud.consentAdmin')}
-          </Text>
-        </View>
-        <TextField
-          label={t('cloud.username')}
-          value={username}
-          onChangeText={setUsername}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="username"
-        />
-        <TextField
-          label={t('cloud.password')}
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          autoCapitalize="none"
-          autoComplete="current-password"
-        />
+        {!account ? (
+          <>
+            <View style={styles.head}>
+              <GradientIcon icon={CloudDownload} gradient="ids" size={44} />
+              <Text variant="callout" tone="secondary" style={styles.flex}>
+                {t('cloud.consentAdmin')}
+              </Text>
+            </View>
+            <Button
+              label={busy ? t('cloud.googleWorking') : t('cloud.google')}
+              icon={LogIn}
+              size="lg"
+              fullWidth
+              loading={busy}
+              disabled={busy}
+              onPress={() => void google()}
+            />
+          </>
+        ) : (
+          <>
+            <View style={styles.head}>
+              <Avatar uri={account.profile.picture} name={account.profile.name ?? account.profile.email} />
+              <Text variant="bodyStrong" style={styles.flex}>
+                {t('cloud.signedInStep', { email: account.profile.email })}
+              </Text>
+            </View>
+            <Text variant="overline" tone="muted">
+              {t('cloud.words')}
+            </Text>
+            <Text variant="callout" tone="secondary">
+              {t('cloud.wordsBody')}
+            </Text>
+            <PhraseInput
+              text={text}
+              words={words}
+              onChangeText={(v) => {
+                setText(v);
+                setError(null);
+              }}
+              accessibilityLabel={t('cloud.words')}
+            />
+            {progress ? (
+              <View
+                style={styles.progressWrap}
+                accessibilityRole="progressbar"
+                accessibilityValue={{ now: pct, min: 0, max: 100 }}
+              >
+                <View style={styles.track}>
+                  <View style={[styles.bar, { width: `${pct}%` }]} />
+                </View>
+                <Text variant="caption" tone="muted">
+                  {t('cloud.restoring', { done: progress.done, total: progress.total })}
+                </Text>
+              </View>
+            ) : null}
+            <Button
+              label={t('cloud.restoreGo')}
+              icon={CloudDownload}
+              size="lg"
+              fullWidth
+              loading={busy}
+              disabled={busy || !complete}
+              onPress={() => void restore()}
+            />
+          </>
+        )}
         {error ? (
           <Text variant="callout" tone="danger">
             {error}
           </Text>
         ) : null}
-        {progress ? (
-          <View
-            style={styles.progressWrap}
-            accessibilityRole="progressbar"
-            accessibilityValue={{ now: pct, min: 0, max: 100 }}
-          >
-            <View style={styles.track}>
-              <View style={[styles.bar, { width: `${pct}%` }]} />
-            </View>
-            <Text variant="caption" tone="muted">
-              {t('cloud.restoring', { done: progress.done, total: progress.total })}
-            </Text>
-          </View>
-        ) : null}
-        <Button
-          label={t('cloud.restoreGo')}
-          icon={CloudDownload}
-          size="lg"
-          fullWidth
-          loading={busy}
-          disabled={busy || username.trim().length < 3 || password.length < MIN_PASSWORD}
-          onPress={() => void go()}
-        />
       </GlassCard>
     </Screen>
   );
