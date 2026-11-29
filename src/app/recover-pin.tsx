@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { FlowShell } from '@/components/security/FlowShell';
 import { PinEntry } from '@/components/security/PinEntry';
 import { pinProblem } from '@/features/security/pinRules';
+import { afterUnlock } from '@/features/security/activity';
 import { getVault, useSession } from '@/features/security/session';
 
 /** After recovering with the Recovery Kit: choose a new PIN for this phone. */
@@ -39,6 +40,7 @@ export default function RecoverPin() {
           const prefs = await service.getPrefs();
           if (prefs.biometricsEnabled) await service.setBiometrics(session, true).catch(() => {});
           unlock(session);
+          void afterUnlock(session, 'recovery');
           return { ok: true };
         }}
       />

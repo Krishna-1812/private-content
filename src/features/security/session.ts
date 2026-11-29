@@ -34,6 +34,12 @@ interface SessionState {
   autoLockSuspended: number;
   /** Bumped when the vault locks, so screens can drop decrypted state. */
   lockEpoch: number;
+  /** Shown on Home after unlocking: wrong PIN attempts since the last unlock. */
+  alert: { failedAttempts: number } | null;
+  setAlert(alert: { failedAttempts: number } | null): void;
+  /** A decoy vault exists (only meaningful inside the real vault). */
+  hasDecoy: boolean;
+  refreshDecoy(): Promise<void>;
 
   init(): Promise<void>;
   unlock(session: VaultSession): void;
@@ -53,15 +59,23 @@ export const useSession = create<SessionState>((set, get) => ({
   pendingRecovery: null,
   autoLockSuspended: 0,
   lockEpoch: 0,
+  alert: null,
+  hasDecoy: false,
 
   async init() {
     const { service } = await getVault();
-    const [status, prefs, biometric] = await Promise.all([
+    const [status, prefs, biometric, hasDecoy] = await Promise.all([
       service.getStatus(),
       service.getPrefs(),
       getBiometricInfo(),
+      service.hasDecoy(),
     ]);
-    set({ status, prefs, biometric });
+    set({ status, prefs, biometric, hasDecoy });
+  },
+
+  async refreshDecoy() {
+    const { service } = await getVault();
+    set({ hasDecoy: await service.hasDecoy() });
   },
 
   unlock(session) {
@@ -70,6 +84,13 @@ export const useSession = create<SessionState>((set, get) => ({
     // wipe it if it's genuinely a different set of keys.
     if (pending && pending.vaultKey !== session.vaultKey) endSession(pending);
     set({ status: 'unlocked', session, pendingRecovery: null });
+    // Any way into the real vault (including straight after onboarding) arms
+    // the sealed activity log, so attempts made while locked can be recorded.
+    if (!session.decoy) {
+      void getVault()
+        .then(({ service }) => service.ensureLogKeys(session))
+        .catch(() => {});
+    }
   },
 
   lock() {
@@ -77,7 +98,13 @@ export const useSession = create<SessionState>((set, get) => ({
     if (status !== 'unlocked' && !pendingRecovery) return;
     endSession(session);
     if (pendingRecovery && pendingRecovery.vaultKey !== session?.vaultKey) endSession(pendingRecovery);
-    set((s) => ({ status: 'locked', session: null, pendingRecovery: null, lockEpoch: s.lockEpoch + 1 }));
+    set((s) => ({
+      status: 'locked',
+      session: null,
+      pendingRecovery: null,
+      alert: null,
+      lockEpoch: s.lockEpoch + 1,
+    }));
   },
 
   async setPrefs(patch) {
@@ -93,6 +120,10 @@ export const useSession = create<SessionState>((set, get) => ({
 
   setPendingRecovery(pendingRecovery) {
     set({ pendingRecovery });
+  },
+
+  setAlert(alert) {
+    set({ alert });
   },
 
   replaceSession(session) {

@@ -6,7 +6,9 @@ import { FlowShell } from '@/components/security/FlowShell';
 import { PinEntry } from '@/components/security/PinEntry';
 import { FREE_ATTEMPTS } from '@/features/security/lockout';
 import { pinProblem } from '@/features/security/pinRules';
+import { logActivity } from '@/features/security/activity';
 import { getVault, useSession } from '@/features/security/session';
+import { PinInUseError } from '@/features/security/vaultService';
 
 type Stage = 'current' | 'new' | 'confirm';
 
@@ -54,7 +56,16 @@ export default function ChangePin() {
             setTimeout(() => setStage('new'), 1200);
             return { ok: false, message: t('onboarding.pinMismatch') };
           }
-          replaceSession(await service.changePin(session, pin));
+          try {
+            replaceSession(await service.changePin(session, pin));
+          } catch (e) {
+            if (e instanceof PinInUseError) {
+              setTimeout(() => setStage('new'), 1200);
+              return { ok: false, message: t('stealth.pinInUse') };
+            }
+            throw e;
+          }
+          void logActivity('pinChanged');
           setTimeout(() => router.back(), 500);
           return { ok: true };
         }}

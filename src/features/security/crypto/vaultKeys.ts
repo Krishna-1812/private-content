@@ -30,6 +30,8 @@ export interface VaultHeader {
   kdf: ScryptParams;
   pin: WrappedKey;
   recovery: WrappedKey;
+  /** A decoy vault opened by a second PIN. Absent on the real vault. */
+  role?: 'decoy';
 }
 
 const aad = (vaultId: string, slot: 'pin' | 'recovery') => `hush/vault-key/${slot}/v1|${vaultId}`;
@@ -57,14 +59,45 @@ export async function wrapWithPin(
   pin: string,
   deviceSecret: Uint8Array,
   params: ScryptParams = DEFAULT_SCRYPT,
+  /** Keep an existing salt (so a decoy vault sharing it stays reachable). */
+  existingSalt?: string,
 ): Promise<WrappedKey> {
-  const salt = randomBytes(16);
+  const salt = existingSalt ? b64.decode(existingSalt) : randomBytes(16);
   const kek = await derivePinKek(pin, salt, deviceSecret, params);
   try {
     return { salt: b64.encode(salt), wrapped: b64.encode(seal(kek, vaultKey, aad(vaultId, 'pin'))) };
   } finally {
     wipe(kek);
   }
+}
+
+/** The PIN key for a header's salt (one scrypt run can then try several vaults). */
+export async function pinKekFor(
+  header: VaultHeader,
+  pin: string,
+  deviceSecret: Uint8Array,
+): Promise<Uint8Array> {
+  return derivePinKek(pin, b64.decode(header.pin.salt), deviceSecret, header.kdf);
+}
+
+/** Opens a header's PIN slot with an already-derived key; `null` if it doesn't fit. */
+export function unwrapPinWithKek(header: VaultHeader, kek: Uint8Array): Uint8Array | null {
+  try {
+    return open(kek, b64.decode(header.pin.wrapped), aad(header.vaultId, 'pin'));
+  } catch (e) {
+    if (e instanceof DecryptionError) return null;
+    throw e;
+  }
+}
+
+/** Wraps a vault key with an already-derived PIN key, reusing `salt`. */
+export function wrapWithPinKek(
+  vaultKey: Uint8Array,
+  vaultId: string,
+  kek: Uint8Array,
+  salt: string,
+): WrappedKey {
+  return { salt, wrapped: b64.encode(seal(kek, vaultKey, aad(vaultId, 'pin'))) };
 }
 
 /** Returns the vault key, or `null` if the PIN is wrong. */
@@ -150,6 +183,7 @@ export function isVaultHeader(value: unknown): value is VaultHeader {
     typeof h.vaultId === 'string' &&
     typeof h.pin?.wrapped === 'string' &&
     typeof h.recovery?.wrapped === 'string' &&
-    h.kdf?.alg === 'scrypt'
+    h.kdf?.alg === 'scrypt' &&
+    (h.role === undefined || h.role === 'decoy')
   );
 }

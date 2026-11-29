@@ -104,3 +104,8 @@ export function getMediaStore(vaultId: string): Promise<MediaStore> {
   }
   return store;
 }
+
+/** Forgets cached stores (after a vault is erased). */
+export function forgetMediaStores() {
+  stores.clear();
+}

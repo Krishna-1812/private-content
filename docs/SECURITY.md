@@ -39,6 +39,7 @@ How Hush protects what you store. This describes what is **implemented**, not as
 |---|---|
 | Keychain / Keystore (`ThisDeviceOnly`) | Device secret, biometric-protected vault key (optional), lockout counter, preferences |
 | SQLite `hush.db` (app sandbox) | Vault header (wrapped keys + KDF params), encrypted records, the encrypted Recovery Kit (so you can view it again while unlocked) |
+| SQLite meta (sealed to the log key) | Activity log entries and intruder photos — written while locked, readable only by the real vault |
 | Nowhere | Your PIN, the unwrapped vault key at rest, and anything in plaintext |
 
 ## Libraries
@@ -109,6 +110,10 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - **2FA backup codes** can be copied one at a time (auto-cleared after a minute) and marked as used.
 - **Wi-Fi QR codes** are drawn on the phone and never leave it.
 - **Sharing bank details** sends only the fields you tick, as plain text, and always asks first. Net banking IDs, passwords, customer IDs and notes are never included. The UPI "pay me" QR contains only your UPI ID and name.
+- the decoy vault: a separate vault with its own key and Recovery Kit, PIN clashes refused both ways, a PIN change keeps both working, biometrics always open the real vault, and the decoy can't read the activity log;
+- erase-after-N wipes every vault and Keychain item on the Nth wrong PIN;
+- the sealed box (X25519 + AES-GCM): only the vault's log key opens what was written while locked; tampering is rejected;
+- the Security Center score and checklist.
 - **Previous passwords** (the last 5) stay inside the encrypted item, so a change can be undone.
 
 ## Notes, medical & search (Phase 8)
@@ -118,6 +123,15 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - **Search runs on the phone**, over the unlocked vault, in memory. The index is never stored. Hidden values — full card numbers, CVVs, PINs, passwords, seed words, full ID and account numbers — are deliberately left out of what's searched.
 - **Recently opened** is a short list of item ids, encrypted with the vault's meta key and dropped from memory on lock.
 
+## Stealth & Security Center (Phase 9)
+
+- **Decoy vault.** A second, complete vault with its own random key, header and Recovery Kit. Both PIN wrappings share one salt, so a single scrypt run (~1 s) tries the real vault and then the decoy. The lock screen takes the same time and gives the same feedback either way, so nothing hints at which PIN was used. Inside the decoy there is no Security Center entry for decoy, intruder, wipe or the log; reminders are never rescheduled from it, and biometrics never open it.
+- **Activity log written while locked.** The first time the real vault opens, Hush makes an X25519 key pair. The secret half is encrypted with the vault's meta key; the public half sits in the Keychain. While locked, events (wrong PINs, lockouts) and intruder photos are **sealed** to that public key with an ephemeral key (a sealed box) — they can be written but not read. Only the unlocked real vault can open them. The log keeps the newest 300 entries; photos no entry refers to are deleted.
+- **Intruder selfie.** Opt-in, and only once camera access has been granted. From the 2nd wrong PIN (at most once every 20 s) a hidden front camera takes one small photo. It is resized to 640 px, sealed as above, and the temporary file is deleted at once.
+- **Erase after N wrong PINs** (10, 15 or 20 — off by default). The count lives in the Keychain alongside the lockout. On the Nth wrong PIN in a row, Hush deletes every vault, every Keychain item and every encrypted file. Lockouts still apply between attempts, so reaching 10 takes well over an hour of waiting.
+- **Disguised icon.** iOS and Android only change the picture: the name under the icon stays "Hush", and iOS shows a brief system notice when the icon changes.
+- **Discreet reminders.** Notifications say only "You have a reminder" — no card, document or bank name appears on the lock screen.
+
 ## Known limits
 
 - iOS can't block screenshots the way Android's `FLAG_SECURE` does. Hush hides content in the app switcher and protects against screen recording where the OS allows it.
@@ -125,4 +139,5 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - iOS doesn't let apps set an expiry on clipboard items, and pauses timers in the background. If you copy a number and leave Hush, it's cleared the next time you return (or after a minute in Hush). Avoid copying while Universal Clipboard is on.
 - Hush can't stop other apps or the OS from keeping their own copies (e.g. a photo shared in a chat, or iCloud Photos copies on other devices). Removing the original from this phone's gallery also removes it from iCloud Photos if that's on.
 - Hush can't fill passwords into other apps yet (iOS Password AutoFill needs a separate app extension, planned for later). Copy and paste uses the auto-clearing clipboard.
+- A decoy vault protects against someone watching you unlock, not against forensic analysis: storage shows that two vaults exist (their contents stay encrypted).
 - The lockout timer uses the device clock. Changing the clock could shorten a lockout, but it doesn't help with offline attacks, because those also need the device secret.

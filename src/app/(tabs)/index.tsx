@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CalendarClock, ChevronRight, Lock, Sparkles } from 'lucide-react-native';
+import { CalendarClock, ChevronRight, Lock, ShieldAlert, Sparkles, X } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -62,6 +62,8 @@ function FavoriteTile({ e }: { e: SearchEntry }) {
 export default function HomeScreen() {
   const { t } = useTranslation();
   const lock = useSession((s) => s.lock);
+  const alert = useSession((s) => s.alert);
+  const setAlert = useSession((s) => s.setAlert);
   const greetingKey = useMemo(() => greetingKeyForHour(new Date().getHours()), []);
   const items = useItems((s) => s.items);
   const entries = useSearchIndex();
@@ -122,6 +124,40 @@ export default function HomeScreen() {
           <IconButton icon={Lock} accessibilityLabel={t('security.lockNow')} onPress={lock} />
         </View>
       </FadeIn>
+
+      {alert && (
+        <FadeIn index={1} style={styles.block}>
+          <View style={styles.alert} accessibilityRole="alert">
+            <View style={styles.alertIcon}>
+              <ShieldAlert size={20} color={colors.danger} strokeWidth={2.4} />
+            </View>
+            <View style={styles.flex}>
+              <Text variant="bodyStrong">{t('stealth.alertTitle', { count: alert.failedAttempts })}</Text>
+              <Text variant="caption" tone="secondary">
+                {t('stealth.alertBody')}
+              </Text>
+              <Pressable
+                onPress={() => {
+                  setAlert(null);
+                  router.push('/security/activity');
+                }}
+                accessibilityRole="link"
+                hitSlop={8}
+              >
+                <Text variant="label" tone="danger" style={styles.alertLink}>
+                  {t('stealth.alertSee')} →
+                </Text>
+              </Pressable>
+            </View>
+            <IconButton
+              icon={X}
+              size={32}
+              accessibilityLabel={t('stealth.alertDismiss')}
+              onPress={() => setAlert(null)}
+            />
+          </View>
+        </FadeIn>
+      )}
 
       <FadeIn index={1} style={styles.block}>
         <VaultStatusHero />
@@ -315,4 +351,24 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   tip: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, padding: spacing.lg },
   tipLabel: { fontFamily: fonts.bold },
+  alert: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radii.lg,
+    backgroundColor: '#FFF4F5',
+    borderWidth: 1,
+    borderColor: 'rgba(239,95,108,0.28)',
+    boxShadow: '0px 10px 26px rgba(239, 95, 108, 0.16)',
+  },
+  alertIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    backgroundColor: colors.dangerSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  alertLink: { marginTop: spacing.sm },
 });

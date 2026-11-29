@@ -65,6 +65,18 @@ export async function openSqliteVaultDb(): Promise<VaultDb> {
         value,
       );
     },
+    listMeta: async (vaultId, prefix) => {
+      const rows = await db.getAllAsync<{ key: string }>(
+        'SELECT key FROM meta WHERE vault_id = ? AND substr(key, 1, ?) = ? ORDER BY key',
+        vaultId,
+        prefix.length,
+        prefix,
+      );
+      return rows.map((r) => r.key);
+    },
+    deleteMeta: async (vaultId, key) => {
+      await db.runAsync('DELETE FROM meta WHERE vault_id = ? AND key = ?', vaultId, key);
+    },
     putItem: async (vaultId, item) => {
       await db.runAsync(
         'INSERT OR REPLACE INTO items (vault_id, id, blob, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',

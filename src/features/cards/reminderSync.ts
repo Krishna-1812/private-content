@@ -3,7 +3,7 @@ import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import i18n from '@/i18n';
-import { withAutoLockSuspended } from '@/features/security/session';
+import { useSession, withAutoLockSuspended } from '@/features/security/session';
 
 import type { PlannedReminder } from './reminders';
 
@@ -76,6 +76,9 @@ const firstDate = (r: PlannedReminder) => (r.trigger.kind === 'date' ? r.trigger
 
 async function doSync(plan: PlannedReminder[]) {
   if (!supported || !(await hasReminderPermission())) return;
+  // The decoy vault must never replace the real vault's reminders.
+  if (useSession.getState().session?.decoy) return;
+  const discreet = useSession.getState().prefs.discreetNotifications;
   ensureHandler();
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(
@@ -104,7 +107,9 @@ async function doSync(plan: PlannedReminder[]) {
           };
     await Notifications.scheduleNotificationAsync({
       identifier: r.id,
-      content: { title: i18n.t(r.titleKey, params), body: i18n.t(r.bodyKey, params) },
+      content: discreet
+        ? { title: i18n.t('reminders.discreetTitle'), body: i18n.t('reminders.discreetBody') }
+        : { title: i18n.t(r.titleKey, params), body: i18n.t(r.bodyKey, params) },
       trigger,
     });
   }

@@ -1,5 +1,14 @@
 import { router } from 'expo-router';
-import { Check, EyeOff, KeyRound, Lock, LockKeyhole, ShieldBan, Smartphone } from 'lucide-react-native';
+import {
+  Check,
+  EyeOff,
+  KeyRound,
+  Lock,
+  LockKeyhole,
+  ShieldBan,
+  ShieldCheck,
+  Smartphone,
+} from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -91,6 +100,13 @@ export default function SecuritySettings() {
           title={t('security.kitTitle')}
           subtitle={t('security.kitSubtitle')}
           onPress={() => router.push('/security/recovery-kit')}
+        />
+        <ListRow
+          icon={ShieldCheck}
+          gradient="mint"
+          title={t('stealth.title')}
+          subtitle={t('stealth.subtitle')}
+          onPress={() => router.push('/security/center')}
           last
         />
       </Group>

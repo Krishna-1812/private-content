@@ -1,5 +1,5 @@
 import { selectCards } from '@/features/cards/model';
-import { wireReminders } from '@/features/cards/reminderSync';
+import { syncReminders, wireReminders } from '@/features/cards/reminderSync';
 import { planCardReminders } from '@/features/cards/reminders';
 import { collectOrphanFiles } from '@/features/docs/library';
 import { selectDocs } from '@/features/docs/model';
@@ -36,12 +36,22 @@ export function bootstrapVaultData() {
         .catch(() => {});
     }
   });
+  const plan = (items: ReturnType<typeof useItems.getState>['items']) => [
+    ...planCardReminders(selectCards(items)),
+    ...planDocReminders(selectDocs(items)),
+  ];
   wireReminders((listener) =>
     useItems.subscribe((state, prev) => {
       if (state.items === prev.items && state.status === prev.status) return;
       if (state.status !== 'ready') return listener(null);
       const items = state.items;
-      listener(() => [...planCardReminders(selectCards(items)), ...planDocReminders(selectDocs(items))]);
+      listener(() => plan(items));
     }),
   );
+  // Switching discreet reminders rewrites what's already scheduled.
+  useSession.subscribe((state, prev) => {
+    if (state.prefs.discreetNotifications === prev.prefs.discreetNotifications) return;
+    const items = useItems.getState();
+    if (items.status === 'ready') void syncReminders(plan(items.items));
+  });
 }

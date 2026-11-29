@@ -24,6 +24,7 @@ import {
   selectSecrets,
   type SecretItem,
 } from '@/features/passwords/model';
+import { logActivity } from '@/features/security/activity';
 import { useSession } from '@/features/security/session';
 import { useItems } from '@/features/vault/items';
 import { colors, fonts, radii, spacing } from '@/theme';
@@ -99,6 +100,7 @@ export default function InsightsScreen() {
     setProgress({ done: 0, total: 1 });
     try {
       const r = await checkBreaches(secrets, (done, total) => setProgress({ done, total }));
+      void logActivity('breachCheck', String(r.checked));
       setResult(
         [
           t('passwords.insights.breachDone', { count: r.checked }),

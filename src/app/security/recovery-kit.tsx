@@ -10,6 +10,7 @@ import { RecoveryWords } from '@/components/security/RecoveryWords';
 import { Button, Chip, FadeIn, GlassCard, Text } from '@/components/ui';
 import { phraseToQrPayload } from '@/features/security/crypto/recovery';
 import { shareRecoveryKitPdf } from '@/features/security/recoveryKitPdf';
+import { logActivity } from '@/features/security/activity';
 import { getVault, useSession } from '@/features/security/session';
 import { spacing } from '@/theme';
 
@@ -59,6 +60,7 @@ export default function RecoveryKitSettings() {
       return;
     const { service } = await getVault();
     const result = await service.rotateRecoveryKit(session);
+    void logActivity('kitRotated');
     replaceSession(result.session);
     setWords(result.words);
     setRotated(true);

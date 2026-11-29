@@ -213,6 +213,10 @@ export default function RootLayout() {
           <Stack.Screen name="security/index" />
           <Stack.Screen name="security/change-pin" />
           <Stack.Screen name="security/recovery-kit" />
+          <Stack.Screen name="security/center" />
+          <Stack.Screen name="security/decoy" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="security/icon" />
+          <Stack.Screen name="security/activity" />
         </Stack.Protected>
       </Stack>
       <ToastHost />

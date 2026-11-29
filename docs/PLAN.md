@@ -74,7 +74,7 @@ See [`RESEARCH.md`](./RESEARCH.md) for the research behind this plan.
 
 ### 🛡️ Security Center & Stealth
 - **Decoy vault**: second PIN opens a fully functional, separate fake vault.
-- **Disguised icon**: Calculator, Notes, Weather, Compass… (iOS: icon only; Android: icon + name).
+- **Disguised icon**: Calculator, Notes and Weather (the icon changes; the name under it stays "Hush").
 - **Intruder selfie** after N wrong attempts, shown on next successful unlock with time & attempts.
 - Screenshot/recording protection, app-switcher blur, auto-lock timer, escalating lockouts, optional wipe after N failures.
 - Security score & checklist (backup age, Recovery Kit verified, weak passwords, expiring docs).
@@ -199,9 +199,9 @@ Each phase ends with: working code on the branch, tests/typecheck/lint passing, 
 - Secure notes & checklists, Medical profile, emergency contacts.
 - Global search, favourites, recents, tags, "Expiring soon", home quick actions.
 
-### Phase 9 — Stealth & Security Center
+### Phase 9 — Stealth & Security Center ✅
 - Decoy vault, disguised app icons, intruder selfie.
-- Security score & checklist, activity log, optional wipe-after-N.
+- Security score & checklist, activity log, optional wipe-after-N, discreet reminders.
 
 ### Phase 10 — Backup, restore, polish & launch prep
 - Encrypted `.hush` backup export/import, restore with Recovery Kit, backup reminders.

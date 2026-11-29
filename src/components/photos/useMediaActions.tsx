@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 
 import { ConfirmDialog, toast } from '@/components/ui';
 import { saveToLibrary, shareOne } from '@/features/photos/export';
+import { logActivity } from '@/features/security/activity';
 import {
   addToAlbum,
   createAlbum,
@@ -121,6 +122,7 @@ export function useMediaActions(albumId: string, onDone?: (action: MediaAction) 
           onConfirm: () =>
             void run('save', async () => {
               const r = await saveToLibrary(pending.photos);
+              void logActivity('export', String(r.saved));
               if (r.denied) toast(t('photos.exporting.denied'));
               else if (r.failed) toast(t('photos.exporting.failed', { count: r.failed }));
               else
@@ -138,7 +140,11 @@ export function useMediaActions(albumId: string, onDone?: (action: MediaAction) 
           confirmLabel: t('photos.exporting.confirmShare'),
           icon: Share2,
           gradient: 'sky' as const,
-          onConfirm: () => void run('share', () => shareOne(pending.photos[0]!)),
+          onConfirm: () =>
+            void run('share', async () => {
+              await shareOne(pending.photos[0]!);
+              void logActivity('export', '1');
+            }),
         };
       default:
         return null;

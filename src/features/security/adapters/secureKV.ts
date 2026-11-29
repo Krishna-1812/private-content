@@ -32,6 +32,8 @@ export const KV_KEYS = {
   biometricVaultKey: 'hush.bio-vault-key.v1',
   lockout: 'hush.lockout.v1',
   prefs: 'hush.prefs.v1',
+  /** Public half of the activity-log key (not secret). */
+  logPublicKey: 'hush.log-pubkey.v1',
 } as const;
 
 const baseOptions: SecureStore.SecureStoreOptions = {

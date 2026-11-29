@@ -14,6 +14,7 @@ import {
   upiPayUri,
   type ShareField,
 } from '@/features/bank/model';
+import { logActivity } from '@/features/security/activity';
 import { withAutoLockSuspended } from '@/features/security/session';
 import { findItem, useItems } from '@/features/vault/items';
 import { copySecret } from '@/lib/secureClipboard';
@@ -54,6 +55,7 @@ export default function ShareBankDetails() {
   const share = async () => {
     setConfirm(false);
     await withAutoLockSuspended(() => Share.share({ message: text })).catch(() => {});
+    void logActivity('export', 'bank');
   };
 
   return (

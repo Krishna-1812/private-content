@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { KeyRound, Timer } from 'lucide-react-native';
+import { useCameraPermissions } from 'expo-camera';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HushMark } from '@/components/brand/HushLogo';
+import { IntruderCamera, type IntruderCameraHandle } from '@/components/security/IntruderCamera';
 import { PinEntry, type PinResult } from '@/components/security/PinEntry';
 import { AuroraBackground, Button, Chip, FadeIn, PressableScale, Text } from '@/components/ui';
 import {
@@ -15,6 +17,8 @@ import {
   remainingLockMs,
   type LockoutState,
 } from '@/features/security/lockout';
+import { wipeAllMedia } from '@/features/media/wipe';
+import { afterUnlock, logActivity } from '@/features/security/activity';
 import { getVault, useSession, withAutoLockSuspended } from '@/features/security/session';
 import { useBiometricLabel } from '@/features/security/useBiometricLabel';
 import { colors, layout, spacing } from '@/theme';
@@ -30,6 +34,10 @@ export default function LockScreen() {
   const [now, setNow] = useState(() => Date.now());
   const [deviceChanged, setDeviceChanged] = useState(false);
   const prompted = useRef(false);
+  const intruder = useRef<IntruderCameraHandle>(null);
+  const lastShot = useRef(0);
+  const [cameraPermission] = useCameraPermissions();
+  const intruderOn = prefs.intruderSelfie && !!cameraPermission?.granted;
 
   const bioReady = prefs.biometricsEnabled && biometric.available;
   const remaining = remainingLockMs(lockout, now);
@@ -47,8 +55,10 @@ export default function LockScreen() {
   const tryBiometric = useCallback(async () => {
     const { service } = await getVault();
     const session = await withAutoLockSuspended(() => service.unlockWithBiometrics(t('lock.unlockPrompt')));
-    if (session) unlock(session);
-    else void useSession.getState().refreshBiometric();
+    if (session) {
+      unlock(session);
+      void afterUnlock(session, 'biometric');
+    } else void useSession.getState().refreshBiometric();
   }, [t, unlock]);
 
   useEffect(() => {
@@ -64,7 +74,13 @@ export default function LockScreen() {
     const r = await service.unlockWithPin(pin);
     if (r.ok) {
       unlock(r.session);
+      void afterUnlock(r.session, 'pin', r.failedBefore);
       return { ok: true };
+    }
+    if (r.reason === 'wiped') {
+      wipeAllMedia();
+      await useSession.getState().init();
+      return { ok: false, message: t('lock.wiped') };
     }
     if (r.reason === 'deviceChanged') {
       setDeviceChanged(true);
@@ -72,6 +88,20 @@ export default function LockScreen() {
     }
     setLockout(r.lockout);
     setNow(Date.now());
+    // Record the attempt (and, from the 2nd miss, a photo) without slowing the reply.
+    const failures = r.lockout.failures;
+    void (async () => {
+      let photo: string | null = null;
+      if (intruderOn && failures >= 2 && Date.now() - lastShot.current > 20_000) {
+        lastShot.current = Date.now();
+        photo = (await intruder.current?.capture()) ?? null;
+      }
+      await logActivity(
+        r.reason === 'lockedOut' ? 'lockedOut' : 'failedPin',
+        String(failures),
+        photo ?? undefined,
+      );
+    })();
     if (r.reason === 'lockedOut' || remainingLockMs(r.lockout, Date.now()) > 0) {
       return { ok: false, message: t('lock.wrongPinLocked') };
     }
@@ -92,6 +122,7 @@ export default function LockScreen() {
   return (
     <View style={styles.root}>
       <AuroraBackground />
+      {intruderOn && <IntruderCamera ref={intruder} />}
       <View
         style={[
           styles.content,

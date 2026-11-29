@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import {
-  Ghost,
+  ShieldCheck,
   HardDriveDownload,
   Info,
   KeyRound,
@@ -17,6 +17,7 @@ import { HushMark } from '@/components/brand/HushLogo';
 import { FadeIn, GlassCard, ListRow, Screen, Text } from '@/components/ui';
 import { useSession } from '@/features/security/session';
 import { useBiometricLabel } from '@/features/security/useBiometricLabel';
+import { useSecurityScore } from '@/features/security/useSecurityScore';
 import { spacing } from '@/theme';
 
 function Group({ title, children, index }: { title: string; children: React.ReactNode; index: number }) {
@@ -37,6 +38,8 @@ export default function SettingsScreen() {
   const version = Constants.expoConfig?.version ?? '1.0.0';
   const prefs = useSession((st) => st.prefs);
   const bio = useBiometricLabel();
+  const decoyMode = useSession((st) => !!st.session?.decoy);
+  const { score } = useSecurityScore();
 
   return (
     <Screen withTabBar title={t('settings.title')} subtitle={t('settings.subtitle')}>
@@ -66,10 +69,11 @@ export default function SettingsScreen() {
 
       <Group title={t('settings.sectionPrivacy')} index={2}>
         <ListRow
-          icon={Ghost}
+          icon={ShieldCheck}
           gradient="photos"
           title={t('settings.stealth')}
-          value={t('settings.stealthValue')}
+          value={decoyMode ? undefined : t('settings.stealthValue', { score })}
+          onPress={() => router.push('/security/center')}
         />
         <ListRow
           icon={WifiOff}

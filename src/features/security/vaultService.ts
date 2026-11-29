@@ -1,5 +1,6 @@
-import { b64, wipe } from './crypto/bytes';
-import { openString, sealString } from './crypto/aead';
+import { b64, utf8, wipe } from './crypto/bytes';
+import { open as openBox, openString, seal as sealBox, sealString } from './crypto/aead';
+import { generateBoxKeyPair, openSealedBox, sealToPublicKey } from './crypto/sealedBox';
 import type { ScryptParams } from './crypto/kdf';
 import { generateRecoveryPhrase } from './crypto/recovery';
 import { randomId } from './crypto/random';
@@ -9,10 +10,13 @@ import {
   generateDeviceSecret,
   generateVaultKey,
   isVaultHeader,
-  unwrapWithPin,
+  pinKekFor,
+  unwrapPinWithKek,
+  wrapWithPinKek,
   unwrapWithRecovery,
   wrapWithPin,
   wrapWithRecovery,
+  generateVaultKey as newVaultKey,
   type VaultHeader,
   type VaultSubkeys,
 } from './crypto/vaultKeys';
@@ -26,6 +30,8 @@ export interface VaultSession {
   header: VaultHeader;
   vaultKey: Uint8Array;
   keys: VaultSubkeys;
+  /** Opened with the decoy PIN: a separate, harmless vault. */
+  decoy?: boolean;
 }
 
 export interface SecurityPrefs {
@@ -34,12 +40,66 @@ export interface SecurityPrefs {
   biometricsEnabled: boolean;
   /** Opt-in: allow the k-anonymous Have I Been Pwned password check (the only online feature so far). */
   breachCheck: boolean;
+  /** Erase everything after this many wrong PINs in a row (0 = never). */
+  wipeAfter: number;
+  /** Take a front-camera photo after wrong PIN attempts. */
+  intruderSelfie: boolean;
+  /** Reminders say only "You have a reminder". */
+  discreetNotifications: boolean;
 }
 
-export const DEFAULT_PREFS: SecurityPrefs = { autoLockMs: 0, biometricsEnabled: false, breachCheck: false };
+export const DEFAULT_PREFS: SecurityPrefs = {
+  autoLockMs: 0,
+  biometricsEnabled: false,
+  breachCheck: false,
+  wipeAfter: 0,
+  intruderSelfie: false,
+  discreetNotifications: false,
+};
+
+export const WIPE_OPTIONS = [0, 10, 15, 20] as const;
+
+/** Things Hush records about the vault's security (read only when unlocked). */
+export type LogEventType =
+  | 'unlockPin'
+  | 'unlockBiometric'
+  | 'unlockRecovery'
+  | 'unlockDecoy'
+  | 'failedPin'
+  | 'lockedOut'
+  | 'pinChanged'
+  | 'kitRotated'
+  | 'decoyCreated'
+  | 'decoyRemoved'
+  | 'export'
+  | 'breachCheck';
+
+export interface LogEvent {
+  key: string;
+  at: number;
+  type: LogEventType;
+  /** e.g. number of items exported, failed-attempt count. */
+  detail?: string;
+  /** Intruder photo stored alongside. */
+  photo?: string;
+}
+
+const META_LOG_SECRET = 'log-secret';
+const LOG_PREFIX = 'log:';
+const PHOTO_PREFIX = 'intruder:';
+const LOG_MAX = 300;
+
+export class PinInUseError extends Error {
+  constructor() {
+    super('That PIN is already in use');
+    this.name = 'PinInUseError';
+  }
+}
 
 export type PinUnlockResult =
-  | { ok: true; session: VaultSession }
+  | { ok: true; session: VaultSession; failedBefore: number }
+  /** Too many wrong PINs with "erase after" turned on: everything is gone. */
+  | { ok: false; reason: 'wiped' }
   | { ok: false; reason: 'wrongPin'; lockout: LockoutState }
   | { ok: false; reason: 'lockedOut'; lockout: LockoutState }
   /** The Keychain device secret is gone (new phone / restored backup) → use the Recovery Kit. */
@@ -65,17 +125,27 @@ export class VaultService {
 
   // ── State ──────────────────────────────────────────────────────────────
 
-  async getPrimaryHeader(): Promise<VaultHeader | null> {
-    const vaults = await this.db.listVaults();
-    for (const v of vaults) {
+  private async headers(): Promise<{ primary: VaultHeader | null; decoy: VaultHeader | null }> {
+    const out: { primary: VaultHeader | null; decoy: VaultHeader | null } = { primary: null, decoy: null };
+    for (const v of await this.db.listVaults()) {
       try {
         const h: unknown = JSON.parse(v.header);
-        if (isVaultHeader(h)) return h;
+        if (!isVaultHeader(h)) continue;
+        if (h.role === 'decoy') out.decoy ??= h;
+        else out.primary ??= h;
       } catch {
         // ignore corrupt rows
       }
     }
-    return null;
+    return out;
+  }
+
+  async getPrimaryHeader(): Promise<VaultHeader | null> {
+    return (await this.headers()).primary;
+  }
+
+  async hasDecoy(): Promise<boolean> {
+    return !!(await this.headers()).decoy;
   }
 
   /**
@@ -131,7 +201,14 @@ export class VaultService {
   }
 
   private open(header: VaultHeader, vaultKey: Uint8Array): VaultSession {
-    return { vaultId: header.vaultId, header, vaultKey, keys: deriveSubkeys(vaultKey) };
+    const session: VaultSession = {
+      vaultId: header.vaultId,
+      header,
+      vaultKey,
+      keys: deriveSubkeys(vaultKey),
+    };
+    if (header.role === 'decoy') session.decoy = true;
+    return session;
   }
 
   // ── Setup ──────────────────────────────────────────────────────────────
@@ -168,24 +245,43 @@ export class VaultService {
 
   // ── Unlock ─────────────────────────────────────────────────────────────
 
+  /**
+   * One scrypt run, then the real vault's slot and the decoy's (they share
+   * the salt), so either PIN takes exactly as long as the other.
+   */
   async unlockWithPin(pin: string): Promise<PinUnlockResult> {
-    const header = await this.getPrimaryHeader();
-    if (!header) throw new Error('No vault');
+    const { primary, decoy } = await this.headers();
+    if (!primary) throw new Error('No vault');
     const lockout = await this.getLockout();
     if (remainingLockMs(lockout, this.now()) > 0) return { ok: false, reason: 'lockedOut', lockout };
 
     const deviceSecret = await this.getDeviceSecret();
     if (!deviceSecret) return { ok: false, reason: 'deviceChanged' };
 
-    const vaultKey = await unwrapWithPin(header, pin, deviceSecret);
+    const kek = await pinKekFor(primary, pin, deviceSecret);
     wipe(deviceSecret);
+    let header = primary;
+    let vaultKey = unwrapPinWithKek(primary, kek);
+    const decoyKey = decoy && decoy.pin.salt === primary.pin.salt ? unwrapPinWithKek(decoy, kek) : null;
+    if (!vaultKey && decoy && decoyKey) {
+      header = decoy;
+      vaultKey = decoyKey;
+    } else if (decoyKey) {
+      wipe(decoyKey);
+    }
+    wipe(kek);
     if (!vaultKey) {
       const next = registerFailure(lockout, this.now());
+      const prefs = await this.getPrefs();
+      if (prefs.wipeAfter > 0 && next.failures >= prefs.wipeAfter) {
+        await this.eraseEverything();
+        return { ok: false, reason: 'wiped' };
+      }
       await this.setLockout(next);
       return { ok: false, reason: 'wrongPin', lockout: next };
     }
     await this.setLockout(initialLockout);
-    return { ok: true, session: this.open(header, vaultKey) };
+    return { ok: true, session: this.open(header, vaultKey), failedBefore: lockout.failures };
   }
 
   /**
@@ -226,14 +322,31 @@ export class VaultService {
   /** Sets a new PIN (also re-binds the vault to this device after recovery). */
   async changePin(session: VaultSession, newPin: string): Promise<VaultSession> {
     const deviceSecret = await this.ensureDeviceSecret();
-    const pin = await wrapWithPin(
-      session.vaultKey,
-      session.vaultId,
-      newPin,
-      deviceSecret,
-      session.header.kdf,
-    );
-    wipe(deviceSecret);
+    const { primary, decoy } = await this.headers();
+    const other = session.decoy ? primary : decoy;
+    let pin;
+    if (other && other.pin.salt === session.header.pin.salt) {
+      // Keep the shared salt, and never let both vaults answer to one PIN.
+      const kek = await pinKekFor(session.header, newPin, deviceSecret);
+      wipe(deviceSecret);
+      const clash = unwrapPinWithKek(other, kek);
+      if (clash) {
+        wipe(clash, kek);
+        throw new PinInUseError();
+      }
+      pin = wrapWithPinKek(session.vaultKey, session.vaultId, kek, session.header.pin.salt);
+      wipe(kek);
+    } else {
+      pin = await wrapWithPin(
+        session.vaultKey,
+        session.vaultId,
+        newPin,
+        deviceSecret,
+        session.header.kdf,
+        session.header.pin.salt,
+      );
+      wipe(deviceSecret);
+    }
     const header: VaultHeader = { ...session.header, pin };
     await this.db.saveVault(session.vaultId, JSON.stringify(header));
     await this.setLockout(initialLockout);
@@ -241,6 +354,8 @@ export class VaultService {
   }
 
   async setBiometrics(session: VaultSession, enabled: boolean): Promise<void> {
+    // Face ID always opens the real vault; the decoy can't change that.
+    if (session.decoy) return;
     if (enabled) {
       await this.kv.setBiometric(KV_KEYS.biometricVaultKey, b64.encode(session.vaultKey));
     } else {
@@ -270,6 +385,188 @@ export class VaultService {
     const next = { ...session, header };
     await this.storeRecoveryPhrase(next, words);
     return { session: next, words };
+  }
+
+  // ── Decoy vault ────────────────────────────────────────────────────────
+
+  /**
+   * Creates (or replaces) the decoy vault, opened by `decoyPin`.
+   * Returns the id of a replaced decoy vault so its files can be cleared.
+   */
+  async createDecoy(session: VaultSession, decoyPin: string): Promise<string | null> {
+    if (session.decoy) throw new Error('Not available');
+    const deviceSecret = await this.ensureDeviceSecret();
+    const kek = await pinKekFor(session.header, decoyPin, deviceSecret);
+    wipe(deviceSecret);
+    const clash = unwrapPinWithKek(session.header, kek);
+    if (clash) {
+      wipe(clash, kek);
+      throw new PinInUseError();
+    }
+    const replaced = await this.removeDecoy();
+    const vaultKey = newVaultKey();
+    const vaultId = randomId();
+    const words = generateRecoveryPhrase();
+    const header: VaultHeader = {
+      v: 1,
+      vaultId,
+      createdAt: this.now(),
+      kdf: session.header.kdf,
+      pin: wrapWithPinKek(vaultKey, vaultId, kek, session.header.pin.salt),
+      recovery: wrapWithRecovery(vaultKey, vaultId, words),
+      role: 'decoy',
+    };
+    wipe(kek);
+    await this.db.saveVault(vaultId, JSON.stringify(header));
+    const decoySession = this.open(header, vaultKey);
+    await this.storeRecoveryPhrase(decoySession, words);
+    endSession(decoySession);
+    return replaced;
+  }
+
+  /** Deletes the decoy vault's records. Returns its id so its files can be cleared too. */
+  async removeDecoy(): Promise<string | null> {
+    const { decoy } = await this.headers();
+    if (!decoy) return null;
+    await this.db.deleteVault(decoy.vaultId);
+    return decoy.vaultId;
+  }
+
+  /** Erases every vault and every Keychain item. Returns the vault ids (to clear their files). */
+  async eraseEverything(): Promise<string[]> {
+    const ids = (await this.db.listVaults()).map((v) => v.id);
+    for (const id of ids) await this.db.deleteVault(id);
+    await Promise.all(Object.values(KV_KEYS).map((k) => this.kv.remove(k).catch(() => {})));
+    return ids;
+  }
+
+  // ── Activity log & intruder photos (sealed so they can be written while locked) ──
+
+  /** Creates the log key pair on first unlock of the real vault. */
+  async ensureLogKeys(session: VaultSession): Promise<void> {
+    if (session.decoy) return;
+    const hasPublic = await this.kv.get(KV_KEYS.logPublicKey);
+    const hasSecret = await this.db.getMeta(session.vaultId, META_LOG_SECRET);
+    if (hasPublic && hasSecret) return;
+    const { publicKey, secretKey } = generateBoxKeyPair();
+    await this.db.setMeta(
+      session.vaultId,
+      META_LOG_SECRET,
+      sealBox(session.keys.meta, secretKey, `meta:${META_LOG_SECRET}|${session.vaultId}`),
+    );
+    await this.kv.set(KV_KEYS.logPublicKey, b64.encode(publicKey));
+    wipe(secretKey);
+  }
+
+  private async logTarget(): Promise<{ vaultId: string; publicKey: Uint8Array } | null> {
+    const raw = await this.kv.get(KV_KEYS.logPublicKey);
+    const primary = await this.getPrimaryHeader();
+    return raw && primary ? { vaultId: primary.vaultId, publicKey: b64.decode(raw) } : null;
+  }
+
+  private stamp(): string {
+    return `${String(this.now()).padStart(15, '0')}-${randomId().slice(0, 8)}`;
+  }
+
+  /** Records an event (works locked or unlocked). Returns false if logging isn't set up yet. */
+  async appendLog(event: Omit<LogEvent, 'key' | 'at'>): Promise<boolean> {
+    const target = await this.logTarget();
+    if (!target) return false;
+    const record = { ...event, at: this.now() };
+    const box = sealToPublicKey(
+      target.publicKey,
+      utf8.encode(JSON.stringify(record)),
+      `log|${target.vaultId}`,
+    );
+    await this.db.setMeta(target.vaultId, LOG_PREFIX + this.stamp(), box);
+    return true;
+  }
+
+  /** Stores an intruder photo sealed to the log key. Returns its id. */
+  async storeIntruderPhoto(jpeg: Uint8Array): Promise<string | null> {
+    const target = await this.logTarget();
+    if (!target) return null;
+    const id = this.stamp();
+    await this.db.setMeta(
+      target.vaultId,
+      PHOTO_PREFIX + id,
+      sealToPublicKey(target.publicKey, jpeg, `photo|${target.vaultId}|${id}`),
+    );
+    return id;
+  }
+
+  private async logSecret(session: VaultSession): Promise<Uint8Array | null> {
+    if (session.decoy) return null;
+    const sealed = await this.db.getMeta(session.vaultId, META_LOG_SECRET);
+    if (!sealed) return null;
+    return openBox(session.keys.meta, sealed, `meta:${META_LOG_SECRET}|${session.vaultId}`);
+  }
+
+  /** The activity log, newest first (empty in the decoy vault). Oldest entries beyond 300 are pruned. */
+  async readLog(session: VaultSession): Promise<LogEvent[]> {
+    const secret = await this.logSecret(session);
+    if (!secret) return [];
+    try {
+      const keys = await this.db.listMeta(session.vaultId, LOG_PREFIX);
+      for (const old of keys.slice(0, Math.max(0, keys.length - LOG_MAX)))
+        await this.db.deleteMeta(session.vaultId, old);
+      const out: LogEvent[] = [];
+      for (const key of keys.slice(-LOG_MAX)) {
+        const box = await this.db.getMeta(session.vaultId, key);
+        if (!box) continue;
+        try {
+          const e = JSON.parse(utf8.decode(openSealedBox(secret, box, `log|${session.vaultId}`))) as Omit<
+            LogEvent,
+            'key'
+          >;
+          out.push({ ...e, key });
+        } catch {
+          // unreadable entry: skip
+        }
+      }
+      // Photos whose entry was pruned or lost go too.
+      const used = new Set(
+        out
+          .map((e) => e.photo)
+          .filter(Boolean)
+          .map((id) => PHOTO_PREFIX + id),
+      );
+      for (const k of await this.db.listMeta(session.vaultId, PHOTO_PREFIX)) {
+        if (!used.has(k)) await this.db.deleteMeta(session.vaultId, k);
+      }
+      return out.sort((a, b) => b.at - a.at);
+    } finally {
+      wipe(secret);
+    }
+  }
+
+  async readIntruderPhoto(session: VaultSession, id: string): Promise<Uint8Array | null> {
+    const secret = await this.logSecret(session);
+    if (!secret) return null;
+    try {
+      const box = await this.db.getMeta(session.vaultId, PHOTO_PREFIX + id);
+      return box ? openSealedBox(secret, box, `photo|${session.vaultId}|${id}`) : null;
+    } catch {
+      return null;
+    } finally {
+      wipe(secret);
+    }
+  }
+
+  async deleteLogEntry(session: VaultSession, event: LogEvent): Promise<void> {
+    if (session.decoy) return;
+    await this.db.deleteMeta(session.vaultId, event.key);
+    if (event.photo) await this.db.deleteMeta(session.vaultId, PHOTO_PREFIX + event.photo);
+  }
+
+  async clearLog(session: VaultSession): Promise<void> {
+    if (session.decoy) return;
+    for (const k of [
+      ...(await this.db.listMeta(session.vaultId, LOG_PREFIX)),
+      ...(await this.db.listMeta(session.vaultId, PHOTO_PREFIX)),
+    ]) {
+      await this.db.deleteMeta(session.vaultId, k);
+    }
   }
 
   /** Re-checks the PIN for sensitive actions without touching the session. */

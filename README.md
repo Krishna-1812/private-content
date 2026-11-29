@@ -4,6 +4,8 @@
 
 Hush is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your cards, private photos, IDs, passwords, bank details, notes and emergency info in one place. It opens with Face ID in under two seconds, and it's offline by default.
 
+![Hush · Phase 9](docs/screens/phase-9.png)
+
 ![Hush · Phase 8](docs/screens/phase-8.png)
 
 ![Hush · Phase 7](docs/screens/phase-7.png)
@@ -31,13 +33,13 @@ Hush is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your
 | 1 | Foundation & Hush design system | ✅ Done |
 | 2 | Security core: encryption, onboarding, PIN + Face ID, Recovery Kit | ✅ Done |
 | 3 | Cards wallet: scan, flip, hold-to-reveal, reminders | ✅ Done |
-| 4 | Private Photos & Videos I | ⏳ Next |
-| 5 | Private Photos & Videos II | |
-| 6 | IDs & Documents | |
-| 7 | Passwords, Logins & Bank/Finance | |
-| 8 | Notes, Medical & Emergency + smart Home | |
-| 9 | Stealth & Security Center | |
-| 10 | Backup, restore, polish & launch prep | |
+| 4 | Private Photos & Videos I | ✅ Done |
+| 5 | Private Photos & Videos II | ✅ Done |
+| 6 | IDs & Documents | ✅ Done |
+| 7 | Passwords, Logins & Bank/Finance | ✅ Done |
+| 8 | Notes, Medical & Emergency + smart Home | ✅ Done |
+| 9 | Stealth & Security Center | ✅ Done |
+| 10 | Backup, restore, polish & launch prep | ⏳ Next |
 
 ## Run it on your iPhone
 
@@ -98,7 +100,9 @@ This installs a private build of Hush, signed with your Apple Developer account.
 
 You only need to rebuild (step 5) when a phase adds new native modules. Every phase summary will say so.
 
-> **Phase 8 needs no rebuild** either — restart the dev server and reload Hush.
+> **Phase 9 needs a rebuild.** It adds alternate app icons (the Calculator, Notes and Weather disguises). Run step 5 again, then reinstall Hush from the new QR code. Everything else in Phase 9 also works after a plain reload.
+>
+> **Phase 8 needed no rebuild** — restart the dev server and reload Hush.
 >
 > **Phase 7 needed no rebuild.** It adds no new native modules — just restart the dev server (`npx expo start`) and reload Hush.
 >

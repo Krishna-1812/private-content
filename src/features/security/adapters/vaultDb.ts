@@ -17,6 +17,9 @@ export interface VaultDb {
   deleteVault(id: string): Promise<void>;
   getMeta(vaultId: string, key: string): Promise<Uint8Array | null>;
   setMeta(vaultId: string, key: string, value: Uint8Array): Promise<void>;
+  /** Keys of a vault's meta entries starting with `prefix`, sorted. */
+  listMeta(vaultId: string, prefix: string): Promise<string[]>;
+  deleteMeta(vaultId: string, key: string): Promise<void>;
   putItem(vaultId: string, item: StoredItem): Promise<void>;
   listItems(vaultId: string): Promise<StoredItem[]>;
   deleteItem(vaultId: string, id: string): Promise<void>;
@@ -39,6 +42,12 @@ export function createMemoryVaultDb(): VaultDb {
     },
     getMeta: async (v, k) => meta.get(`${v}|${k}`) ?? null,
     setMeta: async (v, k, value) => void meta.set(`${v}|${k}`, value),
+    listMeta: async (v, prefix) =>
+      [...meta.keys()]
+        .filter((k) => k.startsWith(`${v}|${prefix}`))
+        .map((k) => k.slice(v.length + 1))
+        .sort(),
+    deleteMeta: async (v, k) => void meta.delete(`${v}|${k}`),
     putItem: async (v, item) => void bucket(v).set(item.id, { ...item }),
     listItems: async (v) => [...bucket(v).values()].sort((a, b) => a.createdAt - b.createdAt),
     deleteItem: async (v, id) => void bucket(v).delete(id),

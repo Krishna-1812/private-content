@@ -98,6 +98,35 @@
         {
           "cameraPermission": "Hush uses the camera to scan your cards and documents, and to take private photos and videos that go straight into your encrypted vault, never your gallery."
         }
+      ],
+      [
+        "expo-alternate-app-icons",
+        [
+          {
+            "name": "Calculator",
+            "ios": "./assets/icons/calculator.png",
+            "android": {
+              "foregroundImage": "./assets/icons/calculator-fg.png",
+              "backgroundColor": "#1C1C1E"
+            }
+          },
+          {
+            "name": "Notes",
+            "ios": "./assets/icons/notes.png",
+            "android": {
+              "foregroundImage": "./assets/icons/notes-fg.png",
+              "backgroundColor": "#FBF9F2"
+            }
+          },
+          {
+            "name": "Weather",
+            "ios": "./assets/icons/weather.png",
+            "android": {
+              "foregroundImage": "./assets/icons/weather-fg.png",
+              "backgroundColor": "#3A8CF0"
+            }
+          }
+        ]
       ]
     ],
     "experiments": {
