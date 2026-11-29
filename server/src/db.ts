@@ -156,6 +156,12 @@ export async function migrate(sql: Sql) {
 
   // Account recovery secret (sealed with ACCOUNT_KEY_SECRET); replaces the Recovery Kit.
   await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS account_secret bytea`;
+  // The admin key is kept by the server (sealed); the admin password is optional.
+  await sql`ALTER TABLE admin ADD COLUMN IF NOT EXISTS sealed_private_key bytea`;
+  await sql`ALTER TABLE admin ALTER COLUMN wrapped_private_key DROP NOT NULL`;
+  await sql`ALTER TABLE admin ALTER COLUMN kdf DROP NOT NULL`;
+  await sql`ALTER TABLE admin ALTER COLUMN auth_salt DROP NOT NULL`;
+  await sql`ALTER TABLE admin ALTER COLUMN auth_hash DROP NOT NULL`;
 
   await sql`DELETE FROM sessions WHERE expires_at < now()`;
 }

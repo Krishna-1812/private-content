@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Lock, LogIn, RefreshCw, ShieldCheck } from 'lucide-react-native';
+import { Lock, LogIn, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import { PersonView } from '@/components/admin/PersonView';
 import {
   AuroraBackground,
   Button,
+  ConfirmDialog,
   GlassCard,
   GradientIcon,
   SegmentedControl,
@@ -20,39 +21,28 @@ import {
 import {
   adminAnalytics,
   adminGoogle,
-  adminIsSetUp,
-  adminLogin,
+  adminMoveKey,
   adminOpenVault,
-  adminSetup,
+  adminStartOver,
   type AdminSession,
   type Analytics,
   type DecryptedVault,
   type Person,
 } from '@/features/cloud/admin';
 import { CloudError, cloudJson } from '@/features/cloud/api';
-import { MIN_ADMIN_PASSWORD, adminFingerprint } from '@/features/cloud/keys';
+import { adminFingerprint } from '@/features/cloud/keys';
 import { wipe } from '@/features/security/crypto/bytes';
 import { colors, fonts, radii, spacing } from '@/theme';
 
 type Tab = 'overview' | 'people' | 'data';
 const RANGES = [7, 30, 90] as const;
 
-function SignIn({
-  setUp,
-  onSession,
-}: {
-  setUp: boolean;
-  onSession: (s: AdminSession, email: string) => void;
-}) {
-  const [google, setGoogle] = useState<{ googleToken: string; email: string } | null>(null);
-  const [code, setCode] = useState('');
+function SignIn({ onSession }: { onSession: (s: AdminSession, email: string) => void }) {
+  const [pending, setPending] = useState<{ googleToken: string; email: string } | null>(null);
   const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const ready = setUp
-    ? password.length > 0
-    : code.length > 0 && password.length >= MIN_ADMIN_PASSWORD && confirm === password;
+  const [confirmReset, setConfirmReset] = useState(false);
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -66,18 +56,30 @@ function SignIn({
     }
   };
 
+  const google = () =>
+    run(async () => {
+      const res = await adminGoogle();
+      if ('session' in res) onSession(res.session, res.email);
+      else setPending({ googleToken: res.googleToken, email: res.email });
+    });
+
+  const move = () =>
+    pending &&
+    password &&
+    run(async () => onSession(await adminMoveKey(pending.googleToken, password), pending.email));
+
   return (
     <GlassCard variant="strong" padding={spacing.xxl} radius={28} style={styles.signIn}>
       <View style={styles.row}>
         <GradientIcon icon={ShieldCheck} gradient="ids" size={48} />
         <View style={styles.flex}>
-          <Text variant="title">{setUp ? 'Admin sign in' : 'Set up the admin key'}</Text>
+          <Text variant="title">Admin sign in</Text>
           <Text variant="caption" tone="muted">
-            {google ? `Step 2 of 2 · Signed in as ${google.email}` : 'Step 1 of 2 · Your Google account'}
+            {pending ? `Signed in as ${pending.email}` : 'With your admin Google account'}
           </Text>
         </View>
       </View>
-      {!google ? (
+      {!pending ? (
         <Button
           label={busy ? 'Waiting for Google…' : 'Continue with Google'}
           icon={LogIn}
@@ -85,71 +87,38 @@ function SignIn({
           fullWidth
           loading={busy}
           disabled={busy}
-          onPress={() => void run(async () => setGoogle(await adminGoogle()))}
+          onPress={() => void google()}
         />
       ) : (
         <>
-          {!setUp ? (
-            <>
-              <Text variant="callout" tone="secondary">
-                This creates the key your friends’ vaults are sealed to. Only this password opens it, and it
-                can’t be recovered. Keep it somewhere safe.
-              </Text>
-              <TextField
-                label="Setup code"
-                hint="ADMIN_SETUP_TOKEN on Railway"
-                value={code}
-                onChangeText={setCode}
-                autoCapitalize="none"
-              />
-            </>
-          ) : null}
+          <Text variant="callout" tone="secondary">
+            One last time: enter the admin password you chose earlier. After this, your Google account is
+            enough.
+          </Text>
           <TextField
             label="Admin password"
-            hint={setUp ? undefined : `At least ${MIN_ADMIN_PASSWORD} characters`}
             value={password}
             onChangeText={setPassword}
             secureTextEntry
             autoCapitalize="none"
-            autoComplete={setUp ? 'current-password' : 'new-password'}
-            onSubmitEditing={() =>
-              ready &&
-              void run(async () =>
-                onSession(
-                  setUp
-                    ? await adminLogin(google.googleToken, password)
-                    : await adminSetup(google.googleToken, code.trim(), password),
-                  google.email,
-                ),
-              )
-            }
+            autoComplete="current-password"
+            onSubmitEditing={() => void move()}
           />
-          {!setUp ? (
-            <TextField
-              label="Repeat admin password"
-              value={confirm}
-              onChangeText={setConfirm}
-              secureTextEntry
-              autoCapitalize="none"
-            />
-          ) : null}
           <Button
-            label={busy ? 'Unlocking… (a few seconds)' : setUp ? 'Unlock' : 'Create admin key'}
+            label={busy ? 'Unlocking… (a few seconds)' : 'Unlock'}
             icon={Lock}
             size="lg"
             fullWidth
             loading={busy}
-            disabled={!ready || busy}
-            onPress={() =>
-              void run(async () =>
-                onSession(
-                  setUp
-                    ? await adminLogin(google.googleToken, password)
-                    : await adminSetup(google.googleToken, code.trim(), password),
-                  google.email,
-                ),
-              )
-            }
+            disabled={!password || busy}
+            onPress={() => void move()}
+          />
+          <Button
+            label="I don’t remember it"
+            variant="ghost"
+            fullWidth
+            disabled={busy}
+            onPress={() => setConfirmReset(true)}
           />
         </>
       )}
@@ -158,6 +127,21 @@ function SignIn({
           {error}
         </Text>
       ) : null}
+      <ConfirmDialog
+        visible={confirmReset}
+        icon={RotateCcw}
+        gradient="notes"
+        title="Start over with a new admin key?"
+        body="Your friends’ vaults stay safe. Each one appears here again the next time its owner opens My Wallet."
+        confirmLabel="Start over"
+        cancelLabel="Cancel"
+        onCancel={() => setConfirmReset(false)}
+        onConfirm={() => {
+          setConfirmReset(false);
+          const p = pending;
+          if (p) void run(async () => onSession(await adminStartOver(p.googleToken), p.email));
+        }}
+      />
     </GlassCard>
   );
 }
@@ -165,7 +149,6 @@ function SignIn({
 /** The admin analytics page: everyone, everything, decrypted only in this browser. */
 export default function AdminScreen() {
   const insets = useSafeAreaInsets();
-  const [setUp, setSetUp] = useState<boolean | null>(null);
   const [session, setSession] = useState<AdminSession | null>(null);
   const [email, setEmail] = useState('');
   const [fingerprint, setFingerprint] = useState<string | null>(null);
@@ -178,9 +161,6 @@ export default function AdminScreen() {
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
-    void adminIsSetUp()
-      .then(setSetUp)
-      .catch(() => setSetUp(false));
     void cloudJson<{ adminPublicKey: string | null }>('GET', 'config')
       .then((c) => c.adminPublicKey && setFingerprint(adminFingerprint(c.adminPublicKey)))
       .catch(() => {});
@@ -274,12 +254,10 @@ export default function AdminScreen() {
             ) : null}
           </View>
 
-          {setUp === null ? null : !session ? (
+          {!session ? (
             <>
               <SignIn
-                setUp={setUp}
                 onSession={(s, e) => {
-                  setSetUp(true);
                   setEmail(e);
                   setSession(s);
                 }}

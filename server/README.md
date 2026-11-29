@@ -4,7 +4,7 @@ One Node 22 service (no build step: Node runs the TypeScript directly) that serv
 
 ```bash
 npm install
-DATABASE_URL=postgres://… INVITE_CODE=… ADMIN_SETUP_TOKEN=… STATIC_DIR=../dist node src/main.ts
+DATABASE_URL=postgres://… ACCOUNT_KEY_SECRET=… ADMIN_EMAIL=… STATIC_DIR=../dist node src/main.ts
 ```
 
 Tests (need a Postgres they can wipe):

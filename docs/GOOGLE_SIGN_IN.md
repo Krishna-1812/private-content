@@ -1,6 +1,6 @@
 # Google sign-in: setup (about 10 minutes)
 
-Friends sign in to the cloud copy with Google, and you sign in to `/admin` with your Google account plus your admin password. One Google OAuth client covers the website, the Android app and Expo Go, because sign-in always runs through your Railway server.
+Friends sign in to the cloud copy with Google, and you sign in to `/admin` with your Google account alone. One Google OAuth client covers the website, the Android app and Expo Go, because sign-in always runs through your Railway server.
 
 Your Railway link is `https://pvtwallet.up.railway.app`; the steps below use it.
 
@@ -43,19 +43,16 @@ On the app service → **Variables**, set:
 | `GOOGLE_CLIENT_ID` | the Client ID |
 | `GOOGLE_CLIENT_SECRET` | the Client secret |
 | `ADMIN_EMAIL` | the Gmail address you'll use as admin (the only account allowed into `/admin`) |
-| `ADMIN_SETUP_TOKEN` | a long random code, for example 40 random letters and digits (used once) |
 | `ACCOUNT_KEY_SECRET` | **required for sign-up**: a long random secret (40+ letters and digits). It seals each account's recovery key. Never change or lose it: that would lock everyone out of recovery. |
 | `ANTHROPIC_API_KEY` | optional: turns on the AI assistant (see [`docs/AI.md`](AI.md)) |
 
 Railway redeploys by itself.
 
-## 5. Create your admin key
+## 5. Open the admin page
 
-1. On a computer, open `https://pvtwallet.up.railway.app/admin` → **Continue with Google** → choose your admin Gmail.
-2. Enter the setup code (`ADMIN_SETUP_TOKEN`) and choose an **admin password** of 12+ characters. It can't be recovered, so store it in a password manager.
-3. Delete the `ADMIN_SETUP_TOKEN` variable in Railway.
+On a computer, open `https://pvtwallet.up.railway.app/admin` → **Continue with Google** → choose your admin Gmail (`ADMIN_EMAIL`). That's it: no setup code and no admin password. The server made the admin key when it started and keeps it sealed with `ACCOUNT_KEY_SECRET`.
 
-From then on, `/admin` asks for your Google account, then your admin password.
+If you set up an admin password before this change, the page asks for it **one last time** to move your key over. Forgot it? Tap **I don't remember it** → **Start over**: a new admin key is made, and each friend's vault shows up again the next time they open My Wallet.
 
 ## 6. Friends
 

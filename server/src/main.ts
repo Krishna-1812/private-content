@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 
 import { createKeyring } from './accountKeys.ts';
+import { ensureAdminKey } from './adminKey.ts';
 import { createAiClient } from './ai.ts';
 import { createApi } from './api.ts';
 import { connect, migrate } from './db.ts';
@@ -16,7 +17,6 @@ import { SECURITY_HEADERS, createStatic } from './static.ts';
  *   GOOGLE_CLIENT_ID      Google OAuth client (type: Web application)
  *   GOOGLE_CLIENT_SECRET
  *   ADMIN_EMAIL           the one Google account that may open /admin
- *   ADMIN_SETUP_TOKEN     one-time code for creating the admin key at /admin
  *   ACCOUNT_KEY_SECRET    long random secret that seals each account's recovery key (keep it forever)
  *   ANTHROPIC_API_KEY     turns on AI (Smart scan, Ask My Wallet); never sent to apps
  *   PORT                  set by Railway
@@ -46,13 +46,14 @@ if (!ai) console.warn('AI is off: set ANTHROPIC_API_KEY to turn on Smart scan an
 
 const accountKeys = createKeyring(env.ACCOUNT_KEY_SECRET);
 if (!accountKeys) console.warn('Sign-up is off: set ACCOUNT_KEY_SECRET (40+ random characters, never change it).');
+// The admin key exists from the start, so friends' vaults can be sealed to it.
+if (sql) await ensureAdminKey(sql, accountKeys);
 
 const api = sql
   ? createApi({
       sql,
       google,
       adminEmail: env.ADMIN_EMAIL ?? '',
-      adminSetupToken: env.ADMIN_SETUP_TOKEN ?? '',
       ai,
       accountKeys,
     })

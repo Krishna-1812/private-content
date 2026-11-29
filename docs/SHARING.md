@@ -23,7 +23,7 @@ You host the web version once, then send friends a link. They add it to their ho
 2. Open the new service → **Settings → Source** → set **Branch** to `claude/optimistic-planck-85rfeq`. Railway builds with the Dockerfile.
 3. **Add the database:** in the same project, **New → Database → PostgreSQL**. Size the volume as you like (for example 50 GB).
 4. **Settings → Networking → Generate Domain**. You get a link like `https://my-wallet-production.up.railway.app`.
-5. **Google sign-in, variables and your admin key:** follow [`docs/GOOGLE_SIGN_IN.md`](GOOGLE_SIGN_IN.md). It covers the Google Cloud project, the `PUBLIC_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAIL`, `ADMIN_SETUP_TOKEN` and `DATABASE_URL` variables, and creating your admin password at `/admin`.
+5. **Google sign-in, variables and your admin key:** follow [`docs/GOOGLE_SIGN_IN.md`](GOOGLE_SIGN_IN.md). It covers the Google Cloud project, the `PUBLIC_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAIL`, `ACCOUNT_KEY_SECRET` and `DATABASE_URL` variables, and opening `/admin` with your Google account.
 6. Every push to the branch redeploys automatically.
 
 The server sends strict security headers (a Content-Security-Policy so only this site's code runs, HTTPS-only, no framing). It stores only what friends' phones send, already encrypted.
@@ -40,7 +40,7 @@ Friends can turn on **Settings → Cloud copy** in any version of the app.
 3. From then on, every change is encrypted on their phone and uploaded, along with usage analytics.
 4. On a new phone or browser, the welcome screen's **Restore from the cloud** (sign in with Google, then a new PIN) brings everything back.
 
-On a computer you open **`/admin`**, then sign in with your Google account and your admin password. It has three tabs:
+On a computer you open **`/admin`**, then sign in with your Google account. It has three tabs:
 - **Overview:** people, daily active people, sessions, time of day, top screens, features, platforms, systems, browsers, app versions, sync health and errors.
 - **People:** everyone's Google profile, with each person's activity, devices, timeline and decrypted vault.
 - **Data:** every record from every friend, decrypted only in your browser, and searchable.

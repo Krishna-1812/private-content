@@ -5,6 +5,8 @@ import { after, before, test } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
 
 import { createKeyring } from '../src/accountKeys.ts';
+import { newAdminPair, x25519Public } from '../src/adminKey.ts';
+import { hashAuthKey } from '../src/auth.ts';
 import { createApi } from '../src/api.ts';
 import { connect, migrate, type Sql } from '../src/db.ts';
 import type { GoogleConfig } from '../src/google.ts';
@@ -116,7 +118,7 @@ before(async () => {
   });
   await new Promise<void>((r) => claude.listen(0, r));
   const ai = new Anthropic({ apiKey: 'test-key', baseURL: `http://127.0.0.1:${(claude.address() as { port: number }).port}`, maxRetries: 0 });
-  const api = createApi({ sql, google: cfg, adminEmail: 'krishna@example.com', adminSetupToken: 'setup-secret', ai, accountKeys: createKeyring('test-account-key-secret-0123456789') });
+  const api = createApi({ sql, google: cfg, adminEmail: 'krishna@example.com', ai, accountKeys: createKeyring('test-account-key-secret-0123456789') });
   server = createServer((req, res) => {
     const u = new URL(req.url ?? '/', 'http://x');
     void api(req, res, u.pathname.slice(5).split('/').filter(Boolean).map(decodeURIComponent), u.searchParams);
@@ -166,23 +168,61 @@ test('a friend signs in with Google and must agree before anything syncs', async
   assert.equal((await call('POST', '/api/auth/exchange', { code: 'reused' })).status, 401);
 });
 
-test('the admin needs their Google account and the setup code, then Google + password', async () => {
+test('the admin gets in with their Google account alone', async () => {
   const notAdmin = await signIn('asha', 'admin');
   assert.equal(notAdmin.status, 403);
+  // First sign-in: the server makes the admin key and lets the admin straight in.
+  const first = await signIn('krishna', 'admin');
+  assert.equal(first.status, 200);
+  assert.ok(first.data.adminToken);
+  assert.equal(first.data.needsPassword, undefined);
+  const config = (await call('GET', '/api/config')).data;
+  assert.ok(config.adminPublicKey);
+  const key1 = (await call('GET', '/api/admin/key', undefined, bearer(first.data.adminToken))).data;
+  assert.equal(x25519Public(Buffer.from(key1.privateKey, 'base64')).toString('base64'), config.adminPublicKey);
+  assert.equal((await call('GET', '/api/admin/key')).status, 401);
+  // Stored sealed, not as is.
+  const [row] = await sql`SELECT sealed_private_key FROM admin WHERE id = 1`;
+  assert.ok(!Buffer.from(row!.sealed_private_key).includes(Buffer.from(key1.privateKey, 'base64')));
+  // Signing in again: same key, no password.
+  const again = await signIn('krishna', 'admin');
+  assert.equal((await call('GET', '/api/admin/key', undefined, bearer(again.data.adminToken))).data.privateKey, key1.privateKey);
+  adminToken = again.data.adminToken;
+});
+
+test('an admin key made with a password moves over once, or starts over', async () => {
+  // Simulate the old setup: a password-locked key the server can't open.
+  const old = newAdminPair();
+  const { salt, hash } = await hashAuthKey(Buffer.from(key(9), 'base64'));
+  await sql`UPDATE admin SET public_key = ${old.publicKey.toString('base64')}, sealed_private_key = NULL,
+            wrapped_private_key = 'WRAPPED', kdf = ${sql.json({ salt: 'S', logN: 16 } as never)}, auth_salt = ${salt}, auth_hash = ${hash}
+            WHERE id = 1`;
   const g = await signIn('krishna', 'admin');
-  assert.equal(g.status, 200);
+  assert.equal(g.data.needsPassword, true);
   const googleToken = g.data.adminGoogleToken;
-  const setup = { publicKey: 'PUB', wrappedPrivateKey: 'WRAPPED', kdf: { salt: 'S', logN: 16 }, authKey: key(9) };
-  assert.equal((await call('POST', '/api/admin/setup', setup, { 'x-setup-token': 'setup-secret' })).status, 401);
-  assert.equal((await call('POST', '/api/admin/setup', setup, { ...bearer(googleToken), 'x-setup-token': 'no' })).status, 403);
-  assert.equal((await call('POST', '/api/admin/setup', setup, { ...bearer(googleToken), 'x-setup-token': 'setup-secret' })).status, 200);
-  assert.equal((await call('POST', '/api/admin/login', { authKey: key(9) })).status, 401);
+  // The Google-only token can't read anything.
+  assert.equal((await call('GET', '/api/admin/analytics', undefined, bearer(googleToken))).status, 401);
   assert.equal((await call('POST', '/api/admin/login', { authKey: key(8) }, bearer(googleToken))).status, 401);
   const login = await call('POST', '/api/admin/login', { authKey: key(9) }, bearer(googleToken));
   assert.equal(login.status, 200);
-  adminToken = login.data.token;
-  // The Google-only token can't read anything.
-  assert.equal((await call('GET', '/api/admin/analytics', undefined, bearer(googleToken))).status, 401);
+  const t = bearer(login.data.token);
+  assert.equal((await call('GET', '/api/admin/key', undefined, t)).data.wrappedPrivateKey, 'WRAPPED');
+  // The browser opens it with the password and hands it over; a wrong key is refused.
+  assert.equal((await call('POST', '/api/admin/key', { privateKey: newAdminPair().privateKey.toString('base64') }, t)).status, 400);
+  assert.equal((await call('POST', '/api/admin/key', { privateKey: old.privateKey.toString('base64') }, t)).status, 200);
+  const next = await signIn('krishna', 'admin');
+  assert.ok(next.data.adminToken);
+  assert.equal((await call('GET', '/api/admin/key', undefined, bearer(next.data.adminToken))).data.privateKey, old.privateKey.toString('base64'));
+
+  // Forgot the old password: start over with a new key.
+  await sql`UPDATE admin SET sealed_private_key = NULL WHERE id = 1`;
+  const g2 = await signIn('krishna', 'admin');
+  assert.equal((await call('POST', '/api/admin/reset', undefined, bearer(g2.data.adminToken ?? 'x'))).status, 401);
+  const reset = await call('POST', '/api/admin/reset', undefined, bearer(g2.data.adminGoogleToken));
+  assert.equal(reset.status, 200);
+  assert.notEqual((await call('GET', '/api/config')).data.adminPublicKey, old.publicKey.toString('base64'));
+  adminToken = reset.data.token;
+  assert.equal((await call('GET', '/api/admin/analytics', undefined, bearer(adminToken))).status, 200);
 });
 
 test('a friend syncs records and chunked media', async () => {

@@ -9,6 +9,7 @@ import { configureAnalytics, startAnalytics, track } from '@/features/analytics/
 import { onVaultChange, type VaultChange } from '@/lib/changeBus';
 
 import { CloudError, MEDIA_CHUNK, cloudJson, cloudPutBytes } from './api';
+import { adminFingerprint, sealAdminSlot } from './keys';
 
 /**
  * The cloud copy's sync loop.
@@ -121,6 +122,27 @@ export function markDirty(keys: string[]) {
   useCloud.setState({ pending: dirty.size });
   void saveDirty(config.vaultId).catch(() => {});
   schedule(1500);
+}
+
+/**
+ * Re-seals this vault's key to the admin key when the admin key has changed
+ * (the admin started over), so the admin page can open it again. Needs the
+ * unlocked vault; runs on unlock.
+ */
+export async function refreshAdminSlot() {
+  const config = useCloud.getState().config;
+  const session = useSession.getState().session;
+  if (!config || !session || session.decoy || session.vaultId !== config.vaultId) return;
+  const { adminPublicKey } = await cloudJson<{ adminPublicKey: string | null }>('GET', 'config');
+  if (!adminPublicKey) return;
+  const fingerprint = adminFingerprint(adminPublicKey);
+  if (fingerprint === config.adminFingerprint) return;
+  await saveConfig({
+    ...config,
+    adminSlot: sealAdminSlot(adminPublicKey, session.vaultKey, session.vaultId),
+    adminFingerprint: fingerprint,
+  });
+  markDirty(['h']);
 }
 
 /** Marks the whole vault for upload (first sync, or after re-linking). */
@@ -326,6 +348,7 @@ export async function startCloudSync() {
   });
   useSession.subscribe((state, prev) => {
     if (state.lockEpoch !== prev.lockEpoch) track('lock');
+    if (state.status === 'unlocked' && prev.status !== 'unlocked') void refreshAdminSlot().catch(() => {});
   });
   try {
     const raw = await secureKV.get(KV_KEYS.cloud);

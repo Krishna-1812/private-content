@@ -8,49 +8,57 @@ import { createRepository, type VaultItem } from '@/features/vault/repository';
 
 import { cloudBytes, cloudJson, type CloudVaultSnapshot } from './api';
 import { googleCode } from './google';
-import { adminAuthKey, createAdminKeys, openAdminKey, openAdminSlot, type AdminKdf } from './keys';
+import { adminAuthKey, openAdminKey, openAdminSlot, type AdminKdf } from './keys';
 
 /**
- * The admin side of the cloud copy, run in the admin's browser. The admin
- * password unwraps the admin private key locally; the server never sees it.
+ * The admin side of the cloud copy, run in the admin's browser. After the
+ * admin signs in with Google, the server hands over the admin private key
+ * (kept sealed with ACCOUNT_KEY_SECRET); vaults are decrypted here.
  */
 export interface AdminSession {
   token: string;
   secretKey: Uint8Array;
 }
 
-/** Step one: the admin's own Google account (it must match ADMIN_EMAIL on the server). */
-export async function adminGoogle(): Promise<{ googleToken: string; email: string }> {
+export type AdminSignIn =
+  | { session: AdminSession; email: string }
+  /** An admin key from before, still locked with the old admin password. */
+  | { needsPassword: true; googleToken: string; email: string };
+
+/** Opens the admin session: the server hands over the admin key after Google. */
+async function sessionFromToken(token: string): Promise<AdminSession> {
+  const { privateKey } = await cloudJson<{ privateKey: string | null }>('GET', 'admin/key', { token });
+  if (!privateKey) throw new Error('The admin key isn’t ready. Sign in again.');
+  return { token, secretKey: b64.decode(privateKey) };
+}
+
+/** The admin's own Google account (ADMIN_EMAIL on the server) is the way in. */
+export async function adminGoogle(): Promise<AdminSignIn> {
   const code = await googleCode('admin');
-  const { adminGoogleToken, email } = await cloudJson<{ adminGoogleToken: string; email: string }>(
-    'POST',
-    'auth/exchange',
-    { json: { code } },
-  );
-  return { googleToken: adminGoogleToken, email };
+  const res = await cloudJson<{
+    adminToken?: string;
+    adminGoogleToken?: string;
+    email: string;
+    needsPassword?: boolean;
+  }>('POST', 'auth/exchange', { json: { code } });
+  if (res.adminToken) return { session: await sessionFromToken(res.adminToken), email: res.email };
+  return { needsPassword: true, googleToken: res.adminGoogleToken!, email: res.email };
 }
 
-export async function adminSetup(
-  googleToken: string,
-  setupCode: string,
-  password: string,
-): Promise<AdminSession> {
-  const keys = await createAdminKeys(password);
-  const { token } = await cloudJson<{ token: string }>('POST', 'admin/setup', {
-    token: googleToken,
-    headers: { 'x-setup-token': setupCode },
-    json: {
-      publicKey: keys.publicKey,
-      wrappedPrivateKey: keys.wrappedPrivateKey,
-      kdf: keys.kdf,
-      authKey: b64.encode(keys.authKey),
-    },
+/** One last time: opens the old admin key with its password and hands it to the server. */
+export async function adminMoveKey(googleToken: string, password: string): Promise<AdminSession> {
+  const session = await adminLogin(googleToken, password);
+  await cloudJson('POST', 'admin/key', {
+    token: session.token,
+    json: { privateKey: b64.encode(session.secretKey) },
   });
-  return { token, secretKey: keys.secretKey };
+  return session;
 }
 
-export async function adminIsSetUp(): Promise<boolean> {
-  return !!(await cloudJson<{ kdf: AdminKdf | null }>('GET', 'admin/kdf')).kdf;
+/** Old admin password forgotten: a new admin key. Apps re-seal their vaults to it when next opened. */
+export async function adminStartOver(googleToken: string): Promise<AdminSession> {
+  const { token } = await cloudJson<{ token: string }>('POST', 'admin/reset', { token: googleToken });
+  return sessionFromToken(token);
 }
 
 export async function adminLogin(googleToken: string, password: string): Promise<AdminSession> {

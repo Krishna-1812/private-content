@@ -3,9 +3,10 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import Anthropic from '@anthropic-ai/sdk';
 
 import { accountSecret, type AccountKeyring } from './accountKeys.ts';
+import { adminPrivateKey, adminState, ensureAdminKey, keepAdminKey, replaceAdminKey } from './adminKey.ts';
 import { AI_CONSENT_VERSION, askWallet, logUsage, scanDocument } from './ai.ts';
 import { analyticsOverview, ingestEvents, personActivity, type IncomingDevice, type IncomingEvent } from './analytics.ts';
-import { hashAuthKey, newToken, rateLimiter, safeEqualString, tokenHash, verifyAuthKey } from './auth.ts';
+import { newToken, rateLimiter, tokenHash, verifyAuthKey } from './auth.ts';
 import type { Sql } from './db.ts';
 import { finish, safeReturnUrl, startUrl, takeCode, type AuthMode, type GoogleConfig } from './google.ts';
 import { HttpError, b64, bearer, clientIp, num, readBody, readJson, redirect, send, str } from './http.ts';
@@ -16,8 +17,8 @@ export interface ApiConfig {
   google: GoogleConfig | null;
   /** The one Google account allowed to open the admin page. */
   adminEmail: string;
-  /** One-time code that lets the admin set the admin key (ADMIN_SETUP_TOKEN). */
-  adminSetupToken: string;
+  /** No longer used: the admin key is made by the server. */
+  adminSetupToken?: string;
   /** Claude, for Smart scan and Ask My Wallet. Without it, AI is off. */
   ai?: Anthropic | null;
   /** Seals each account's recovery secret (ACCOUNT_KEY_SECRET). Without it, sign-up is off. */
@@ -160,7 +161,18 @@ export function createApi(cfg: ApiConfig) {
         if (mode === 'admin') {
           if (!cfg.adminEmail || profile.email !== cfg.adminEmail.trim().toLowerCase())
             throw new HttpError(403, 'This Google account isn’t the admin');
-          return send(res, 200, { adminGoogleToken: await startSession(null, 'admin_google'), email: profile.email });
+          await ensureAdminKey(sql, cfg.accountKeys ?? null);
+          const state = await adminState(sql);
+          // The admin's Google account is the way in.
+          if (state === 'ready')
+            return send(res, 200, { adminToken: await startSession(null, 'admin'), email: profile.email });
+          if (state === 'none') throw new HttpError(503, 'Set ACCOUNT_KEY_SECRET on Railway first');
+          // An admin key from before, locked with a password: moved over once.
+          return send(res, 200, {
+            adminGoogleToken: await startSession(null, 'admin_google'),
+            email: profile.email,
+            needsPassword: true,
+          });
         }
         const [user] = await sql`
           INSERT INTO users (google_sub, email, name, picture, username, last_seen_at)
@@ -180,21 +192,12 @@ export function createApi(cfg: ApiConfig) {
         const [row] = await sql`SELECT kdf FROM admin WHERE id = 1`;
         return send(res, 200, { kdf: row?.kdf ?? null });
       }
-      if (b === 'setup' && m === 'POST') {
-        if (!adminLimit(`setup|${clientIp(req)}`)) throw new HttpError(429, 'Too many attempts. Try later.');
+      if (b === 'reset' && m === 'POST') {
+        // Forgot the old admin password: a new admin key. Apps re-seal their vaults to it.
+        if (!adminLimit(`reset|${clientIp(req)}`)) throw new HttpError(429, 'Too many attempts. Try later.');
         await session(req, 'admin_google');
-        const given = String(req.headers['x-setup-token'] ?? '');
-        if (!cfg.adminSetupToken || !safeEqualString(given, cfg.adminSetupToken))
-          throw new HttpError(403, 'Wrong setup code');
-        const body = await readJson<{ publicKey?: string; wrappedPrivateKey?: string; kdf?: unknown; authKey?: string }>(req);
-        const authKey = b64(body.authKey);
-        if (authKey.length !== 32 || typeof body.kdf !== 'object' || !body.kdf) throw new HttpError(400, 'Bad setup');
-        const { salt, hash } = await hashAuthKey(authKey);
-        const rows = await sql`
-          INSERT INTO admin (id, public_key, wrapped_private_key, kdf, auth_salt, auth_hash)
-          VALUES (1, ${str(body.publicKey, 200)}, ${str(body.wrappedPrivateKey, 2000)}, ${sql.json(body.kdf as never)}, ${salt}, ${hash})
-          ON CONFLICT (id) DO NOTHING RETURNING id`;
-        if (!rows[0]) throw new HttpError(409, 'Admin is already set up');
+        if (!cfg.accountKeys) throw new HttpError(503, 'Set ACCOUNT_KEY_SECRET on Railway first');
+        await replaceAdminKey(sql, cfg.accountKeys);
         return send(res, 200, { token: await startSession(null, 'admin') });
       }
       if (b === 'login' && m === 'POST') {
@@ -213,7 +216,21 @@ export function createApi(cfg: ApiConfig) {
       if (b === 'users' && c && !UUID.test(c)) throw new HttpError(404, 'Not found');
       if (b === 'key' && m === 'GET') {
         const [row] = await sql`SELECT public_key, wrapped_private_key FROM admin WHERE id = 1`;
-        return send(res, 200, { publicKey: row?.public_key, wrappedPrivateKey: row?.wrapped_private_key });
+        const privateKey = cfg.accountKeys ? await adminPrivateKey(sql, cfg.accountKeys) : null;
+        res.setHeader('cache-control', 'no-store');
+        return send(res, 200, {
+          publicKey: row?.public_key,
+          privateKey: privateKey?.toString('base64') ?? null,
+          wrappedPrivateKey: row?.wrapped_private_key ?? null,
+        });
+      }
+      if (b === 'key' && m === 'POST') {
+        // The old password-locked key, opened in the admin's browser, handed over once.
+        if (!cfg.accountKeys) throw new HttpError(503, 'Set ACCOUNT_KEY_SECRET on Railway first');
+        const { privateKey } = await readJson<{ privateKey?: string }>(req);
+        if (!(await keepAdminKey(sql, cfg.accountKeys, b64(privateKey, 64))))
+          throw new HttpError(400, 'That isn’t the admin key');
+        return send(res, 200, { ok: true });
       }
       if (b === 'logout' && m === 'POST') {
         await sql`DELETE FROM sessions WHERE token_hash = ${tokenHash(bearer(req))}`;
