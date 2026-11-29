@@ -1,8 +1,8 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
-import { MorphPanel, useMorphPresence } from '@/components/glass';
+import { GlassModal, MorphPanel, useMorphPresence } from '@/components/glass';
 import { colors, radii, spacing, type GradientName } from '@/theme';
 
 import { Button } from './Button';
@@ -48,7 +48,7 @@ export function ConfirmDialog({
   const backdrop = useAnimatedStyle(() => ({ opacity: Math.min(1, progress.value) }));
 
   return (
-    <Modal visible={mounted} transparent animationType="none" onRequestClose={onCancel} statusBarTranslucent>
+    <GlassModal visible={mounted} onRequestClose={onCancel}>
       {mounted && (
         <View style={styles.root}>
           <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdrop]}>
@@ -93,7 +93,7 @@ export function ConfirmDialog({
           </MorphPanel>
         </View>
       )}
-    </Modal>
+    </GlassModal>
   );
 }
 

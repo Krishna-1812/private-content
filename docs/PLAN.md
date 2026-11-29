@@ -137,7 +137,8 @@ Built from a study of [liquid_glass_widgets](https://github.com/sdegenaar/liquid
 - **Where**: Apple's rule. Liquid glass is for the floating layer (tab bar, round header buttons, search, segmented controls, toasts, the photo selection bar, dialogs and sheets) plus the hero surfaces (Home's "vault is sealed" slab in forest glass, the Security score). Lists and cards stay calm so content reads first.
 - **Engine** (`src/components/glass`):
   - iOS 26+: Apple's real Liquid Glass (`expo-glass-effect`), with true refraction and the system's touch response.
-  - Android, older iOS and web: a real backdrop blur (Android blurs the screens through a `BlurTargetView`), a warm frost, and our GPU shader on top (Skia SkSL, `shader.ts`). The shader draws a hairline rim lit from the top, a dual-lobe specular, a darker meniscus edge on the shadow side, a bevel band and two soft specular pools.
+  - Android, older iOS and web: a real backdrop blur, a warm frost, and our GPU shader on top (Skia SkSL, `shader.ts`).
+  - Android (12+) blurs for real everywhere: each screen's background is a blur target that the glass on that screen finds through its route, the tab bar blurs the tab screens, and dialogs, sheets and toasts are drawn inside the app window (not a separate `Modal` window) so they blur the page beneath. Android 11 and older get a denser frost instead, since their blur is too slow. The shader draws a hairline rim lit from the top, a dual-lobe specular, a darker meniscus edge on the shadow side, a bevel band and two soft specular pools.
 - **Light that moves**: one gravity-sensor reading, smoothed on the UI thread, steers the light on every pane and the glare on payment, bank, medical and document cards as you tilt the phone. It's static with Reduce Motion and never stored.
 - **Liquid interactions**:
   - Every tappable squashes, follows your finger a little and wobbles back into shape.

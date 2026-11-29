@@ -2,11 +2,11 @@ import { Image } from 'expo-image';
 import { FolderMinus, FolderPlus, Images } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MorphPanel, useMorphPresence } from '@/components/glass';
+import { GlassModal, MorphPanel, useMorphPresence } from '@/components/glass';
 import { Button, PressableScale, Text, TextField, Tint } from '@/components/ui';
 import {
   ALBUM_NAME_MAX,
@@ -84,7 +84,7 @@ export function AlbumPickerSheet({
   };
 
   return (
-    <Modal visible={mounted} transparent animationType="none" onRequestClose={close} statusBarTranslucent>
+    <GlassModal visible={mounted} onRequestClose={close}>
       {mounted && (
         <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <Animated.View style={[styles.backdrop, backdrop]}>
@@ -193,7 +193,7 @@ export function AlbumPickerSheet({
           </MorphPanel>
         </KeyboardAvoidingView>
       )}
-    </Modal>
+    </GlassModal>
   );
 }
 

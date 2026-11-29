@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { BlurTargetView } from 'expo-blur';
+import { useEffect, useRef, type ComponentRef } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
@@ -10,6 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
+import { useRegisterScreenBackdrop } from '@/components/glass/backdrop';
 import { palette } from '@/theme';
 
 interface BlobSpec {
@@ -123,20 +125,29 @@ function Blob({
  * "Pearl Glass" backdrop: warm pearl paper with a few soft pools of muted
  * sage, clay and slate light drifting very slowly behind every screen, for
  * the frosted glass to catch. Respects the system Reduce Motion setting.
+ *
+ * It is also the screen's blur target on Android: glass on the screen blurs
+ * this light for real (see `components/glass/backdrop.tsx`).
  */
 export function AuroraBackground() {
   const { width, height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
+  const target = useRef<ComponentRef<typeof View>>(null);
+  useRegisterScreenBackdrop(target);
 
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
+    <BlurTargetView
+      ref={target}
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}
+    >
       <View style={[StyleSheet.absoluteFill, { backgroundColor: palette.canvas }]} />
       {BLOBS.map((b) => (
         <Blob key={b.id} spec={b} width={width} height={height} animate={!reduceMotion} />
       ))}
       {/* Soft white veil keeps text crisp over the colour. */}
       <View style={[StyleSheet.absoluteFill, styles.veil]} />
-    </View>
+    </BlurTargetView>
   );
 }
 

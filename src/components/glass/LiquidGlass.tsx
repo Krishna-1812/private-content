@@ -117,7 +117,10 @@ export function LiquidGlass({
     );
   }
 
-  const realBlur = glassPlatform() !== 'android' || !!target;
+  // Android blurs only a target, and only fast enough on Android 12+ (older
+  // versions get the denser frost instead).
+  const androidBlur = !!target && (Platform.OS !== 'android' || Number(Platform.Version) >= 31);
+  const realBlur = glassPlatform() !== 'android' || androidBlur;
   const fill =
     variant === 'tinted' && tint
       ? withAlpha(tint, realBlur ? TINT_ALPHA : 0.97)
