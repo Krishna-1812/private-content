@@ -40,13 +40,6 @@
   <body>
     <noscript>You need to enable JavaScript to run My Wallet.</noscript>
     <div id="root"></div>
-    <script>
-      // Offline support: cache the app shell after the first visit.
-      if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register('/sw.js').catch(function () {});
-        });
-      }
-    </script>
+    <script src="/register-sw.js" defer></script>
   </body>
 </html>

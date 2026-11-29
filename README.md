@@ -133,7 +133,7 @@ You only need to rebuild (step 5) when a phase adds new native modules. Every ph
 
 ## Share it with testers
 
-**Free, no Apple Developer account:** see [`docs/SHARING.md`](docs/SHARING.md). It covers a home-screen web app for everyone, an Expo Go link for iPhone, and an APK link for Android.
+**Free, no Apple Developer account:** see [`docs/SHARING.md`](docs/SHARING.md). It covers a home-screen web app for everyone (hosted on Railway), an Expo Go link for iPhone, and an APK link for Android.
 
 **With the Apple Developer Program:**
 

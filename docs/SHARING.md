@@ -4,7 +4,7 @@ No App Store, no Apple Developer Program, no money. Pick any mix of the three:
 
 | | Who | What they get | Cost |
 |---|---|---|---|
-| **A. Web app** | iPhone, Android, computers | A **My Wallet icon on the home screen**, full screen, works offline | Free (Netlify or Cloudflare Pages) |
+| **A. Web app** | iPhone, Android, computers | A **My Wallet icon on the home screen**, full screen, works offline | Your Railway plan (or free on Cloudflare Pages / Netlify) |
 | **B. Expo Go link** | iPhone (and Android) | The **real native app**, opened inside the free Expo Go app | Free (Expo free plan) |
 | **C. Android APK** | Android | The **real native app** with its own icon | Free (Expo free plan) |
 
@@ -18,17 +18,17 @@ You host the web version once, then send friends a link. They add it to their ho
 
 ### Put it online (once, about 5 minutes)
 
-**Netlify** (free plan):
-1. Sign up at **netlify.com** with your GitHub account.
-2. **Add new site → Import an existing project → GitHub**, then pick `private-content`. Netlify can read private repos.
-3. Set **Branch to deploy** to `claude/optimistic-planck-85rfeq`. The build settings come from `netlify.toml` (`npm run build:web`, publish `dist`), so leave them as they are.
-4. Press **Deploy**. You get a link like `https://my-wallet-xyz.netlify.app`; you can rename it under **Site configuration → Change site name**.
+**Railway** (your plan; the project includes `Dockerfile`, `Caddyfile` and `railway.json`):
+1. In Railway: **New Project → Deploy from GitHub repo** → pick `private-content` (allow Railway access to it if asked).
+2. Open the new service → **Settings → Source** → set **Branch** to `claude/optimistic-planck-85rfeq`. Railway reads `railway.json` and builds with the Dockerfile; nothing else to set.
+3. **Settings → Networking → Generate Domain**. You get a link like `https://my-wallet-production.up.railway.app`. You can also add your own domain there.
+4. Every push to the branch redeploys automatically; friends get the new version the next time they open the app.
 
-Every push to that branch redeploys automatically, and friends get the new version the next time they open the app.
+The server is Caddy, a static file server. It only sends the app's files with strict security headers: a Content-Security-Policy that lets only this site's own code run, HTTPS-only, no framing. There's no database and no API, and vault data never reaches it.
 
-**Cloudflare Pages** (also free) works the same way:
-1. Go to **Workers & Pages → Create → Pages → Connect to Git**.
-2. Set the build command to `npm run build:web`, the output directory to `dist`, and the environment variable `NODE_VERSION` to `22`.
+**Free alternatives** (same app, already configured): **Cloudflare Pages** (Workers & Pages → Create → Pages → Connect to Git; build command `npm run build:web`, output `dist`, variable `NODE_VERSION=22`) or **Netlify** (import the repo; it reads `netlify.toml`; the free plan allows about 20 deploys a month).
+
+**Turn on two-factor sign-in** for Railway and GitHub. Whoever controls those accounts controls the code your friends run.
 
 ### What your friends do
 
