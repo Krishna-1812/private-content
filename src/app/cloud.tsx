@@ -81,9 +81,6 @@ function TurnOn() {
           disabled={busy}
           onPress={() => void go()}
         />
-        <Text variant="caption" tone="muted" align="center" style={styles.note}>
-          {t('cloud.turnOnNote')}
-        </Text>
       </FadeIn>
 
       <ConfirmDialog
@@ -300,7 +297,6 @@ const styles = StyleSheet.create({
   card: { gap: spacing.md, marginBottom: spacing.lg },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   form: { gap: spacing.md },
-  note: { marginTop: spacing.xs, paddingHorizontal: spacing.md },
   gap: { marginTop: spacing.sm },
   mono: { fontFamily: 'DMMono_500Medium', letterSpacing: 1 },
   actions: { gap: spacing.sm, marginTop: spacing.sm },

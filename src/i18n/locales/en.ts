@@ -1062,7 +1062,6 @@ const en = {
     consentSample: 'This is a test. Please use sample data, not your real cards or IDs.',
     consentDelete: 'You can delete your cloud copy any time.',
     consentAgree: 'I understand Krishna can see my data and usage, and I agree',
-    turnOnNote: 'Krishna (the admin) can see everything you store and how you use the app. Encrypted on this phone; use sample data. Delete it any time.',
     google: 'Continue with Google',
     googleWorking: 'Waiting for Google…',
     replaceTitle: 'Replace your cloud copy?',
