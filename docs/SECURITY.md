@@ -151,6 +151,18 @@ How My Wallet protects what you store. This describes what is **implemented**, n
 - **What you share is no longer protected.** The app you share with gets a readable copy; My Wallet can't control what happens to it after that, and says so on screen.
 - Internal crypto labels still begin with `hush/` (the app's working name). They're domain-separation strings, never shown, and changing them would break existing vaults and backups.
 
+## Web test version
+
+The web build (shared with friends as a home-screen web app, see `docs/SHARING.md`) uses the same encryption, but a browser has no Keychain, Keystore or secure chip:
+
+- Vault records, the activity log and media stay AES-256-GCM ciphertext, stored in the browser's IndexedDB on that device. Nothing is uploaded.
+- The small secrets the phone keeps in its secure chip (the device secret, the wrapped vault key) sit in the same IndexedDB on the web. So the PIN alone protects a copied browser profile, and a 6-digit PIN can be brute-forced offline.
+- No biometrics, and the screenshot blocking and app-switcher cover are weaker.
+
+**So the web version is for testing with sample data.** Real data belongs in the native app. The service worker caches only the app's own code, never vault data.
+
+Native builds include `expo-updates` (so the app can be published to Expo Go) with automatic checks off (`checkAutomatically: NEVER`). An installed My Wallet never contacts an update server.
+
 ## Known limits
 
 - iOS can't block screenshots the way Android's `FLAG_SECURE` does. My Wallet hides content in the app switcher and protects against screen recording where the OS allows it.

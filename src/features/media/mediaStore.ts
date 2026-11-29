@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
 
+import { idbBackend, type KVBackend } from '@/lib/webStorage';
+
 /**
  * Where encrypted files live. Everything written here is already ciphertext
  * (see chunkFormat.ts); the store only moves bytes.
@@ -90,15 +92,65 @@ export function createMemoryMediaStore(): MediaStore {
   };
 }
 
+/** One vault's encrypted files in a durable key–value store (IndexedDB in the web app). */
+export function createPersistentMediaStore(vaultId: string, backend: KVBackend<Uint8Array>): MediaStore {
+  const key = (name: string) => `${vaultId}|${name}`;
+  const prefix = `${vaultId}|`;
+  return {
+    async create(name) {
+      assertSafeName(name);
+      const parts: Uint8Array[] = [];
+      let done = false;
+      return {
+        write: async (bytes) => {
+          if (done) throw new Error('Writer closed');
+          parts.push(bytes.slice());
+        },
+        commit: async () => {
+          done = true;
+          const size = parts.reduce((n, p) => n + p.length, 0);
+          const out = new Uint8Array(size);
+          let at = 0;
+          for (const p of parts) {
+            out.set(p, at);
+            at += p.length;
+          }
+          await backend.put(key(name), out);
+          return size;
+        },
+        abort: async () => {
+          done = true;
+          parts.length = 0;
+        },
+      };
+    },
+    async open(name) {
+      const file = await backend.get(key(name));
+      if (!file) throw new MediaNotFoundError(name);
+      return {
+        size: file.length,
+        read: async (offset, length) => file.slice(offset, offset + length),
+        close: () => {},
+      };
+    },
+    remove: (name) => backend.del(key(name)),
+    list: async () => (await backend.keys(prefix)).map((k) => k.slice(prefix.length)),
+    usage: async () => [...(await backend.getAll(prefix)).values()].reduce((n, f) => n + f.length, 0),
+    clear: async () => {
+      await Promise.all((await backend.keys(prefix)).map((k) => backend.del(k)));
+    },
+  };
+}
+
 const stores = new Map<string, Promise<MediaStore>>();
 
-/** The encrypted media folder for one vault: app sandbox on device, memory on web. */
+/** The encrypted media folder for one vault: app sandbox on device, IndexedDB on web. */
 export function getMediaStore(vaultId: string): Promise<MediaStore> {
   let store = stores.get(vaultId);
   if (!store) {
     store =
       Platform.OS === 'web'
-        ? Promise.resolve(createMemoryMediaStore())
+        ? Promise.resolve(createPersistentMediaStore(vaultId, idbBackend('media')))
         : import('./fileMediaStore').then((m) => m.createFileMediaStore(vaultId));
     stores.set(vaultId, store);
   }

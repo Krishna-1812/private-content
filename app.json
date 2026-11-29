@@ -144,6 +144,13 @@
     "experiments": {
       "typedRoutes": true
     },
-    "description": "My Wallet is a calm, encrypted vault for your cards, IDs, passwords, bank details, notes, medical info and private photos. Offline by default."
+    "description": "My Wallet is a calm, encrypted vault for your cards, IDs, passwords, bank details, notes, medical info and private photos. Offline by default.",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "checkAutomatically": "NEVER",
+      "fallbackToCacheTimeout": 0
+    }
   }
 }

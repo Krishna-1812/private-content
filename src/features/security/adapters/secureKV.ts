@@ -1,6 +1,8 @@
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
+import { idbBackend, type KVBackend } from '@/lib/webStorage';
+
 /**
  * Small-secret storage backed by the iOS Keychain / Android Keystore.
  * Items are `ThisDeviceOnly`: never synced to iCloud, never restored onto
@@ -72,4 +74,30 @@ export function createMemorySecureKV(): SecureKV & { dump(): Record<string, stri
   };
 }
 
-export const secureKV: SecureKV = Platform.OS === 'web' ? createMemorySecureKV() : nativeSecureKV;
+/**
+ * The web app's KV: written through to IndexedDB. A browser has no Keychain,
+ * so these values sit beside the encrypted vault and only the PIN protects
+ * it there (see docs/SECURITY.md). Biometric items behave as plain items; the
+ * web app never offers biometrics.
+ */
+export function createPersistentSecureKV(backend: KVBackend<string>): SecureKV {
+  let loaded: Promise<Map<string, string>> | null = null;
+  const cache = () => (loaded ??= backend.getAll().catch(() => new Map<string, string>()));
+  const set = async (k: string, v: string) => {
+    (await cache()).set(k, v);
+    await backend.put(k, v);
+  };
+  return {
+    get: async (k) => (await cache()).get(k) ?? null,
+    set,
+    async remove(k) {
+      (await cache()).delete(k);
+      await backend.del(k);
+    },
+    setBiometric: set,
+    getBiometric: async (k) => (await cache()).get(k) ?? null,
+  };
+}
+
+export const secureKV: SecureKV =
+  Platform.OS === 'web' ? createPersistentSecureKV(idbBackend('kv')) : nativeSecureKV;

@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { CloudOff, LockKeyhole, ScanFace, type LucideIcon } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -14,6 +14,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/brand/BrandLogo';
+import { InstallHint } from '@/components/web/InstallHint';
 import { AuroraBackground, Button, FadeIn, GradientIcon, Text } from '@/components/ui';
 import { CATEGORY_LIST } from '@/features/vault/categories';
 import { useOnboarding } from '@/features/security/onboarding';
@@ -103,7 +104,9 @@ export default function Welcome() {
               <View style={styles.flex}>
                 <Text variant="bodyStrong">{t(`onboarding.promise${p.n}Title`)}</Text>
                 <Text variant="caption" tone="muted">
-                  {t(`onboarding.promise${p.n}Body`)}
+                  {Platform.OS === 'web' && p.n !== 3
+                    ? t(`onboarding.promise${p.n}BodyWeb` as 'onboarding.promise1BodyWeb')
+                    : t(`onboarding.promise${p.n}Body`)}
                 </Text>
               </View>
             </FadeIn>
@@ -111,6 +114,7 @@ export default function Welcome() {
         </View>
 
         <FadeIn index={6}>
+          <InstallHint />
           <Button
             label={t('onboarding.start')}
             fullWidth
@@ -125,6 +129,11 @@ export default function Welcome() {
             fullWidth
             onPress={() => router.push('/restore')}
           />
+          {Platform.OS === 'web' ? (
+            <Text variant="caption" tone="muted" align="center" style={styles.webNotice}>
+              {t('onboarding.webNotice')}
+            </Text>
+          ) : null}
         </FadeIn>
       </View>
     </View>
@@ -133,6 +142,7 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  webNotice: { marginTop: spacing.sm, paddingHorizontal: spacing.md },
   flex: { flex: 1 },
   content: {
     flex: 1,

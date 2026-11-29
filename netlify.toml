@@ -1,0 +1,7 @@
+# Free hosting for the My Wallet web app (see docs/SHARING.md).
+[build]
+  command = "npm run build:web"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"

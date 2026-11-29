@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
 
+import { idbBackend, type KVBackend } from '@/lib/webStorage';
+
 /**
  * Persistence for vaults. Everything stored here is either a non-secret
  * header (keys inside are wrapped) or AES-256-GCM ciphertext.
@@ -59,14 +61,74 @@ export function createMemoryVaultDb(): VaultDb {
   };
 }
 
+/**
+ * A vault database kept in memory and written through to durable key–value
+ * stores (IndexedDB in the web app). Loads everything once, on open.
+ */
+export async function createPersistentVaultDb(stores: {
+  vaults: KVBackend<string>;
+  meta: KVBackend<Uint8Array>;
+  items: KVBackend<StoredItem>;
+}): Promise<VaultDb> {
+  const mem = createMemoryVaultDb();
+  const [vaults, meta, items] = await Promise.all([
+    stores.vaults.getAll(),
+    stores.meta.getAll(),
+    stores.items.getAll(),
+  ]);
+  for (const [id, header] of vaults) await mem.saveVault(id, header);
+  for (const [key, value] of meta) {
+    const at = key.indexOf('|');
+    await mem.setMeta(key.slice(0, at), key.slice(at + 1), value);
+  }
+  for (const [key, item] of items) await mem.putItem(key.slice(0, key.indexOf('|')), item);
+
+  return {
+    ...mem,
+    async saveVault(id, header) {
+      await stores.vaults.put(id, header);
+      await mem.saveVault(id, header);
+    },
+    async deleteVault(id) {
+      const prefix = `${id}|`;
+      await Promise.all([
+        stores.vaults.del(id),
+        ...(await stores.meta.keys(prefix)).map((k) => stores.meta.del(k)),
+        ...(await stores.items.keys(prefix)).map((k) => stores.items.del(k)),
+      ]);
+      await mem.deleteVault(id);
+    },
+    async setMeta(v, k, value) {
+      await stores.meta.put(`${v}|${k}`, value);
+      await mem.setMeta(v, k, value);
+    },
+    async deleteMeta(v, k) {
+      await stores.meta.del(`${v}|${k}`);
+      await mem.deleteMeta(v, k);
+    },
+    async putItem(v, item) {
+      await stores.items.put(`${v}|${item.id}`, { ...item });
+      await mem.putItem(v, item);
+    },
+    async deleteItem(v, id) {
+      await stores.items.del(`${v}|${id}`);
+      await mem.deleteItem(v, id);
+    },
+  };
+}
+
 let instance: Promise<VaultDb> | null = null;
 
-/** The app-wide database: SQLite on device, memory in the web preview. */
+/** The app-wide database: SQLite on device, IndexedDB in the web app. */
 export function getVaultDb(): Promise<VaultDb> {
   if (!instance) {
     instance =
       Platform.OS === 'web'
-        ? Promise.resolve(createMemoryVaultDb())
+        ? createPersistentVaultDb({
+            vaults: idbBackend('vaults'),
+            meta: idbBackend('meta'),
+            items: idbBackend('items'),
+          }).catch(() => createMemoryVaultDb())
         : import('./sqliteVaultDb').then((m) => m.openSqliteVaultDb());
   }
   return instance;
