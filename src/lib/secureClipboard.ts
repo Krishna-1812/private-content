@@ -6,7 +6,7 @@ import { AppState, Platform } from 'react-native';
  * unless something else has been copied since.
  *
  * iOS pauses timers in the background, so the wipe also runs the next time
- * Hush comes back to the foreground after the deadline. On Android the copy
+ * My Wallet comes back to the foreground after the deadline. On Android the copy
  * is flagged sensitive, which hides it from keyboard and system previews.
  */
 export const CLIPBOARD_CLEAR_MS = 60_000;

@@ -7,7 +7,7 @@ import { useSession, withAutoLockSuspended } from '@/features/security/session';
 
 import type { PlannedReminder } from './reminders';
 
-/** Every Hush reminder id starts with this (cards: "hush-card-", documents: "hush-doc-"). */
+/** Every My Wallet reminder id starts with this (cards: "hush-card-", documents: "hush-doc-"). */
 const ALL_REMINDERS = 'hush-';
 /** iOS keeps at most 64 pending local notifications per app. */
 const MAX_PENDING = 60;
@@ -64,7 +64,7 @@ export async function requestReminderPermission(): Promise<boolean> {
 let queue: Promise<void> = Promise.resolve();
 
 /**
- * Replaces every scheduled Hush reminder with a fresh plan (soonest first).
+ * Replaces every scheduled My Wallet reminder with a fresh plan (soonest first).
  * Runs serially so rapid edits can't interleave.
  */
 export function syncReminders(plan: PlannedReminder[]): Promise<void> {

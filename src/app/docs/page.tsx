@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { X } from 'lucide-react-native';
+import { Share2, X } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { attachmentLabel } from '@/components/docs/AttachmentStrip';
 import { ZoomableImage } from '@/components/photos/ZoomableImage';
+import { useAttachmentShare } from '@/components/share/useAttachmentShare';
 import { PressableScale, Text } from '@/components/ui';
 import { attachmentAsPhoto } from '@/features/docs/attachments';
 import { isDocItem, type DocAttachment } from '@/features/docs/model';
@@ -39,6 +40,7 @@ export default function DocPageViewer() {
   const [index, setIndex] = useState(initial);
   const [zoomed, setZoomed] = useState(false);
   const [chrome, setChrome] = useState(true);
+  const sharing = useAttachmentShare();
   const dismiss = useSharedValue(0);
   const bg = useAnimatedStyle(() => ({ opacity: 1 - dismiss.value * 0.85 }));
 
@@ -89,9 +91,28 @@ export default function DocPageViewer() {
           <Text variant="label" style={styles.label}>
             {current && doc ? attachmentLabel(t as never, current, doc.data.attachments) : ''}
           </Text>
-          <View style={styles.btnSpacer} />
+          {current && doc ? (
+            <PressableScale
+              onPress={() =>
+                sharing.share(
+                  current,
+                  doc.data.title ||
+                    t(`docs.templates.${doc.data.template}.name` as 'docs.templates.custom.name'),
+                  attachmentLabel(t as never, current, doc.data.attachments),
+                )
+              }
+              scaleTo={0.86}
+              accessibilityLabel={t('common.share')}
+              style={styles.btn}
+            >
+              <Share2 size={20} color="#FFFFFF" strokeWidth={2.2} />
+            </PressableScale>
+          ) : (
+            <View style={styles.btnSpacer} />
+          )}
         </View>
       )}
+      {sharing.element}
     </View>
   );
 }

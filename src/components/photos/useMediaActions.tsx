@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 
 import { ConfirmDialog, toast } from '@/components/ui';
-import { saveToLibrary, shareOne } from '@/features/photos/export';
+import { saveToLibrary } from '@/features/photos/export';
+import { sharePhotos } from '@/features/share/files';
 import { logActivity } from '@/features/security/activity';
 import {
   addToAlbum,
@@ -135,15 +136,16 @@ export function useMediaActions(albumId: string, onDone?: (action: MediaAction) 
         };
       case 'share':
         return {
-          title: t('photos.exporting.shareTitle'),
-          body: t('photos.exporting.shareBody'),
+          title: t('photos.exporting.shareTitle', { count: n }),
+          body: n > 1 ? t('photos.exporting.shareBodyMany') : t('photos.exporting.shareBody'),
           confirmLabel: t('photos.exporting.confirmShare'),
           icon: Share2,
           gradient: 'sky' as const,
           onConfirm: () =>
             void run('share', async () => {
-              await shareOne(pending.photos[0]!);
-              void logActivity('export', '1');
+              const outcome = await sharePhotos(pending.photos);
+              if (outcome === 'downloaded') toast(t('photos.exporting.downloaded'));
+              if (outcome !== 'cancelled') void logActivity('export', String(n));
             }),
         };
       default:
@@ -203,7 +205,7 @@ export function useMediaActions(albumId: string, onDone?: (action: MediaAction) 
     trash: (photos: PhotoItem[]) => setPending({ kind: 'trash', photos }),
     erase: (photos: PhotoItem[]) => setPending({ kind: 'erase', photos }),
     save: (photos: PhotoItem[]) => setPending({ kind: 'save', photos }),
-    share: (photo: PhotoItem) => setPending({ kind: 'share', photos: [photo] }),
+    share: (photos: PhotoItem[]) => setPending({ kind: 'share', photos }),
     album: (photos: PhotoItem[]) => setPending({ kind: 'album', photos, mode: realAlbum ? 'move' : 'add' }),
   };
 }

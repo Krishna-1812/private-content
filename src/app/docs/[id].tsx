@@ -7,6 +7,7 @@ import {
   Maximize2,
   Pencil,
   Repeat,
+  Share2,
   Trash2,
   UserRound,
 } from 'lucide-react-native';
@@ -20,6 +21,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AttachmentStrip } from '@/components/docs/AttachmentStrip';
 import { DocHero } from '@/components/docs/DocHero';
+import { useAttachmentShare } from '@/components/share/useAttachmentShare';
 import { useDocExpiryLabel } from '@/components/docs/useDocExpiry';
 import {
   AuroraBackground,
@@ -59,6 +61,7 @@ export default function DocDetail() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const pdfCopies = useRef<string[]>([]);
+  const sharing = useAttachmentShare();
 
   // Decrypted PDF copies opened from here go when you leave (and on lock).
   useEffect(() => () => pdfCopies.current.forEach(releaseTempFile), []);
@@ -130,6 +133,11 @@ export default function DocDetail() {
           accessibilityLabel={t('docs.detail.favorite')}
           color={doc.favorite ? '#FF6B8B' : undefined}
           onPress={() => void setDocFavorite(doc, !doc.favorite)}
+        />
+        <IconButton
+          icon={Share2}
+          accessibilityLabel={t('common.share')}
+          onPress={() => router.push({ pathname: '/share', params: { id: doc.id } })}
         />
         <IconButton
           icon={Pencil}
@@ -283,7 +291,11 @@ export default function DocDetail() {
             {t('docs.editor.pages')}
           </Text>
           {data.attachments.length ? (
-            <AttachmentStrip attachments={data.attachments} onOpen={(a) => void open(a)} />
+            <AttachmentStrip
+              attachments={data.attachments}
+              onOpen={(a) => void open(a)}
+              onShare={(a, label) => sharing.share(a, data.title || templateName, label)}
+            />
           ) : (
             <Button
               label={t('docs.detail.addScan')}
@@ -314,6 +326,7 @@ export default function DocDetail() {
           />
         </FadeIn>
       </ScrollView>
+      {sharing.element}
       <ConfirmDialog
         visible={confirmDelete}
         title={t('docs.detail.deleteTitle')}

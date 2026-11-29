@@ -74,7 +74,7 @@ async function seed(v: Awaited<ReturnType<typeof vault>>) {
   return { media, photo, photoKey };
 }
 
-describe('.hush backup', () => {
+describe('.mywallet backup', () => {
   it('restores everything on a new phone with the Recovery Kit', async () => {
     const v = await vault();
     const { media, photo, photoKey } = await seed(v);
@@ -168,7 +168,7 @@ describe('.hush backup', () => {
     await expect(verifyBackup(opened)).rejects.toBeInstanceOf(DecryptionError);
   });
 
-  it('rejects files that are not Hush backups', async () => {
+  it('rejects files that are not My Wallet backups', async () => {
     await expect(inspectBackup(bytesSource(utf8.encode('hello world, not a backup')))).rejects.toBeInstanceOf(
       BackupFormatError,
     );

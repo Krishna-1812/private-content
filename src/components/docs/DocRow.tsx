@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { ChevronRight, FileText, Heart } from 'lucide-react-native';
+import { ChevronRight, FileText, Heart, Share2 } from 'lucide-react-native';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -28,7 +28,15 @@ function Thumb({ doc }: { doc: DocItem }) {
 }
 
 /** A document in the list: badge, name, whose it is, masked number, expiry. */
-export const DocRow = memo(function DocRow({ doc, onPress }: { doc: DocItem; onPress: () => void }) {
+export const DocRow = memo(function DocRow({
+  doc,
+  onPress,
+  onShare,
+}: {
+  doc: DocItem;
+  onPress: () => void;
+  onShare?: () => void;
+}) {
   const { t } = useTranslation();
   const expiry = useDocExpiryLabel()(doc.data);
   const templateName = t(`docs.templates.${doc.data.template}.name` as 'docs.templates.custom.name');
@@ -68,7 +76,18 @@ export const DocRow = memo(function DocRow({ doc, onPress }: { doc: DocItem; onP
         )}
       </View>
       <Thumb doc={doc} />
-      <ChevronRight size={18} color={colors.textFaint} strokeWidth={2.2} />
+      {onShare ? (
+        <PressableScale
+          onPress={onShare}
+          scaleTo={0.85}
+          accessibilityLabel={t('share.shareFile', { name: title })}
+          style={styles.share}
+        >
+          <Share2 size={16} color={colors.accentDeep} strokeWidth={2.4} />
+        </PressableScale>
+      ) : (
+        <ChevronRight size={18} color={colors.textFaint} strokeWidth={2.2} />
+      )}
     </PressableScale>
   );
 });
@@ -86,6 +105,14 @@ const styles = StyleSheet.create({
     boxShadow: shadows.sm,
   },
   text: { flex: 1, gap: 2 },
+  share: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.accentSoft,
+  },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   flexShrink: { flexShrink: 1 },
   mono: { fontFamily: fonts.medium, letterSpacing: 0.2 },

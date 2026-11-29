@@ -1,6 +1,6 @@
 # Store listing — "My Wallet"
 
-The app is called **Hush** inside the app and under the icon. On the stores it is listed as **My Wallet**.
+The app is called **My Wallet** everywhere: on the stores, under the icon and inside the app.
 
 ## App Store (iOS)
 
@@ -27,7 +27,7 @@ vault,password,card,id,documents,private photos,locker,secure,encrypted,notes,aa
 ```
 Your private life, beautifully kept.
 
-My Wallet (called Hush on your home screen) is one calm, beautiful place for everything you can't afford to lose — and don't want anyone else to see. Everything is encrypted on your phone and opens with Face ID or your PIN in under two seconds.
+My Wallet is one calm, beautiful place for everything you can't afford to lose — and don't want anyone else to see. Everything is encrypted on your phone and opens with Face ID or your PIN in under two seconds.
 
 CARDS
 • Debit, credit, prepaid and forex cards, with every detail
@@ -63,6 +63,11 @@ STEALTH & SECURITY
 • Screenshot and app-switcher protection, auto-lock, escalating lockouts
 • Security score with a simple checklist
 
+SHARE WHEN YOU CHOOSE
+• A Share button on every card, document, note, photo, video and file
+• Pick exactly which details go — as text, a neat PDF, or the original scans
+• A card's CVV and PIN never leave, and the original stays encrypted
+
 ENCRYPTED BACKUP
 • Your whole vault — including photos and videos — in one encrypted file
 • Keep it in Files, iCloud Drive, Google Drive or on your computer
@@ -81,14 +86,14 @@ Made with care. No ads. No trackers. Ever.
 - Privacy policy URL: where you upload `docs/legal/privacy-policy.html`
 - Support URL: any page or email form where people can reach you
 
-**App Privacy ("nutrition label")**: choose **Data Not Collected**. Hush collects nothing; the optional breach check sends an anonymous 5-character hash prefix to a third party that you don't receive.
+**App Privacy ("nutrition label")**: choose **Data Not Collected**. My Wallet collects nothing; the optional breach check sends an anonymous 5-character hash prefix to a third party that you don't receive.
 
 **Screenshots**: `docs/store/ios-6.9/01.png` – `06.png` (1290 × 2796, accepted for the 6.9" and 6.7" iPhone sizes; App Store Connect scales them down for smaller iPhones).
 
 **Notes for App Review** (paste into "App Review Information → Notes")
 
 ```
-Hush (listed as My Wallet) is an offline, encrypted personal vault. There is no account or login: on first launch the reviewer creates a 6-digit PIN and is shown a 12-word Recovery Kit (needed only to restore a backup or recover a forgotten PIN).
+My Wallet is an offline, encrypted personal vault. There is no account or login: on first launch the reviewer creates a 6-digit PIN and is shown a 12-word Recovery Kit (needed only to restore a backup or recover a forgotten PIN).
 
 Optional privacy features, all off by default and clearly explained in Settings → Security Center:
 • Alternate app icons (Calculator, Notes, Weather) let people keep the vault discreet on their home screen. They only change the icon; the app's name and behaviour stay the same.
@@ -113,7 +118,7 @@ Camera access is used for card/document scanning, the private camera and the opt
 **Data safety form**
 
 - Does your app collect or share any of the required user data types? **No.**
-- Is all user data encrypted in transit? Hush sends no user data. (The optional breach check uses HTTPS.)
-- Do you provide a way for users to request that their data be deleted? **Yes** — all data is on the device; uninstalling Hush deletes it.
+- Is all user data encrypted in transit? My Wallet sends no user data. (The optional breach check uses HTTPS.)
+- Do you provide a way for users to request that their data be deleted? **Yes** — all data is on the device; uninstalling My Wallet deletes it.
 
 **Permissions declarations**: Camera, Microphone (video only), Photos & videos (READ_MEDIA_IMAGES / READ_MEDIA_VIDEO — Play may ask you to justify these: "users import photos and videos into an encrypted vault and can delete the originals"), Biometric, Notifications.

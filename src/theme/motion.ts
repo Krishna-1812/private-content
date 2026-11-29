@@ -1,6 +1,6 @@
 import { Easing, type WithSpringConfig, type WithTimingConfig } from 'react-native-reanimated';
 
-/** Spring presets — every interaction in Hush is physical, never linear. */
+/** Spring presets — every interaction in My Wallet is physical, never linear. */
 export const springs = {
   /** Snappy press feedback. */
   press: { damping: 18, stiffness: 420, mass: 0.6 } satisfies WithSpringConfig,

@@ -206,7 +206,7 @@ export function formatDuration(ms: number | null | undefined): string {
 }
 
 /** A safe file name for exporting, keeping the original name when there is one. */
-export function exportName(photo: PhotoData, fallbackStem = 'Hush'): string {
+export function exportName(photo: PhotoData, fallbackStem = 'MyWallet'): string {
   const ext = extensionFor(photo.original.mime);
   const raw = (photo.name ?? '')
     .replace(/[^\w .()-]/g, '')

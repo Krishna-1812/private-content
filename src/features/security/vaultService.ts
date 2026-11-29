@@ -35,7 +35,7 @@ export interface VaultSession {
 }
 
 export interface SecurityPrefs {
-  /** 0 = lock immediately when Hush leaves the screen. */
+  /** 0 = lock immediately when My Wallet leaves the screen. */
   autoLockMs: number;
   biometricsEnabled: boolean;
   /** Opt-in: allow the k-anonymous Have I Been Pwned password check (the only online feature so far). */
@@ -62,7 +62,7 @@ export const DEFAULT_PREFS: SecurityPrefs = {
 
 export const WIPE_OPTIONS = [0, 10, 15, 20] as const;
 
-/** Things Hush records about the vault's security (read only when unlocked). */
+/** Things My Wallet records about the vault's security (read only when unlocked). */
 export type LogEventType =
   | 'unlockPin'
   | 'unlockBiometric'

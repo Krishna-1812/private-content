@@ -1,4 +1,4 @@
-# Hush — Market & Technical Research
+# My Wallet — Market & Technical Research
 
 Research done before planning (Nov 2026). Notes on what people actually keep on their phones, what existing apps do, where they fail, and the platform limits we must design around.
 
@@ -17,7 +17,7 @@ Research done before planning (Nov 2026). Notes on what people actually keep on 
 | **Private photos & videos** | Huge "photo vault" category (Keepsafe, Private Photo Vault, LockMyPix, Calculator vaults). | Personal photos, screenshots of sensitive info |
 | **Emergency info** | Digital-legacy / emergency-access features are a 2026 trend in password managers. | Blood group, allergies, medications, emergency contacts |
 
-**India-specific:** DigiLocker (govt.) holds *issued* documents (Aadhaar, PAN, DL, RC, marksheets) — but it is online, account-based, and not a general private vault. People still keep photos of these docs in their gallery. Hush complements DigiLocker; it doesn't compete with it.
+**India-specific:** DigiLocker (govt.) holds *issued* documents (Aadhaar, PAN, DL, RC, marksheets) — but it is online, account-based, and not a general private vault. People still keep photos of these docs in their gallery. My Wallet complements DigiLocker; it doesn't compete with it.
 
 ---
 
@@ -50,9 +50,9 @@ Research done before planning (Nov 2026). Notes on what people actually keep on 
 
 ## 3. Where existing apps fail (our opportunities)
 
-| Pain point (from reviews & forums) | How Hush answers it |
+| Pain point (from reviews & forums) | How My Wallet answers it |
 |---|---|
-| **Lost everything after an update, reinstall or new phone** — the #1 complaint across Keepsafe, PV, "Vault" app reviews. Data lived only on the device. | **Encrypted backup file** (`.hush`) the user owns, plus a **Recovery Kit**. Backup reminders. Never-silent-delete design, 30-day in-app Trash. |
+| **Lost everything after an update, reinstall or new phone** — the #1 complaint across Keepsafe, PV, "Vault" app reviews. Data lived only on the device. | **Encrypted backup file** (`.mywallet`) the user owns, plus a **Recovery Kit**. Backup reminders. Never-silent-delete design, 30-day in-app Trash. |
 | **Features hidden behind aggressive subscriptions**; backup paywalled after an update. | Monetization deferred; core safety features (backup, recovery) will never be paywalled. |
 | **"Hiding" ≠ encrypting** — many vaults just move raw JPEGs to a hidden folder. An academic study found only 7 of the decoy apps tested actually implemented decoy functionality correctly. | Real AES-256-GCM encryption of every record and file, keys protected by the Secure Enclave / Android Keystore. Test suite proves files on disk are ciphertext. |
 | **Vault data leaks into iCloud/Google backups** in plaintext. | Files are ciphertext at rest; key material is `ThisDeviceOnly` and never backed up by the OS. |
@@ -65,8 +65,8 @@ Research done before planning (Nov 2026). Notes on what people actually keep on 
 
 ## 4. Platform constraints we must design around (honest limits)
 
-1. **Neither iOS nor Android lets an app silently delete gallery photos.** The system always shows its own "Allow delete?" dialog. On iOS, deleted photos then sit in **Recently Deleted for ~30 days**; apps **cannot** read or empty that album. → Hush will guide the user to empty it.
-2. **iCloud Photos / Google Photos may already have uploaded** a photo before it was moved. → Hush explains this during import.
+1. **Neither iOS nor Android lets an app silently delete gallery photos.** The system always shows its own "Allow delete?" dialog. On iOS, deleted photos then sit in **Recently Deleted for ~30 days**; apps **cannot** read or empty that album. → My Wallet will guide the user to empty it.
+2. **iCloud Photos / Google Photos may already have uploaded** a photo before it was moved. → My Wallet explains this during import.
 3. **iOS can't fully block screenshots** (Android can, via `FLAG_SECURE`). iOS can detect screenshots/recording; we blur sensitive content during recording and in the app switcher.
 4. **iOS alternate icons** can change the *icon* only, not the app's *name* under the icon, and iOS shows a system alert when it changes. Android can change both icon and label.
 5. **Clipboard**: we can clear what we copied after a timeout only while the app is running; we use timed clearing + "local only / expires" clipboard options where the OS supports them.

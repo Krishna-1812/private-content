@@ -1,12 +1,12 @@
-# Hush — Security design
+# My Wallet — Security design
 
-How Hush protects what you store. This describes what is **implemented**, not aspirations.
+How My Wallet protects what you store. This describes what is **implemented**, not aspirations.
 
 ## Threats we design for
 
 | Threat | Protection |
 |---|---|
-| Someone picks up your unlocked phone | Hush locks itself (immediately by default) and needs Face ID or your PIN |
+| Someone picks up your unlocked phone | My Wallet locks itself (immediately by default) and needs Face ID or your PIN |
 | Someone guesses your PIN | Lockouts escalate after 5 wrong tries: 30 s, 1 min, 5 min, 15 min, then 1 h. The counter lives in the Keychain, so restarting the app doesn't reset it |
 | Someone copies the app's files (backup, forensic copy) | Every record is AES-256-GCM ciphertext. The PIN key also needs a **device secret** that never leaves the phone's Keychain/Keystore, so a copied database can't be brute-forced elsewhere |
 | Shoulder-surfing / screen sharing | Screenshot and recording protection, a privacy blur in the app switcher, and Recovery Kit words hidden until tapped |
@@ -29,9 +29,9 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - **Vault key**: 256 random bits from the OS CSPRNG. Never written anywhere unencrypted, except inside the biometric-protected Keychain item (only if Face ID is enabled).
 - **Sealed box format**: `0x01 ‖ 12-byte random nonce ‖ AES-256-GCM(ciphertext ‖ tag)`, with associated data such as `item:<id>|<vaultId>`.
 - **Records**: each item's type *and* contents are encrypted together, so the database doesn't reveal what kind of item a row is.
-- **Biometric items** are invalidated by the OS when biometrics change (for example, a new face is enrolled). Hush then turns Face ID off and asks for the PIN.
+- **Biometric items** are invalidated by the OS when biometrics change (for example, a new face is enrolled). My Wallet then turns Face ID off and asks for the PIN.
 - **Memory**: key buffers are zeroed when the vault locks (best effort in a JavaScript runtime).
-- **iOS Keychain survives reinstall**: on first launch with no vault, Hush deletes any stale secrets left by a previous install.
+- **iOS Keychain survives reinstall**: on first launch with no vault, My Wallet deletes any stale secrets left by a previous install.
 
 ## What's stored where
 
@@ -68,7 +68,7 @@ How Hush protects what you store. This describes what is **implemented**, not as
 
 ## Cards (Phase 3)
 
-- **Everything about a card** (number, CVV, PIN, name, notes, even its type) lives inside one encrypted item. The wallet only exists in memory while the vault is unlocked, and it's dropped the moment Hush locks.
+- **Everything about a card** (number, CVV, PIN, name, notes, even its type) lives inside one encrypted item. The wallet only exists in memory while the vault is unlocked, and it's dropped the moment My Wallet locks.
 - **Masked by default.** Numbers show only the last four digits. The full number, CVV and card PIN appear only while you **press and hold**, and hide again as soon as you let go.
 - **Copy with auto-clear.** Copied values are wiped from the clipboard after 1 minute, unless you've copied something else since. On Android, copies are flagged *sensitive*, so the keyboard and system don't preview them.
 - **Card scanning is on-device.** The camera frames are read by Apple Vision (iOS) / ML Kit (Android) on the phone, then each image file is deleted immediately. Nothing is uploaded and no photo is kept. A number is only accepted if it passes the Luhn check. The CVV is never scanned.
@@ -78,25 +78,25 @@ How Hush protects what you store. This describes what is **implemented**, not as
 
 - **Every photo has its own key.** Each photo gets a random 256-bit key, stored only inside its encrypted vault record. Its files (original, a screen-sized copy and a thumbnail) are encrypted with AES-256-GCM using the phone's built-in crypto (CryptoKit on iPhone). A self-test at startup proves the native engine and the JavaScript fallback read and write exactly the same format.
 - **Chunked files.** Files are split into 768 KB chunks, each sealed on its own. Every chunk is bound to its file, its position and whether it's the last one, so swapping, reordering, dropping or truncating chunks makes decryption fail. File names are random and reveal nothing.
-- **Plaintext never sits on disk.** The picker's copy and the resized copies are deleted the moment they're encrypted. Any leftovers from an interrupted import are swept at startup and after every import. Decrypted images are shown from memory only (never cached to disk) and are wiped the instant Hush locks.
-- **Safe interruptions.** A file is written under a temporary name and only renamed once complete. If Hush locks mid-import, the import stops and the photo in progress is discarded; photos already secured stay safe.
-- **Removing originals.** Hush asks for photo-library access only when you choose to remove the originals, and the OS asks you to confirm. On iPhone, removed photos stay in "Recently Deleted" for 30 days; Hush shows how to empty it.
+- **Plaintext never sits on disk.** The picker's copy and the resized copies are deleted the moment they're encrypted. Any leftovers from an interrupted import are swept at startup and after every import. Decrypted images are shown from memory only (never cached to disk) and are wiped the instant My Wallet locks.
+- **Safe interruptions.** A file is written under a temporary name and only renamed once complete. If My Wallet locks mid-import, the import stops and the photo in progress is discarded; photos already secured stay safe.
+- **Removing originals.** My Wallet asks for photo-library access only when you choose to remove the originals, and the OS asks you to confirm. On iPhone, removed photos stay in "Recently Deleted" for 30 days; My Wallet shows how to empty it.
 - **Backups.** Encrypted photos live in the app's Documents folder, so an iCloud/device backup includes them, still encrypted. They can only be opened with your PIN on this phone or with your Recovery Kit.
 
 ## Videos, camera, Trash and export (Phase 5)
 
-- **Private camera.** Photos and videos taken in Hush's camera go straight into the encrypted vault, never into the gallery or iCloud Photos. The camera's own temporary file is encrypted, then deleted at once. Anything left over from a crash is swept the next time Hush starts. The microphone is used only while recording a video.
+- **Private camera.** Photos and videos taken in My Wallet's camera go straight into the encrypted vault, never into the gallery or iCloud Photos. The camera's own temporary file is encrypted, then deleted at once. Anything left over from a crash is swept the next time My Wallet starts. The microphone is used only while recording a video.
 - **Videos** use the same chunked, per-item-key encryption as photos, so even long videos are never held in memory whole.
-- **Playing a video** needs a real file, so Hush decrypts it to a temporary file in its private cache. That file is deleted as soon as you swipe to another item, close the viewer or Hush locks, and the whole folder is wiped at startup. Picture-in-picture and background playback are turned off so a video can't keep playing outside the vault.
+- **Playing a video** needs a real file, so My Wallet decrypts it to a temporary file in its private cache. That file is deleted as soon as you swipe to another item, close the viewer or My Wallet locks, and the whole folder is wiped at startup. Picture-in-picture and background playback are turned off so a video can't keep playing outside the vault.
 - **Recently Deleted.** Deleting moves items there for 30 days (still encrypted). After 30 days they're erased (record and files) the next time the vault opens. "Delete forever" and "Empty" erase straight away.
 - **Exporting is deliberate.** Saving to Photos or sharing always asks first and explains that the copy won't be encrypted. The decrypted copy used for sharing is deleted right afterwards.
 
 ## IDs & documents (Phase 6)
 
 - **Document details and scans are encrypted** like everything else: the record (fields, notes, custom fields) with the records key, each scan or PDF with its own random key in chunked AES-256-GCM.
-- **The document scanner never writes the image to disk.** The system scanner (VisionKit on iPhone, ML Kit on Android) finds the edges and straightens the page on the phone, and Hush asks it for the image in memory (base64), so no plaintext copy is left in the app's Documents folder. Photos and PDFs picked from elsewhere are copied, encrypted, and the copy is deleted.
+- **The document scanner never writes the image to disk.** The system scanner (VisionKit on iPhone, ML Kit on Android) finds the edges and straightens the page on the phone, and My Wallet asks it for the image in memory (base64), so no plaintext copy is left in the app's Documents folder. Photos and PDFs picked from elsewhere are copied, encrypted, and the copy is deleted.
 - **Masked by default.** Aadhaar numbers show the officially recommended masked form (XXXX XXXX 1234); other numbers keep only their last 4 characters until you press and hold. Copied numbers clear from the clipboard after a minute.
-- **Opening a PDF** needs a real file for the system viewer (Quick Look), so a decrypted copy is made in Hush's private cache. It's deleted when you leave the document, when Hush locks, and at every start. On Android the PDF opens in another app, which then sees that copy.
+- **Opening a PDF** needs a real file for the system viewer (Quick Look), so a decrypted copy is made in My Wallet's private cache. It's deleted when you leave the document, when My Wallet locks, and at every start. On Android the PDF opens in another app, which then sees that copy.
 - **Show mode** turns the brightness up only while it's open and puts it back afterwards. It shows the document as it is, so use it only when you mean to show it.
 - **Reminders** name only the kind of document ("Your Passport expires in 30 days"), never its number, the owner or your own name for it.
 - **Leftover files are collected.** Scans added to a document that was never saved (or left by a crash) are erased the next time the vault opens.
@@ -105,7 +105,7 @@ How Hush protects what you store. This describes what is **implemented**, not as
 
 - **Generated passwords** use the OS's cryptographically secure random source, with unbiased selection. Memorable passphrases come from the 2048-word BIP39 list (11 bits per word).
 - **Strength and health are worked out on the phone.** Weak, reused and old passwords are found locally; nothing is sent anywhere.
-- **The breach check is off until you turn it on**, and it only runs when you tap "Check now". It uses Have I Been Pwned's k-anonymity range API: Hush sends only the first 5 characters of each password's SHA-1 hash (with response padding on), and compares the rest on the phone. The password, its full hash, your usernames and the sites are never sent. It's the only feature in Hush that uses the internet.
+- **The breach check is off until you turn it on**, and it only runs when you tap "Check now". It uses Have I Been Pwned's k-anonymity range API: My Wallet sends only the first 5 characters of each password's SHA-1 hash (with response padding on), and compares the rest on the phone. The password, its full hash, your usernames and the sites are never sent. It's the only feature in My Wallet that uses the internet.
 - **Seed phrases are never copied to the clipboard.** The words are hidden until you press and hold, and are checked against the BIP39 word list and checksum when you add them.
 - **2FA backup codes** can be copied one at a time (auto-cleared after a minute) and marked as used.
 - **Wi-Fi QR codes** are drawn on the phone and never leave it.
@@ -120,22 +120,22 @@ How Hush protects what you store. This describes what is **implemented**, not as
 ## Notes, medical & search (Phase 8)
 
 - **Notes save as you type**, each save encrypted like every other item. Nothing is ever written in plain text, including drafts.
-- **Medical IDs and emergency contacts** are ordinary encrypted items. The emergency card is shown only from inside the unlocked app; because Hush is locked when your phone is, Hush suggests also filling in the iPhone Health app's Medical ID, which first responders can see from the lock screen.
+- **Medical IDs and emergency contacts** are ordinary encrypted items. The emergency card is shown only from inside the unlocked app; because My Wallet is locked when your phone is, My Wallet suggests also filling in the iPhone Health app's Medical ID, which first responders can see from the lock screen.
 - **Search runs on the phone**, over the unlocked vault, in memory. The index is never stored. Hidden values — full card numbers, CVVs, PINs, passwords, seed words, full ID and account numbers — are deliberately left out of what's searched.
 - **Recently opened** is a short list of item ids, encrypted with the vault's meta key and dropped from memory on lock.
 
 ## Stealth & Security Center (Phase 9)
 
 - **Decoy vault.** A second, complete vault with its own random key, header and Recovery Kit. Both PIN wrappings share one salt, so a single scrypt run (~1 s) tries the real vault and then the decoy. The lock screen takes the same time and gives the same feedback either way, so nothing hints at which PIN was used. Inside the decoy there is no Security Center entry for decoy, intruder, wipe or the log; reminders are never rescheduled from it, and biometrics never open it.
-- **Activity log written while locked.** The first time the real vault opens, Hush makes an X25519 key pair. The secret half is encrypted with the vault's meta key; the public half sits in the Keychain. While locked, events (wrong PINs, lockouts) and intruder photos are **sealed** to that public key with an ephemeral key (a sealed box) — they can be written but not read. Only the unlocked real vault can open them. The log keeps the newest 300 entries; photos no entry refers to are deleted.
+- **Activity log written while locked.** The first time the real vault opens, My Wallet makes an X25519 key pair. The secret half is encrypted with the vault's meta key; the public half sits in the Keychain. While locked, events (wrong PINs, lockouts) and intruder photos are **sealed** to that public key with an ephemeral key (a sealed box) — they can be written but not read. Only the unlocked real vault can open them. The log keeps the newest 300 entries; photos no entry refers to are deleted.
 - **Intruder selfie.** Opt-in, and only once camera access has been granted. From the 2nd wrong PIN (at most once every 20 s) a hidden front camera takes one small photo. It is resized to 640 px, sealed as above, and the temporary file is deleted at once.
-- **Erase after N wrong PINs** (10, 15 or 20 — off by default). The count lives in the Keychain alongside the lockout. On the Nth wrong PIN in a row, Hush deletes every vault, every Keychain item and every encrypted file. Lockouts still apply between attempts, so reaching 10 takes well over an hour of waiting.
-- **Disguised icon.** iOS and Android only change the picture: the name under the icon stays "Hush", and iOS shows a brief system notice when the icon changes.
+- **Erase after N wrong PINs** (10, 15 or 20 — off by default). The count lives in the Keychain alongside the lockout. On the Nth wrong PIN in a row, My Wallet deletes every vault, every Keychain item and every encrypted file. Lockouts still apply between attempts, so reaching 10 takes well over an hour of waiting.
+- **Disguised icon.** iOS and Android only change the picture: the name under the icon stays "My Wallet", and iOS shows a brief system notice when the icon changes.
 - **Discreet reminders.** Notifications say only "You have a reminder" — no card, document or bank name appears on the lock screen.
 
 ## Encrypted backups (Phase 10)
 
-- **One `.hush` file holds the whole vault**: header, every encrypted record, portable preferences and every encrypted photo, video and document file. The vault's existing ciphertext goes in unchanged, then the whole stream is encrypted again.
+- **One `.mywallet` file holds the whole vault**: header, every encrypted record, portable preferences and every encrypted photo, video and document file. The vault's existing ciphertext goes in unchanged, then the whole stream is encrypted again.
 - **Outer layer.** A readable preamble holds only the vault id, the date, the app version, the stream parameters and the vault key *wrapped by the Recovery Kit* (exactly as in the vault header). Everything else is a chunked AES-256-GCM stream (768 KiB chunks) keyed by `HKDF(vaultKey, "hush/backup/v1|<backupId>")`. Each chunk's associated data binds the backup id, vault id, date, chunk size, chunk index and a "last chunk" flag, so editing the preamble, reordering, dropping, swapping or truncating anything fails to decrypt.
 - **Nothing readable.** Item ids, types, meta key names and file names are inside the encrypted stream; tests scan the file for vault text.
 - **Device-only data stays behind**: the activity log, its key and intruder photos are never included. Biometric unlock is switched off in a restored vault (it's tied to the old phone).
@@ -143,12 +143,20 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - **Restore is never available from the decoy vault.** Otherwise someone in the decoy could erase the real vault.
 - The backup's strength is the Recovery Kit's 128-bit entropy (stretched with scrypt). A backup made before you generate a new kit still opens with the kit that was current when it was made.
 
+## Sharing
+
+- **Nothing leaves unless you tap Share and confirm.** Every share shows a "Share outside My Wallet?" check first, and the activity log records it (card, document, note, Medical ID, file, or how many photos).
+- **You choose the fields.** The share screen lists each detail as a switch. Sensitive ones (a full card number, masked ID numbers, a health ID) are off or marked with a lock. **A card's CVV and PIN are never offered**, and tests check they can't appear in shared text, even with every switch on. A card goes out as "•••• 4242" unless you choose the full number, and never both.
+- **Files are decrypted only for the share sheet.** A scan, PDF, photo or video is decrypted to a short-lived file in the app's private cache, handed to the system share sheet, and deleted as soon as the sheet closes (and the folder is wiped on lock and at start, as before). Several photos share one after another, so only one decrypted copy exists at a time. A PDF summary is rendered on the phone with the system print engine; its scans are embedded from memory, and the finished PDF is a temporary file deleted after sharing.
+- **What you share is no longer protected.** The app you share with gets a readable copy; My Wallet can't control what happens to it after that, and says so on screen.
+- Internal crypto labels still begin with `hush/` (the app's working name). They're domain-separation strings, never shown, and changing them would break existing vaults and backups.
+
 ## Known limits
 
-- iOS can't block screenshots the way Android's `FLAG_SECURE` does. Hush hides content in the app switcher and protects against screen recording where the OS allows it.
+- iOS can't block screenshots the way Android's `FLAG_SECURE` does. My Wallet hides content in the app switcher and protects against screen recording where the OS allows it.
 - A 6-digit PIN has 1,000,000 combinations. Its strength comes from the device-bound key and the on-device lockouts, not the PIN alone.
-- iOS doesn't let apps set an expiry on clipboard items, and pauses timers in the background. If you copy a number and leave Hush, it's cleared the next time you return (or after a minute in Hush). Avoid copying while Universal Clipboard is on.
-- Hush can't stop other apps or the OS from keeping their own copies (e.g. a photo shared in a chat, or iCloud Photos copies on other devices). Removing the original from this phone's gallery also removes it from iCloud Photos if that's on.
-- Hush can't fill passwords into other apps yet (iOS Password AutoFill needs a separate app extension, planned for later). Copy and paste uses the auto-clearing clipboard.
+- iOS doesn't let apps set an expiry on clipboard items, and pauses timers in the background. If you copy a number and leave My Wallet, it's cleared the next time you return (or after a minute in My Wallet). Avoid copying while Universal Clipboard is on.
+- My Wallet can't stop other apps or the OS from keeping their own copies (e.g. a photo shared in a chat, or iCloud Photos copies on other devices). Removing the original from this phone's gallery also removes it from iCloud Photos if that's on.
+- My Wallet can't fill passwords into other apps yet (iOS Password AutoFill needs a separate app extension, planned for later). Copy and paste uses the auto-clearing clipboard.
 - A decoy vault protects against someone watching you unlock, not against forensic analysis: storage shows that two vaults exist (their contents stay encrypted).
 - The lockout timer uses the device clock. Changing the clock could shorten a lockout, but it doesn't help with offline attacks, because those also need the device secret.

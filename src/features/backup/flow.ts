@@ -20,7 +20,7 @@ import type { ByteSource } from './format';
 
 export class BackupInterruptedError extends Error {
   constructor() {
-    super('Hush locked during the backup');
+    super('My Wallet locked during the backup');
     this.name = 'BackupInterruptedError';
   }
 }
@@ -35,7 +35,7 @@ export async function backupSizeEstimate(): Promise<number> {
   return estimateBackup(db, await getMediaStore(session.vaultId), session.vaultId);
 }
 
-/** Writes the open vault into a .hush file and hands it to the share sheet. */
+/** Writes the open vault into a .mywallet file and hands it to the share sheet. */
 export async function makeBackup(
   onProgress: (fraction: number) => void,
 ): Promise<BackupSummary & { name: string; at: number }> {
@@ -59,7 +59,7 @@ export async function makeBackup(
       onProgress,
       sink: {
         async write(bytes) {
-          // If Hush locks mid-way, stop: the keys are gone and the file would be incomplete.
+          // If My Wallet locks mid-way, stop: the keys are gone and the file would be incomplete.
           if (useSession.getState().lockEpoch !== epoch) throw new BackupInterruptedError();
           await out.sink.write(bytes);
         },

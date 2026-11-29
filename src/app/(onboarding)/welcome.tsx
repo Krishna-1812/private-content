@@ -13,7 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { HushMark } from '@/components/brand/HushLogo';
+import { BrandMark } from '@/components/brand/BrandLogo';
 import { AuroraBackground, Button, FadeIn, GradientIcon, Text } from '@/components/ui';
 import { CATEGORY_LIST } from '@/features/vault/categories';
 import { useOnboarding } from '@/features/security/onboarding';
@@ -25,7 +25,7 @@ const PROMISES: { icon: LucideIcon; gradient: GradientName; n: 1 | 2 | 3 }[] = [
   { icon: CloudOff, gradient: 'bank', n: 3 },
 ];
 
-/** The Hush mark with category icons slowly orbiting around it. */
+/** The My Wallet mark with category icons slowly orbiting around it. */
 function Orbit() {
   const reduceMotion = useReducedMotion();
   const spin = useSharedValue(0);
@@ -65,7 +65,7 @@ function Orbit() {
       </Animated.View>
       <Animated.View style={bob}>
         <View style={styles.markGlow}>
-          <HushMark size={92} />
+          <BrandMark size={92} />
         </View>
       </Animated.View>
     </View>

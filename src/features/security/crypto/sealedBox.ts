@@ -8,7 +8,7 @@ import { randomBytes } from './random';
 /**
  * Public-key "sealed box" (X25519 + HKDF + AES-256-GCM).
  *
- * Lets Hush record things while the vault is LOCKED — failed PIN attempts,
+ * Lets My Wallet record things while the vault is LOCKED — failed PIN attempts,
  * intruder photos — that only the unlocked vault can read: anyone can seal
  * to the public key, only the private key (kept encrypted inside the vault)
  * opens it.

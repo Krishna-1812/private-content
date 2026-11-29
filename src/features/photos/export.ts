@@ -1,5 +1,4 @@
 import * as MediaLibrary from 'expo-media-library/legacy';
-import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
 import { getMediaStore } from '@/features/media/mediaStore';
@@ -65,18 +64,4 @@ export async function saveToLibrary(
     }
   }
   return { saved, failed, denied: false };
-}
-
-export const canShare = () => Platform.OS !== 'web';
-
-/** Opens the share sheet for one item. The decrypted copy is deleted afterwards. */
-export async function shareOne(photo: PhotoItem): Promise<void> {
-  const uri = await decryptOriginal(photo);
-  try {
-    await withAutoLockSuspended(() =>
-      Sharing.shareAsync(uri, { mimeType: photo.data.original.mime, dialogTitle: exportName(photo.data) }),
-    );
-  } finally {
-    releaseTempFile(uri);
-  }
 }

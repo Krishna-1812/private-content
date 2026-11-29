@@ -25,7 +25,7 @@ export async function openSource(uri: string): Promise<SequentialReader> {
 }
 
 /**
- * True for files in Hush's own cache or temp folder (safe for us to delete).
+ * True for files in My Wallet's own cache or temp folder (safe for us to delete).
  * Never true for a file elsewhere, e.g. an original picked from Files.
  */
 function isOwnCacheFile(uri: string): boolean {

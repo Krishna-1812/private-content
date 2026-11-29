@@ -50,7 +50,7 @@ function Player({ uri, width, height }: { uri: string; width: number; height: nu
 
 /**
  * A video in the viewer: poster first; on Play it's decrypted to a temporary
- * file, which is deleted as soon as you swipe away, close, or Hush locks.
+ * file, which is deleted as soon as you swipe away, close, or My Wallet locks.
  */
 interface VideoPageProps {
   photo: PhotoItem;

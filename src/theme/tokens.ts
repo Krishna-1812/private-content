@@ -1,5 +1,5 @@
 /**
- * Hush design tokens — "Soft Light · Sky & Mint".
+ * My Wallet design tokens — "Soft Light · Sky & Mint".
  * Morning sky through frosted glass: calm, bright, trustworthy, premium.
  */
 

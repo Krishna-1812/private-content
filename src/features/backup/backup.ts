@@ -63,7 +63,7 @@ export async function estimateBackup(db: VaultDb, media: MediaStore, vaultId: st
 
 /**
  * Writes the open vault — header, records, preferences and every encrypted
- * file — into `sink` as one .hush backup.
+ * file — into `sink` as one .mywallet backup.
  */
 export async function writeBackup(opts: {
   session: VaultSession;

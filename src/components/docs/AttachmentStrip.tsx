@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { FileText, ImagePlus, Paperclip, ScanLine, X, type LucideIcon } from 'lucide-react-native';
+import { FileText, ImagePlus, Paperclip, ScanLine, Share2, X, type LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
@@ -20,11 +20,13 @@ function Tile({
   label,
   onPress,
   onRemove,
+  onShare,
 }: {
   a: DocAttachment;
   label: string;
   onPress?: () => void;
   onRemove?: () => void;
+  onShare?: () => void;
 }) {
   const { t } = useTranslation();
   const { uri } = usePhotoUri(a.kind === 'image' ? attachmentAsPhoto(a) : undefined, 'thumb');
@@ -47,6 +49,17 @@ function Tile({
           <Text style={styles.labelText}>{label}</Text>
         </View>
       </PressableScale>
+      {onShare && !onRemove && (
+        <PressableScale
+          onPress={onShare}
+          scaleTo={0.85}
+          hitSlop={8}
+          accessibilityLabel={t('share.shareFile', { name: label })}
+          style={styles.share}
+        >
+          <Share2 size={14} color={colors.accentDeep} strokeWidth={2.5} />
+        </PressableScale>
+      )}
       {onRemove && (
         <PressableScale
           onPress={onRemove}
@@ -106,6 +119,7 @@ export function AttachmentStrip({
   onAdd,
   onRemove,
   onOpen,
+  onShare,
   nextScanLabel,
 }: {
   attachments: DocAttachment[];
@@ -113,20 +127,26 @@ export function AttachmentStrip({
   onAdd?: (kind: AddKind) => void;
   onRemove?: (a: DocAttachment) => void;
   onOpen?: (a: DocAttachment) => void;
+  /** Shows a share button on each file. */
+  onShare?: (a: DocAttachment, label: string) => void;
   nextScanLabel?: string;
 }) {
   const { t } = useTranslation();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-      {attachments.map((a) => (
-        <Tile
-          key={a.id}
-          a={a}
-          label={attachmentLabel(t as never, a, attachments)}
-          onPress={onOpen ? () => onOpen(a) : undefined}
-          onRemove={onRemove ? () => onRemove(a) : undefined}
-        />
-      ))}
+      {attachments.map((a) => {
+        const label = attachmentLabel(t as never, a, attachments);
+        return (
+          <Tile
+            key={a.id}
+            a={a}
+            label={label}
+            onPress={onOpen ? () => onOpen(a) : undefined}
+            onRemove={onRemove ? () => onRemove(a) : undefined}
+            onShare={onShare ? () => onShare(a, label) : undefined}
+          />
+        );
+      })}
       {busy && (
         <View style={[styles.tile, styles.busy]}>
           <ActivityIndicator color={colors.accentDeep} />
@@ -194,6 +214,18 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  share: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: '0 4px 10px rgba(14,42,63,0.18)',
   },
   busy: { alignItems: 'center', justifyContent: 'center', gap: 6 },
   adds: { gap: spacing.sm },

@@ -1,5 +1,5 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, Copy, Hand, Pencil, Phone, RotateCw, Star, Trash2 } from 'lucide-react-native';
+import { ChevronLeft, Copy, Hand, Pencil, Phone, RotateCw, Share2, Star, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -104,6 +104,11 @@ export default function CardDetail() {
               accessibilityLabel={item.favorite ? t('cards.unfavorite') : t('cards.favorite')}
               color={item.favorite ? '#F2A93B' : undefined}
               onPress={() => void toggleFavorite()}
+            />
+            <IconButton
+              icon={Share2}
+              accessibilityLabel={t('common.share')}
+              onPress={() => router.push({ pathname: '/share', params: { id: item.id } })}
             />
             <IconButton
               icon={Pencil}

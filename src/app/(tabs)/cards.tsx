@@ -33,7 +33,7 @@ import { colors, layout, spacing } from '@/theme';
 const DEMO: { theme: CardThemeName; bank: string; last4: string; network: string; kind: string }[] = [
   { theme: 'aurora', bank: 'Northwind', last4: '8821', network: 'mastercard', kind: 'Credit' },
   { theme: 'mint', bank: 'Evergreen', last4: '3307', network: 'rupay', kind: 'Debit' },
-  { theme: 'sky', bank: 'Hush Bank', last4: '4291', network: 'visa', kind: 'Credit' },
+  { theme: 'sky', bank: 'Aurora Bank', last4: '4291', network: 'visa', kind: 'Credit' },
 ];
 
 /** A softly breathing fanned stack of sample cards. */

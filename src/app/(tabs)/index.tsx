@@ -12,7 +12,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { HushMark } from '@/components/brand/HushLogo';
+import { BrandMark } from '@/components/brand/BrandLogo';
 import { CategoryTile } from '@/components/home/CategoryTile';
 import { QuickActions } from '@/components/home/QuickActions';
 import { VaultStatusHero } from '@/components/home/VaultStatusHero';
@@ -127,7 +127,7 @@ export default function HomeScreen() {
       <FadeIn index={0}>
         <View style={styles.topBar}>
           <View style={styles.brand}>
-            <HushMark size={38} />
+            <BrandMark size={38} />
             <View>
               <Text variant="caption" tone="muted">
                 {t(greetingKey)}

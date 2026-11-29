@@ -1,7 +1,7 @@
 import { utf8 } from '@/features/security/crypto/bytes';
 
 /**
- * Hush encrypted file format (".hsf") — used for every photo, thumbnail and,
+ * My Wallet encrypted file format (".hsf") — used for every photo, thumbnail and,
  * later, video. Large files are split into chunks so they never have to fit
  * in memory, and each chunk is sealed on its own with AES-256-GCM.
  *
@@ -46,7 +46,7 @@ export function encodeHeader(chunkSize: number): Uint8Array {
 
 export function parseHeader(h: Uint8Array): { chunkSize: number } {
   if (h.length < HEADER_LENGTH || MAGIC.some((b, i) => h[i] !== b))
-    throw new MediaFormatError('Not a Hush file');
+    throw new MediaFormatError('Not a My Wallet file');
   if (h[4] !== FORMAT_VERSION) throw new MediaFormatError('Unsupported file version');
   const chunkSize = new DataView(h.buffer, h.byteOffset, h.byteLength).getUint32(8, false);
   if (chunkSize <= 0 || chunkSize > MAX_CHUNK_SIZE) throw new MediaFormatError('Invalid chunk size');

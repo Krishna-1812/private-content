@@ -31,7 +31,7 @@ export async function stretchPin(pin: string, salt: Uint8Array, params: ScryptPa
   });
 }
 
-/** HKDF-SHA256 with a Hush-namespaced `info` label. */
+/** HKDF-SHA256 with a My Wallet-namespaced `info` label. */
 export function deriveKey(ikm: Uint8Array, info: string, salt?: Uint8Array, length = 32): Uint8Array {
   return hkdf(sha256, ikm, salt, utf8.encode(`hush/${info}`), length);
 }

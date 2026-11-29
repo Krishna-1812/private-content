@@ -14,7 +14,7 @@ export interface IntruderCameraHandle {
 
 /**
  * An invisible front camera on the lock screen. The photo is sealed with the
- * vault's public log key straight away, so it can be stored while Hush is
+ * vault's public log key straight away, so it can be stored while My Wallet is
  * locked and only seen by you after unlocking. The temporary file is deleted.
  */
 export function IntruderCamera({ ref }: { ref: Ref<IntruderCameraHandle> }) {

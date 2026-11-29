@@ -46,6 +46,19 @@ export async function decryptToTempFile(
   return file.uri;
 }
 
+/**
+ * Moves a file made elsewhere in the cache (e.g. a printed PDF) into the
+ * temp area under a friendly name, so it's released and swept like the rest.
+ */
+export async function adoptTempFile(uri: string, fileName: string): Promise<string> {
+  if (Platform.OS === 'web') return uri;
+  const dir = new Directory(Paths.cache, TEMP_DIR, randomId());
+  dir.create({ intermediates: true, idempotent: true });
+  const file = new File(uri);
+  await file.move(new File(dir, safeFileName(fileName)));
+  return file.uri;
+}
+
 /** Deletes one temporary copy straight away. */
 export function releaseTempFile(uri: string | null | undefined) {
   if (!uri) return;

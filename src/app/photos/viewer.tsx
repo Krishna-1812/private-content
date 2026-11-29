@@ -39,7 +39,6 @@ import { useMediaActions } from '@/components/photos/useMediaActions';
 import { VideoPage } from '@/components/photos/VideoPage';
 import { ZoomableImage } from '@/components/photos/ZoomableImage';
 import { PressableScale, Text, toast } from '@/components/ui';
-import { canShare } from '@/features/photos/export';
 import { setFavorite, updateAlbum } from '@/features/photos/library';
 import {
   formatBytes,
@@ -310,19 +309,16 @@ export default function ViewerScreen() {
                 active={!!current.favorite}
                 activeColor="#FF6B8B"
               />
-              {canShare() ? (
-                <ChromeButton
-                  icon={Share2}
-                  label={t('photos.viewer.share')}
-                  onPress={() => actions.share(current)}
-                />
-              ) : (
-                <ChromeButton
-                  icon={Download}
-                  label={Platform.OS === 'web' ? t('photos.select.download') : t('photos.viewer.save')}
-                  onPress={() => actions.save([current])}
-                />
-              )}
+              <ChromeButton
+                icon={Share2}
+                label={t('photos.viewer.share')}
+                onPress={() => actions.share([current])}
+              />
+              <ChromeButton
+                icon={Download}
+                label={Platform.OS === 'web' ? t('photos.select.download') : t('photos.viewer.save')}
+                onPress={() => actions.save([current])}
+              />
               <ChromeButton
                 icon={Info}
                 label={t('photos.viewer.info')}

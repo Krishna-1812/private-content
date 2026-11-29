@@ -14,7 +14,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { HushMark } from '@/components/brand/HushLogo';
+import { BrandMark } from '@/components/brand/BrandLogo';
 import { FadeIn, GlassCard, ListRow, Screen, Text } from '@/components/ui';
 import { useSession } from '@/features/security/session';
 import { useBiometricLabel } from '@/features/security/useBiometricLabel';
@@ -129,7 +129,7 @@ export default function SettingsScreen() {
       </Group>
 
       <FadeIn index={5} style={styles.footer}>
-        <HushMark size={44} />
+        <BrandMark size={44} />
         <Text variant="bodyStrong">{t('common.appName')}</Text>
         <Text variant="caption" tone="muted" align="center">
           {t('settings.footer')}

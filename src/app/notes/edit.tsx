@@ -7,6 +7,7 @@ import {
   ListChecks,
   Pin,
   Plus,
+  Share2,
   Square,
   SquareCheck,
   Trash2,
@@ -88,7 +89,7 @@ export default function NoteEditor() {
     return () => clearTimeout(timer);
   }, [draft]);
 
-  // Save whatever is left if the screen goes away (e.g. Hush locks).
+  // Save whatever is left if the screen goes away (e.g. My Wallet locks).
   useEffect(
     () => () => {
       void flush();
@@ -119,6 +120,15 @@ export default function NoteEditor() {
     setPinned(next);
     await flush();
     if (saved.current) saved.current = (await setNotePinned(saved.current, next)) as NoteItem;
+  };
+
+  // Save first, so the share screen sees exactly what's on screen.
+  const share = async () => {
+    dirty.current = true;
+    await flush();
+    if (saved.current && !isEmptyNote(draftRef.current))
+      router.push({ pathname: '/share', params: { id: saved.current.id } });
+    else toast(t('share.nothing'));
   };
 
   const remove = async () => {
@@ -178,6 +188,7 @@ export default function NoteEditor() {
             accessibilityLabel={draft.kind === 'text' ? t('notes.toChecklist') : t('notes.toText')}
             onPress={() => update((d) => convertNote(d, d.kind === 'text' ? 'checklist' : 'text', randomId))}
           />
+          <IconButton icon={Share2} accessibilityLabel={t('common.share')} onPress={() => void share()} />
           <IconButton
             icon={Trash2}
             accessibilityLabel={t('common.delete')}

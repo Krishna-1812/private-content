@@ -188,7 +188,7 @@ export function CardSurface({
 export function PaymentCardArt({
   width,
   theme = 'sky',
-  bankName = 'Hush Bank',
+  bankName = 'Aurora Bank',
   holder = 'YOUR NAME',
   number,
   last4 = '0000',

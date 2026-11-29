@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppState, Platform, StyleSheet, View, type AppStateStatus } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
-import { HushMark } from '@/components/brand/HushLogo';
+import { BrandMark } from '@/components/brand/BrandLogo';
 import { Text } from '@/components/ui';
 import { colors, spacing } from '@/theme';
 
@@ -27,7 +27,7 @@ function ScreenCaptureGuard() {
 
 /**
  * Watches the app lifecycle:
- *  • shows a branded privacy shield whenever Hush isn't in the foreground,
+ *  • shows a branded privacy shield whenever My Wallet isn't in the foreground,
  *  • locks the vault according to the auto-lock preference.
  */
 export function SecurityGate() {
@@ -74,9 +74,9 @@ export function SecurityGate() {
         >
           <BlurView intensity={90} tint="light" style={StyleSheet.absoluteFill} />
           <View style={[StyleSheet.absoluteFill, styles.center]}>
-            <HushMark size={84} />
+            <BrandMark size={84} />
             <Text variant="headline" style={styles.title}>
-              Hush
+              My Wallet
             </Text>
           </View>
         </Animated.View>

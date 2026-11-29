@@ -150,6 +150,8 @@ export default function ActivityScreen() {
     if (e.type === 'export') {
       if (e.detail === 'bank') return t('stealth.detail_exportBank');
       if (e.detail === 'backup') return t('stealth.detail_exportBackup');
+      if (e.detail.startsWith('share:'))
+        return t(`stealth.detail_share_${e.detail.slice(6)}` as 'stealth.detail_share_doc');
       return t('stealth.detail_exportMedia', { count });
     }
     return null;

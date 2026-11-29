@@ -15,8 +15,8 @@ import {
 import { withAutoLockSuspended } from '@/features/security/session';
 import { colors, fonts, radii, shadows, spacing } from '@/theme';
 
-const IMAGES: Record<AppIconName | 'Hush', number> = {
-  Hush: require('../../../assets/icon.png'),
+const IMAGES: Record<AppIconName | 'Default', number> = {
+  Default: require('../../../assets/icon.png'),
   Calculator: require('../../../assets/icons/calculator.png'),
   Notes: require('../../../assets/icons/notes.png'),
   Weather: require('../../../assets/icons/weather.png'),
@@ -53,7 +53,7 @@ export default function AppIconScreen() {
 
       <FadeIn index={2} style={styles.grid}>
         {OPTIONS.map((name) => {
-          const key = name ?? 'Hush';
+          const key = name ?? 'Default';
           const selected = current === name;
           return (
             <PressableScale

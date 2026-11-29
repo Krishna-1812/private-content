@@ -143,7 +143,7 @@ export function attachmentAsPhoto(a: DocAttachment): PhotoItem {
 
 /**
  * Opens a PDF in the system viewer (Quick Look on iPhone). It needs a real
- * file, so a decrypted copy is made in Hush's private cache; the caller
+ * file, so a decrypted copy is made in My Wallet's private cache; the caller
  * releases it when the screen closes, and it's wiped on lock regardless.
  */
 export async function openPdf(a: DocAttachment): Promise<string> {

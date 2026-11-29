@@ -29,7 +29,6 @@ import {
   PressableScale,
   Text,
 } from '@/components/ui';
-import { canShare } from '@/features/photos/export';
 import {
   formatBytes,
   isSmartAlbum,
@@ -190,19 +189,18 @@ export default function AlbumScreen() {
           label: album ? t('photos.select.moveTo') : t('photos.select.addTo'),
           onPress: () => actions.album(selected),
         },
-        n === 1 && canShare()
-          ? {
-              key: 'share',
-              icon: Share2,
-              label: t('photos.select.share'),
-              onPress: () => actions.share(selected[0]!),
-            }
-          : {
-              key: 'save',
-              icon: Download,
-              label: Platform.OS === 'web' ? t('photos.select.download') : t('photos.select.save'),
-              onPress: () => actions.save(selected),
-            },
+        {
+          key: 'share',
+          icon: Share2,
+          label: t('photos.select.share'),
+          onPress: () => actions.share(selected),
+        },
+        {
+          key: 'save',
+          icon: Download,
+          label: Platform.OS === 'web' ? t('photos.select.download') : t('photos.select.save'),
+          onPress: () => actions.save(selected),
+        },
         {
           key: 'delete',
           icon: Trash2,

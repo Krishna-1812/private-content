@@ -181,7 +181,7 @@ describe('trash, videos and stats', () => {
     const base = photo('a', new Date(2026, 0, 2, 3, 4, 5).getTime()).data;
     expect(exportName({ ...base, name: 'IMG_1.HEIC' })).toBe('IMG_1.HEIC');
     expect(exportName({ ...base, name: '../../etc/passwd' })).toBe('etcpasswd.jpg');
-    expect(exportName(base)).toBe('Hush-20260102-030405.jpg');
+    expect(exportName(base)).toBe('MyWallet-20260102-030405.jpg');
     expect(extensionFor('video/quicktime')).toBe('mov');
   });
 });

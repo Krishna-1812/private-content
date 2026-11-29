@@ -1,4 +1,4 @@
-# Launching Hush ("My Wallet")
+# Launching My Wallet
 
 A step-by-step guide from this repo to **TestFlight** and the **App Store**, plus **Google Play**. You run these steps yourself, because they need your Apple and Google accounts. Store text and images are in [`store/LISTING.md`](store/LISTING.md).
 
@@ -14,7 +14,7 @@ A step-by-step guide from this repo to **TestFlight** and the **App Store**, plu
 ## 1. Create the app in App Store Connect
 
 1. [appstoreconnect.apple.com](https://appstoreconnect.apple.com) → **Apps** → **+** → **New App**.
-2. Platform **iOS** · Name **My Wallet** (if it's taken, try *My Wallet: Private Vault*) · Primary language **English** · Bundle ID **app.hush.vault** (if it isn't in the list yet, run step 2 first — EAS registers it) · SKU `hush-vault`.
+2. Platform **iOS** · Name **My Wallet** (if it's taken, try *My Wallet: Private Vault*) · Primary language **English** · Bundle ID **com.mywallet.vault** (if it isn't in the list yet, run step 2 first — EAS registers it) · SKU `my-wallet`.
 3. Note the **Apple ID** number shown under *App Information* — EAS may ask for it.
 
 ## 2. Build for the App Store
@@ -37,7 +37,7 @@ npx eas-cli@latest submit --platform ios --latest
 
 After Apple finishes processing (often 10–30 min), open **TestFlight** in App Store Connect:
 
-- **Export compliance.** `app.json` declares that Hush uses non-exempt encryption (`ios.config.usesNonExemptEncryption: true`), because protecting data with encryption is its main purpose. App Store Connect then asks follow-up questions. Hush uses only standard, published algorithms (AES-256-GCM, scrypt, HKDF-SHA-256, X25519) — nothing proprietary. Depending on your answers and where you distribute (for example France), Apple may ask you to upload documentation. This is not legal advice: read Apple's *Complying with Encryption Export Regulations* and, if in doubt, ask a professional. Once Apple approves your compliance answers it gives you a code that can be added to `app.json` so future builds don't ask again.
+- **Export compliance.** `app.json` declares that My Wallet uses non-exempt encryption (`ios.config.usesNonExemptEncryption: true`), because protecting data with encryption is its main purpose. App Store Connect then asks follow-up questions. My Wallet uses only standard, published algorithms (AES-256-GCM, scrypt, HKDF-SHA-256, X25519) — nothing proprietary. Depending on your answers and where you distribute (for example France), Apple may ask you to upload documentation. This is not legal advice: read Apple's *Complying with Encryption Export Regulations* and, if in doubt, ask a professional. Once Apple approves your compliance answers it gives you a code that can be added to `app.json` so future builds don't ask again.
 - Add yourself under **Internal Testing**, install the **TestFlight** app on your iPhone and open the invite.
 
 ## 4. Submit for review

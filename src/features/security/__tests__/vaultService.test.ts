@@ -85,17 +85,17 @@ describe('VaultService', () => {
   it('unlocks with biometrics when enabled, and not when disabled', async () => {
     const { service, session } = await setupVault(true);
     expect((await service.getPrefs()).biometricsEnabled).toBe(true);
-    const s = await service.unlockWithBiometrics('Unlock Hush');
+    const s = await service.unlockWithBiometrics('Unlock My Wallet');
     expect(s && bytesEqual(s.vaultKey, session.vaultKey)).toBe(true);
 
     await service.setBiometrics(session, false);
-    expect(await service.unlockWithBiometrics('Unlock Hush')).toBeNull();
+    expect(await service.unlockWithBiometrics('Unlock My Wallet')).toBeNull();
   });
 
   it('turns biometrics off if the Keychain item was invalidated', async () => {
     const { service, kv } = await setupVault(true);
     await kv.remove(KV_KEYS.biometricVaultKey); // simulates "new face enrolled"
-    expect(await service.unlockWithBiometrics('Unlock Hush')).toBeNull();
+    expect(await service.unlockWithBiometrics('Unlock My Wallet')).toBeNull();
     expect((await service.getPrefs()).biometricsEnabled).toBe(false);
   });
 

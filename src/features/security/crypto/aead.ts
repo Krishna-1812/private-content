@@ -4,7 +4,7 @@ import { concatBytes, utf8 } from './bytes';
 import { randomBytes } from './random';
 
 /**
- * Sealed box format (all Hush ciphertexts):
+ * Sealed box format (all My Wallet ciphertexts):
  *
  *   [ version: 1 byte = 0x01 ][ nonce: 12 bytes ][ AES-256-GCM ciphertext ‖ 16-byte tag ]
  *

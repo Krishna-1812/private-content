@@ -64,7 +64,7 @@ export default function RootLayout() {
           <Stack.Screen name="(onboarding)" options={{ animation: 'fade' }} />
         </Stack.Protected>
 
-        {/* Restore a .hush backup: on a new phone, or over the open vault. */}
+        {/* Restore a .mywallet backup: on a new phone, or over the open vault. */}
         <Stack.Protected guard={status === 'needsSetup' || status === 'unlocked'}>
           <Stack.Screen name="restore" options={{ gestureEnabled: false }} />
         </Stack.Protected>
@@ -160,6 +160,7 @@ export default function RootLayout() {
             options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
           />
           <Stack.Screen name="bank/share" />
+          <Stack.Screen name="share" />
           <Stack.Screen name="search" options={{ animation: 'fade' }} />
           <Stack.Screen name="notes/index" />
           <Stack.Screen

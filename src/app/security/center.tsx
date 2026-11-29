@@ -199,7 +199,7 @@ export default function SecurityCenter() {
               icon={Smartphone}
               gradient="cards"
               title={t('stealth.iconRow')}
-              value={t(`stealth.icon_${icon ?? 'Hush'}`)}
+              value={t(`stealth.icon_${icon ?? 'Default'}`)}
               onPress={() => router.push('/security/icon')}
             />
             <ListRow

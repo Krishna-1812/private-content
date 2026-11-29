@@ -1,6 +1,6 @@
-# Hush — Product & Build Plan
+# My Wallet — Product & Build Plan
 
-> **Hush** — *your private life, beautifully kept.*
+> **My Wallet** — *your private life, beautifully kept.*
 > One calm, gorgeous, encrypted vault for your cards, private photos, IDs, passwords, bank details, notes and emergency info. Opens with Face ID in under two seconds. Offline by default.
 
 See [`RESEARCH.md`](./RESEARCH.md) for the research behind this plan.
@@ -11,10 +11,10 @@ See [`RESEARCH.md`](./RESEARCH.md) for the research behind this plan.
 
 | Topic | Decision |
 |---|---|
-| Name | **Hush** |
+| Name | **My Wallet** |
 | Platforms | iOS + Android, **phones only** (iPhone is the primary test device) |
 | Tech | **Expo (SDK 58) / React Native**, TypeScript, Expo Router |
-| Storage | **On-device, encrypted** + user-owned **encrypted backup file** (`.hush`) |
+| Storage | **On-device, encrypted** + user-owned **encrypted backup file** (`.mywallet`) |
 | Forgotten PIN | **Recovery Kit** — a secret recovery key (words + QR) generated at setup |
 | Unlock | **6-digit PIN + Face ID / fingerprint** |
 | Market | **Global, with India templates** (Aadhaar, PAN, Voter ID, UPI, IFSC, RuPay…) |
@@ -74,13 +74,13 @@ See [`RESEARCH.md`](./RESEARCH.md) for the research behind this plan.
 
 ### 🛡️ Security Center & Stealth
 - **Decoy vault**: second PIN opens a fully functional, separate fake vault.
-- **Disguised icon**: Calculator, Notes and Weather (the icon changes; the name under it stays "Hush").
+- **Disguised icon**: Calculator, Notes and Weather (the icon changes; the name under it stays "My Wallet").
 - **Intruder selfie** after N wrong attempts, shown on next successful unlock with time & attempts.
 - Screenshot/recording protection, app-switcher blur, auto-lock timer, escalating lockouts, optional wipe after N failures.
 - Security score & checklist (backup age, Recovery Kit verified, weak passwords, expiring docs).
 
 ### 💾 Backup & Restore
-- Export a single encrypted `.hush` file via the share sheet (Files / iCloud Drive / Google Drive / AirDrop / USB).
+- Export a single encrypted `.mywallet` file via the share sheet (Files / iCloud Drive / Google Drive / AirDrop / USB).
 - Restore on a new phone with the **Recovery Kit**.
 - Backup reminders ("Last backup 34 days ago").
 
@@ -157,12 +157,12 @@ See [`RESEARCH.md`](./RESEARCH.md) for the research behind this plan.
 
 Each phase ends with: working code on the branch, tests/typecheck/lint passing, screenshots, and a written summary. **We stop after each phase and continue only on approval.**
 
-### Phase 1 — Foundation & the Hush design system
+### Phase 1 — Foundation & the My Wallet design system
 - Expo SDK 58 project, TypeScript strict, Expo Router, path aliases, lint, Jest, CI workflow.
 - Design tokens (colour, type, spacing, radii, shadows, motion), fonts, i18n setup.
 - Component library: aurora background, glass card, buttons, icon buttons, chips, inputs, section headers, category tiles, empty states, floating glass tab bar, add-sheet.
 - App shell: Home dashboard, Cards, Photos, Settings tabs, "+" add menu, category screens with beautiful empty states, Design Kit screen.
-- Hush app icon & splash. EAS config. **Testable in Expo Go.**
+- My Wallet app icon & splash. EAS config. **Testable in Expo Go.**
 
 ### Phase 2 — Security core: encryption, onboarding, lock
 - Crypto engine (vault key, PIN/biometric/recovery wrapping, AES-GCM records) with tests.
@@ -204,16 +204,22 @@ Each phase ends with: working code on the branch, tests/typecheck/lint passing, 
 - Security score & checklist, activity log, optional wipe-after-N, discreet reminders.
 
 ### Phase 10 — Backup, restore, polish & launch prep ✅
-- Encrypted `.hush` backup export/import, restore with Recovery Kit, backup reminders.
+- Encrypted `.mywallet` backup export/import, restore with Recovery Kit, backup reminders.
 - Accessibility (Dynamic Type, VoiceOver), performance, final icon/splash, settings polish.
 - App Store / Play listing assets, privacy policy, production build → **TestFlight**.
 
 ---
 
+### After the plan — My Wallet ✅
+
+- Renamed to **My Wallet** everywhere (name under the icon, every screen, permissions, store listing, privacy policy, docs). App ID `com.mywallet.vault`; backups are `.mywallet` files (old `.hush` backups still restore).
+- New logo: a white wallet with two cards tucked in and a keyhole clasp, on the sky→mint squircle. App icon, Android adaptive + monochrome icons, splash and favicon regenerated.
+- Share on everything: photos and videos (one or many), every scan and PDF, IDs & documents (as text, a tidy PDF with the scans, or the original files), cards (no CVV/PIN, ever), notes and Medical IDs.
+
 ## 7. How you'll test on your iPhone
 
 - **Phase 1**: install **Expo Go** from the App Store; run the dev server and scan the QR code.
-- **Phase 2 onward** (Face ID, Keychain biometrics, native modules): an **EAS development build** — a private build of Hush installed on your iPhone, signed with your Apple Developer account. Step-by-step instructions come with Phase 2.
+- **Phase 2 onward** (Face ID, Keychain biometrics, native modules): an **EAS development build** — a private build of My Wallet installed on your iPhone, signed with your Apple Developer account. Step-by-step instructions come with Phase 2.
 - **Phase 10**: TestFlight build, then App Store.
 
 ---

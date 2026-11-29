@@ -8,7 +8,7 @@ export type DeleteOriginalsResult = 'deleted' | 'cancelled' | 'denied' | 'limite
 export const canDeleteOriginals = () => Platform.OS === 'ios' || Platform.OS === 'android';
 
 /**
- * Removes the originals of photos that are now safely encrypted in Hush.
+ * Removes the originals of photos that are now safely encrypted in My Wallet.
  * The OS shows its own confirmation; on iPhone the photos then sit in
  * "Recently Deleted" for 30 days.
  */
@@ -22,7 +22,7 @@ export async function deleteOriginals(assetIds: string[]): Promise<DeleteOrigina
       const ok = await MediaLibrary.deleteAssetsAsync(assetIds);
       return ok ? 'deleted' : 'cancelled';
     } catch (e) {
-      // With "Limited access" the photos may be outside what Hush may touch.
+      // With "Limited access" the photos may be outside what My Wallet may touch.
       if (perm.accessPrivileges === 'limited') return 'limited';
       const msg = e instanceof Error ? e.message.toLowerCase() : '';
       return msg.includes('cancel') || msg.includes('denied') || msg.includes('3072')

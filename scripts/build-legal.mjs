@@ -67,7 +67,7 @@ writeFileSync(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy Policy · Hush (My Wallet)</title>
+<title>Privacy Policy · My Wallet</title>
 <style>
   :root { color-scheme: light; }
   body { margin: 0; background: linear-gradient(160deg, #EAF6FF, #E3FAF1) fixed; color: #0E2A3F;

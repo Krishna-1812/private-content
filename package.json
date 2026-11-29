@@ -1,5 +1,5 @@
 {
-  "name": "hush",
+  "name": "my-wallet",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {

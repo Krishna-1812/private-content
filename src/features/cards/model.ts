@@ -8,7 +8,7 @@ export const CARD_ITEM_TYPE = 'card';
 export const CARD_KINDS = ['credit', 'debit', 'prepaid', 'forex', 'other'] as const;
 export type CardKind = (typeof CARD_KINDS)[number];
 
-/** Everything Hush stores for a card. Lives only inside encrypted vault items. */
+/** Everything My Wallet stores for a card. Lives only inside encrypted vault items. */
 export interface CardData {
   kind: CardKind;
   number: string; // digits only

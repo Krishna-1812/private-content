@@ -222,7 +222,12 @@ export default function DocsScreen() {
                   </Text>
                   <View style={styles.list}>
                     {inGroup.map((d) => (
-                      <DocRow key={d.id} doc={d} onPress={() => open(d.id)} />
+                      <DocRow
+                        key={d.id}
+                        doc={d}
+                        onPress={() => open(d.id)}
+                        onShare={() => router.push({ pathname: '/share', params: { id: d.id } })}
+                      />
                     ))}
                   </View>
                 </FadeIn>

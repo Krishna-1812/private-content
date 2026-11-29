@@ -1,28 +1,28 @@
-# Hush
+# My Wallet
 
 **Your private life, beautifully kept.**
 
-Hush is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your cards, private photos, IDs, passwords, bank details, notes and emergency info in one place. It opens with Face ID in under two seconds, and it's offline by default.
+My Wallet is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your cards, private photos, IDs, passwords, bank details, notes and emergency info in one place. It opens with Face ID in under two seconds, and it's offline by default.
 
-![Hush · Phase 10](docs/screens/phase-10.png)
+![My Wallet · Phase 10](docs/screens/phase-10.png)
 
-![Hush · Phase 9](docs/screens/phase-9.png)
+![My Wallet · Phase 9](docs/screens/phase-9.png)
 
-![Hush · Phase 8](docs/screens/phase-8.png)
+![My Wallet · Phase 8](docs/screens/phase-8.png)
 
-![Hush · Phase 7](docs/screens/phase-7.png)
+![My Wallet · Phase 7](docs/screens/phase-7.png)
 
-![Hush · Phase 6](docs/screens/phase-6.png)
+![My Wallet · Phase 6](docs/screens/phase-6.png)
 
-![Hush · Phase 5](docs/screens/phase-5.png)
+![My Wallet · Phase 5](docs/screens/phase-5.png)
 
-![Hush · Phase 4](docs/screens/phase-4.png)
+![My Wallet · Phase 4](docs/screens/phase-4.png)
 
-![Hush · Phase 3](docs/screens/phase-3.png)
+![My Wallet · Phase 3](docs/screens/phase-3.png)
 
-![Hush · Phase 2](docs/screens/phase-2.png)
+![My Wallet · Phase 2](docs/screens/phase-2.png)
 
-![Hush · Phase 1](docs/screens/phase-1.png)
+![My Wallet · Phase 1](docs/screens/phase-1.png)
 
 - 📋 **Plan:** [`docs/PLAN.md`](docs/PLAN.md) covers decisions, features, security architecture and the 10 build phases
 - 🔐 **Security:** [`docs/SECURITY.md`](docs/SECURITY.md) covers the key hierarchy, threat model and what the tests prove
@@ -34,7 +34,7 @@ Hush is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Foundation & Hush design system | ✅ Done |
+| 1 | Foundation & My Wallet design system | ✅ Done |
 | 2 | Security core: encryption, onboarding, PIN + Face ID, Recovery Kit | ✅ Done |
 | 3 | Cards wallet: scan, flip, hold-to-reveal, reminders | ✅ Done |
 | 4 | Private Photos & Videos I | ✅ Done |
@@ -44,6 +44,7 @@ Hush is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your
 | 8 | Notes, Medical & Emergency + smart Home | ✅ Done |
 | 9 | Stealth & Security Center | ✅ Done |
 | 10 | Backup, restore, polish & launch prep | ✅ Done |
+| + | Renamed to **My Wallet**, new wallet logo, Share on everything | ✅ Done |
 
 ## Run it on your iPhone
 
@@ -64,11 +65,11 @@ Hush is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your
    npx expo start --go
    ```
 
-3. Scan the QR code with the iPhone **Camera**. Everything works except Face ID and card scanning, which need the native Hush build (Hush tells you so: it uses your PIN, and you type card details).
+3. Scan the QR code with the iPhone **Camera**. Everything works except Face ID and card scanning, which need the native My Wallet build (My Wallet tells you so: it uses your PIN, and you type card details).
 
-### Option B: the real Hush app on your iPhone (development build, with Face ID)
+### Option B: the real My Wallet app on your iPhone (development build, with Face ID)
 
-This installs a private build of Hush, signed with your Apple Developer account. You only need to do it once. After that, code changes load instantly. You don't need a Mac: Expo builds the app in the cloud.
+This installs a private build of My Wallet, signed with your Apple Developer account. You only need to do it once. After that, code changes load instantly. You don't need a Mac: Expo builds the app in the cloud.
 
 1. Create a free account at [expo.dev](https://expo.dev/signup), then log in from the project folder:
 
@@ -89,14 +90,14 @@ This installs a private build of Hush, signed with your Apple Developer account.
    ```
 
 4. On the iPhone, turn on **Settings → Privacy & Security → Developer Mode**, then restart when asked.
-5. Build Hush. When asked, sign in with your Apple Developer account and let Expo manage the certificates:
+5. Build My Wallet. When asked, sign in with your Apple Developer account and let Expo manage the certificates:
 
    ```bash
    npx eas-cli@latest build --profile development --platform ios
    ```
 
-6. When the build finishes (~10–20 min), scan the QR code it shows with your iPhone camera to install **Hush**.
-7. Start the dev server and open Hush on your phone. It connects automatically (use `--tunnel` if you're on different networks):
+6. When the build finishes (~10–20 min), scan the QR code it shows with your iPhone camera to install **My Wallet**.
+7. Start the dev server and open My Wallet on your phone. It connects automatically (use `--tunnel` if you're on different networks):
 
    ```bash
    npx expo start
@@ -104,21 +105,23 @@ This installs a private build of Hush, signed with your Apple Developer account.
 
 You only need to rebuild (step 5) when a phase adds new native modules. Every phase summary will say so.
 
-> **Phase 10 needs a rebuild** (it changes app config: encryption declaration, privacy manifest, blocked Android permissions). Run step 5 again. Backup, restore and the new screens also work after a plain reload.
+> **The My Wallet update needs a rebuild, and installs as a new app.** The name, icon and app ID changed (`com.mywallet.vault`), so run step 5 again and install from the new QR code. The old "Hush" test app stays on your phone as a separate app with its own data: back it up first (Settings → Encrypted backup) if you want to restore that data into My Wallet, then delete the old app.
 >
-> **Phase 9 needed a rebuild.** It adds alternate app icons (the Calculator, Notes and Weather disguises). Run step 5 again, then reinstall Hush from the new QR code. Everything else in Phase 9 also works after a plain reload.
+> **Phase 10 needed a rebuild** (it changes app config: encryption declaration, privacy manifest, blocked Android permissions). Run step 5 again. Backup, restore and the new screens also work after a plain reload.
 >
-> **Phase 8 needed no rebuild** — restart the dev server and reload Hush.
+> **Phase 9 needed a rebuild.** It adds alternate app icons (the Calculator, Notes and Weather disguises). Run step 5 again, then reinstall My Wallet from the new QR code. Everything else in Phase 9 also works after a plain reload.
 >
-> **Phase 7 needed no rebuild.** It adds no new native modules — just restart the dev server (`npx expo start`) and reload Hush.
+> **Phase 8 needed no rebuild** — restart the dev server and reload My Wallet.
 >
-> **Phase 6 needed a rebuild.** It adds the system document scanner (edge detection and straightening), screen brightness for Show mode and keep-awake. Run step 5 again, then reinstall Hush from the new QR code.
+> **Phase 7 needed no rebuild.** It adds no new native modules — just restart the dev server (`npx expo start`) and reload My Wallet.
 >
-> **Phase 5 needed a rebuild.** It adds video playback and video thumbnails, and turns on the microphone for private video recording. Run step 5 again, then reinstall Hush from the new QR code.
+> **Phase 6 needed a rebuild.** It adds the system document scanner (edge detection and straightening), screen brightness for Show mode and keep-awake. Run step 5 again, then reinstall My Wallet from the new QR code.
 >
-> **Phase 4 needed a rebuild.** It adds the photo picker, image resizing, fast image display and photo-library access (used only to remove originals you move into Hush). Run step 5 again, then reinstall Hush from the new QR code.
+> **Phase 5 needed a rebuild.** It adds video playback and video thumbnails, and turns on the microphone for private video recording. Run step 5 again, then reinstall My Wallet from the new QR code.
 >
-> **Phase 3 needed a rebuild.** It adds the camera, on-device text recognition (card scanning), notifications (reminders) and the clipboard. Run step 5 again, then reinstall Hush from the new QR code.
+> **Phase 4 needed a rebuild.** It adds the photo picker, image resizing, fast image display and photo-library access (used only to remove originals you move into My Wallet). Run step 5 again, then reinstall My Wallet from the new QR code.
+>
+> **Phase 3 needed a rebuild.** It adds the camera, on-device text recognition (card scanning), notifications (reminders) and the clipboard. Run step 5 again, then reinstall My Wallet from the new QR code.
 
 ## Scripts
 
@@ -141,14 +144,14 @@ src/
     (tabs)/            Home · Cards · Photos · Settings
     lock.tsx           Lock screen · recover.tsx / recover-pin.tsx (forgot PIN)
     security/          PIN & Face ID settings, change PIN, Recovery Kit
-    add.tsx            "Add to Hush" sheet
+    add.tsx            "Add to My Wallet" sheet
     category/[id].tsx  Category screens
     design-kit.tsx     Living style guide
   components/
     ui/                Design-system primitives (glass, buttons, tab bar…)
     home/              Home dashboard pieces
     cards/             Card art
-    brand/             Hush logo
+    brand/             My Wallet logo
   features/security/   Crypto engine, vault service, lock/auto-lock, adapters
   features/vault/      Vault domain (categories, encrypted item repository)
   theme/               Design tokens (tokens.ts) and motion presets (motion.ts)

@@ -26,7 +26,7 @@ export function canChangeAppIcon(): boolean {
   }
 }
 
-/** The disguise in use, or null for the normal Hush icon. */
+/** The disguise in use, or null for the normal My Wallet icon. */
 export function currentAppIcon(): AppIconName | null {
   try {
     const name = iconModule()?.getAppIconName() ?? null;
@@ -36,7 +36,7 @@ export function currentAppIcon(): AppIconName | null {
   }
 }
 
-/** The icon in use, kept in sync when it's changed from Hush. */
+/** The icon in use, kept in sync when it's changed from My Wallet. */
 export const useAppIcon = create<{ icon: AppIconName | null }>(() => ({ icon: currentAppIcon() }));
 
 export async function setAppIcon(name: AppIconName | null): Promise<boolean> {

@@ -1,5 +1,5 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, Pencil, Phone, Siren, Trash2 } from 'lucide-react-native';
+import { ChevronLeft, Pencil, Phone, Share2, Siren, Trash2 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -77,6 +77,11 @@ export default function MedicalDetail() {
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/medical'))}
         />
         <View style={styles.flex} />
+        <IconButton
+          icon={Share2}
+          accessibilityLabel={t('common.share')}
+          onPress={() => router.push({ pathname: '/share', params: { id: m.id } })}
+        />
         <IconButton
           icon={Pencil}
           accessibilityLabel={t('common.edit')}

@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { HushMark } from '@/components/brand/HushLogo';
+import { BrandMark } from '@/components/brand/BrandLogo';
 import { IntruderCamera, type IntruderCameraHandle } from '@/components/security/IntruderCamera';
 import { PinEntry, type PinResult } from '@/components/security/PinEntry';
 import { AuroraBackground, Button, Chip, FadeIn, PressableScale, Text } from '@/components/ui';
@@ -137,7 +137,7 @@ export default function LockScreen() {
           <PinEntry
             header={
               <View style={styles.mark}>
-                <HushMark size={64} />
+                <BrandMark size={64} />
               </View>
             }
             title={t('lock.title')}

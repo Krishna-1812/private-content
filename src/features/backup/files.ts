@@ -8,11 +8,11 @@ import { BACKUP_EXTENSION, type ByteSink, type ByteSource } from './format';
 
 const DIR = 'hush-backup';
 
-/** "Hush-2026-11-29.hush" */
+/** "My-Wallet-2026-11-29.mywallet" */
 export function backupFileName(at: number) {
   const d = new Date(at);
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `Hush-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.${BACKUP_EXTENSION}`;
+  return `My-Wallet-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.${BACKUP_EXTENSION}`;
 }
 
 /** Deletes leftover backup copies in the cache (they're encrypted, but there's no reason to keep them). */
@@ -93,7 +93,7 @@ function pickOnWeb(): Promise<PickedBackup | null> {
   return new Promise((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = `.${BACKUP_EXTENSION},application/octet-stream`;
+    input.accept = `.${BACKUP_EXTENSION},.hush,application/octet-stream`;
     input.onchange = () => {
       const f = input.files?.[0];
       if (!f) return resolve(null);
@@ -110,7 +110,7 @@ function pickOnWeb(): Promise<PickedBackup | null> {
   });
 }
 
-/** Lets the person choose a .hush file from Files / iCloud Drive / Google Drive / Downloads. */
+/** Lets the person choose a backup file from Files / iCloud Drive / Google Drive / Downloads. */
 export async function pickBackupFile(): Promise<PickedBackup | null> {
   if (Platform.OS === 'web') return pickOnWeb();
   const res = await withAutoLockSuspended(() => File.pickFileAsync());

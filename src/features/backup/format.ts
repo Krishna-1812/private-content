@@ -4,7 +4,7 @@ import { concatBytes, utf8 } from '@/features/security/crypto/bytes';
 import type { WrappedKey } from '@/features/security/crypto/vaultKeys';
 
 /**
- * Hush backup file (".hush").
+ * My Wallet backup file (".mywallet").
  *
  *   "HUSHBAK1" (8) | preamble length (u32 BE) | preamble JSON
  *   then sealed chunks, each: nonce (12) | ciphertext (≤ chunk size) | tag (16)
@@ -20,7 +20,7 @@ import type { WrappedKey } from '@/features/security/crypto/vaultKeys';
  */
 export const BACKUP_MAGIC = utf8.encode('HUSHBAK1');
 export const BACKUP_VERSION = 1;
-export const BACKUP_EXTENSION = 'hush';
+export const BACKUP_EXTENSION = 'mywallet';
 const MAX_PREAMBLE = 64 * 1024;
 const MAX_CHUNK = 16 * 1024 * 1024;
 
@@ -62,9 +62,9 @@ export function encodePreamble(p: BackupPreamble): Uint8Array {
 
 /** Reads the preamble; returns it and where the sealed stream starts. */
 export async function readPreamble(source: ByteSource): Promise<{ preamble: BackupPreamble; start: number }> {
-  if (source.size < BACKUP_MAGIC.length + 4) throw new BackupFormatError('Not a Hush backup');
+  if (source.size < BACKUP_MAGIC.length + 4) throw new BackupFormatError('Not a My Wallet backup');
   const head = await source.read(0, BACKUP_MAGIC.length + 4);
-  if (BACKUP_MAGIC.some((b, i) => head[i] !== b)) throw new BackupFormatError('Not a Hush backup');
+  if (BACKUP_MAGIC.some((b, i) => head[i] !== b)) throw new BackupFormatError('Not a My Wallet backup');
   const len = new DataView(head.buffer, head.byteOffset, head.byteLength).getUint32(
     BACKUP_MAGIC.length,
     false,
@@ -77,8 +77,8 @@ export async function readPreamble(source: ByteSource): Promise<{ preamble: Back
   } catch {
     throw new BackupFormatError('Damaged backup');
   }
-  if (p?.format !== 'hush-backup') throw new BackupFormatError('Not a Hush backup');
-  if (p.v !== BACKUP_VERSION) throw new BackupFormatError('Made by a newer version of Hush');
+  if (p?.format !== 'hush-backup') throw new BackupFormatError('Not a My Wallet backup');
+  if (p.v !== BACKUP_VERSION) throw new BackupFormatError('Made by a newer version of My Wallet');
   if (
     typeof p.backupId !== 'string' ||
     typeof p.vaultId !== 'string' ||

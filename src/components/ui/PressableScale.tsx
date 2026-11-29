@@ -15,7 +15,7 @@ export interface PressableScaleProps extends Omit<PressableProps, 'style'> {
 }
 
 /**
- * The base of every tappable surface in Hush: springs down when pressed,
+ * The base of every tappable surface in My Wallet: springs down when pressed,
  * springs back on release, with a subtle haptic tick.
  */
 export function PressableScale({
