@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
@@ -109,11 +109,18 @@ export function CelebrationHost() {
   const { id, origin } = useCelebration();
   const { width, height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
-  if (!id || reduceMotion) return null;
+  // The burst unmounts once it has fallen, so nothing lingers off-screen.
+  const [done, setDone] = useState(0);
+  useEffect(() => {
+    if (!id) return;
+    const timer = setTimeout(() => setDone(id), 1500);
+    return () => clearTimeout(timer);
+  }, [id]);
+  if (!id || done === id || reduceMotion) return null;
   const x = width * origin.x;
   const y = height * origin.y;
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.clip]}>
       {Array.from({ length: COUNT }, (_, i) => (
         <Particle key={`${id}-${i}`} i={i} burst={id} x={x} y={y} />
       ))}
@@ -122,5 +129,6 @@ export function CelebrationHost() {
 }
 
 const styles = StyleSheet.create({
+  clip: { overflow: 'hidden' },
   particle: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
 });

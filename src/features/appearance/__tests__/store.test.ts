@@ -1,9 +1,10 @@
-jest.mock('expo', () => ({ reloadAppAsync: jest.fn(() => Promise.resolve()) }));
-
 import { readAppearance } from '@/theme/preference';
 import { resolveScheme, scheme, systemScheme } from '@/theme/scheme';
 
 import { schemeIsStale, useAppearance } from '../store';
+
+// jest hoists this above the imports.
+jest.mock('expo', () => ({ reloadAppAsync: jest.fn(() => Promise.resolve()) }));
 
 describe('appearance', () => {
   it('starts by following the phone', () => {

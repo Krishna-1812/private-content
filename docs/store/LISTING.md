@@ -88,7 +88,9 @@ Made with care. No ads. No trackers. Ever.
 
 **App Privacy ("nutrition label")**: choose **Data Not Collected**. My Wallet collects nothing; the optional breach check sends an anonymous 5-character hash prefix to a third party that you don't receive.
 
-**Screenshots**: `docs/store/ios-6.9/01.png` – `07.png` (1290 × 2796, accepted for the 6.9" and 6.7" iPhone sizes; App Store Connect scales them down for smaller iPhones).
+**Screenshots**: `docs/store/ios-6.9/01.png` – `08.png` (1290 × 2796, accepted for the 6.9" and 6.7" iPhone sizes; App Store Connect scales them down for smaller iPhones).
+
+In order: Home (the Bento), Cards, Private Photos, Password health, Security Center, Encrypted backup, Share, and Home in dark mode. All use sample data.
 
 **Notes for App Review** (paste into "App Review Information → Notes")
 
@@ -113,7 +115,7 @@ Camera access is used for card/document scanning, the private camera and the opt
 | Category | Productivity | |
 | Content rating | Everyone (complete the IARC questionnaire: no violence, no user-generated sharing, no location) | |
 
-**Graphics**: icon 512 × 512 (export `assets/icon.png`), feature graphic `docs/store/android/feature-graphic.png` (1024 × 500), phone screenshots `docs/store/android/01.png` – `07.png` (1290 × 2580).
+**Graphics**: icon 512 × 512 (export `assets/icon.png`), feature graphic `docs/store/android/feature-graphic.png` (1024 × 500), phone screenshots `docs/store/android/01.png` – `08.png` (1290 × 2580).
 
 **Data safety form**
 
