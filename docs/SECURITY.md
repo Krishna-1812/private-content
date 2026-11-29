@@ -184,6 +184,17 @@ Friends can turn on a cloud copy kept on the admin's (Krishna's) Railway server.
 - **Deleting:** a friend can delete their copy from the app. This erases their account, vault rows, files, events and devices, cascaded. The admin can delete anyone's copy from `/admin`.
 - **Still a test:** with the copy on, the data is as safe as the Recovery Kit and the admin password. Sample data is recommended. Holding other people's personal data may carry legal duties (for example India's DPDP Act 2023).
 
+## AI assistant (optional, friends test)
+
+Design and setup in [`docs/AI.md`](AI.md). In short:
+
+- **The key never leaves the server.** `ANTHROPIC_API_KEY` is a Railway variable; apps call `/api/ai/*` with their Google session, and only after that person agreed to the AI explanation (`ai_consent_version`).
+- **Secrets stay on the phone.** Ask My Wallet's tools run on the device and send anything the app masks as `[hidden]`; the phone fills in `[[secret:ID:FIELD]]` itself. A unit test checks that no tool output ever contains a password, PIN, CVV or full card, account or ID number, and the end-to-end test watches every request to the AI for them.
+- **Smart scan sends only the chosen photo**, resized to 1,600 px, and the list of document types. The result only fills the editor.
+- **Nothing is kept.** The server stores token counts per person (for the admin's spend view), never questions, photos or answers. The conversation is in memory on the phone and dropped on lock.
+- **Per vault.** The AI sign-in is stored per vault, so a decoy vault never shows the real vault's Google account.
+- What reaches Anthropic is covered by Anthropic's own policies; that is stated in the app and the privacy policy.
+
 ## Known limits
 
 - iOS can't block screenshots the way Android's `FLAG_SECURE` does. My Wallet hides content in the app switcher and protects against screen recording where the OS allows it.

@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 
+import { createAiClient } from './ai.ts';
 import { createApi } from './api.ts';
 import { connect, migrate } from './db.ts';
 import { SECURITY_HEADERS, createStatic } from './static.ts';
@@ -15,6 +16,7 @@ import { SECURITY_HEADERS, createStatic } from './static.ts';
  *   GOOGLE_CLIENT_SECRET
  *   ADMIN_EMAIL           the one Google account that may open /admin
  *   ADMIN_SETUP_TOKEN     one-time code for creating the admin key at /admin
+ *   ANTHROPIC_API_KEY     turns on AI (Smart scan, Ask My Wallet); never sent to apps
  *   PORT                  set by Railway
  */
 const env = process.env;
@@ -37,8 +39,11 @@ const google =
     : null;
 if (!google) console.warn('Google sign-in is off: set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and PUBLIC_URL.');
 
+const ai = createAiClient(env.ANTHROPIC_API_KEY);
+if (!ai) console.warn('AI is off: set ANTHROPIC_API_KEY to turn on Smart scan and Ask My Wallet.');
+
 const api = sql
-  ? createApi({ sql, google, adminEmail: env.ADMIN_EMAIL ?? '', adminSetupToken: env.ADMIN_SETUP_TOKEN ?? '' })
+  ? createApi({ sql, google, adminEmail: env.ADMIN_EMAIL ?? '', adminSetupToken: env.ADMIN_SETUP_TOKEN ?? '', ai })
   : null;
 const serveStatic = createStatic(root);
 

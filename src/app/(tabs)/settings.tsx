@@ -9,6 +9,7 @@ import {
   KeyRound,
   Languages,
   Palette,
+  Sparkles,
   SunMoon,
   Timer,
   WifiOff,
@@ -18,6 +19,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { BrandMark } from '@/components/brand/BrandLogo';
 import { FadeIn, GlassCard, ListRow, Screen, Text } from '@/components/ui';
+import { useSessionAi } from '@/features/ai/account';
 import { useAppearance } from '@/features/appearance/store';
 import { cloudAvailable } from '@/features/cloud/api';
 import { useSessionCloud } from '@/features/cloud/sync';
@@ -49,6 +51,7 @@ export default function SettingsScreen() {
   const { score } = useSecurityScore();
   const cloudOn = !!useSessionCloud();
   const look = useAppearance((st) => st.pref);
+  const aiOn = !!useSessionAi();
 
   return (
     <Screen withTabBar world="settings" title={t('settings.title')} subtitle={t('settings.subtitle')}>
@@ -119,6 +122,19 @@ export default function SettingsScreen() {
           last
         />
       </Group>
+
+      {cloudAvailable() ? (
+        <Group title={t('settings.sectionAi')} index={4}>
+          <ListRow
+            icon={Sparkles}
+            gradient="brand"
+            title={t('ai.title')}
+            value={aiOn ? t('ai.rowOn') : t('ai.rowOff')}
+            onPress={() => router.push('/ai')}
+            last
+          />
+        </Group>
+      ) : null}
 
       <Group title={t('settings.sectionLook')} index={4}>
         <ListRow

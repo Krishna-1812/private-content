@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AiMark } from '@/components/ai/AiMark';
 import { AttachmentStrip, type AddKind } from '@/components/docs/AttachmentStrip';
 import { DateField } from '@/components/docs/DateField';
 import { DocHero } from '@/components/docs/DocHero';
@@ -67,7 +68,18 @@ export default function DocEditor() {
     return it && it.type === 'doc' ? (it as import('@/features/docs/model').DocItem) : undefined;
   }, [items, id]);
 
-  const [draft, setDraft] = useState<DocData>(() => existing?.data ?? emptyDoc(templateParam ?? 'custom'));
+  // Pages scanned before choosing the template, and the fields Smart scan read
+  // (new documents only). Read without clearing: a screen that suspends while
+  // loading runs this again, so the hand-off is cleared once it's on screen.
+  const [handoff] = useState(() => useDocDraft.getState().peek());
+  const prefill = id ? null : handoff.prefill;
+  const pending = handoff.pending;
+  useEffect(() => {
+    if (handoff.pending || handoff.prefill) useDocDraft.getState().set(null);
+  }, [handoff]);
+  const [draft, setDraft] = useState<DocData>(
+    () => existing?.data ?? prefill ?? emptyDoc(templateParam ?? 'custom'),
+  );
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -116,8 +128,6 @@ export default function DocEditor() {
     }
   };
 
-  // Pages scanned before choosing the template.
-  const [pending] = useState(() => useDocDraft.getState().take());
   useEffect(() => {
     if (!pending?.length) return;
     void Promise.resolve().then(() => addSources(pending));
@@ -270,6 +280,17 @@ export default function DocEditor() {
             <DocHero data={draft} width={heroWidth} attachment={frontImage(draft)} />
           </FadeIn>
 
+          {prefill ? (
+            <FadeIn index={1}>
+              <GlassCard variant="strong" style={styles.aiNote}>
+                <AiMark size={30} />
+                <Text variant="callout" tone="secondary" style={styles.flex}>
+                  {t('ai.scan.checkBanner')}
+                </Text>
+              </GlassCard>
+            </FadeIn>
+          ) : null}
+
           <FadeIn index={1} style={styles.section}>
             <Text variant="overline" tone="muted" style={styles.sectionTitle}>
               {t('docs.editor.pages')}
@@ -413,6 +434,7 @@ export default function DocEditor() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
+  aiNote: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.xl },
   bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.gutter, gap: spacing.md },
   barTitle: { flex: 1, textAlign: 'center' },
   barSpacer: { width: 44 },

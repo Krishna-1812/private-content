@@ -242,6 +242,9 @@ Each phase ends with: working code on the branch, tests/typecheck/lint passing, 
   - **Illustrated empty states**: a notebook, a keyring, a first-aid pouch, a stack of prints and a shield log, drawn in solid colours.
   - **New welcome**: the sections drop into a little bento one by one and a "Sealed" stamp lands on top.
   - **Haptics** on every press, toast, destructive confirm and celebration (native apps).
+- **AI assistant** (friends test version; screenshot: `docs/screens/ai.png`; setup in `docs/AI.md`): on Claude Sonnet 5.5 through the Railway server, which holds the Anthropic key. One-time opt-in per vault with Google, no spending cap (a 40-calls-a-minute loop guard only), spend per person on `/admin`.
+  - **Smart scan**: Add document → Smart scan → photo (front, and back if wanted) → AI picks the template and fills the editor, marked "Filled in by AI. Check every field before you save."
+  - **Ask My Wallet**: Home pill, or from Search. The AI's tools run on the phone and never return passwords, PINs, CVVs or full card/account/ID numbers; answers link to items and show hidden values as a locked chip revealed on the phone. The conversation ends when the vault locks.
 - **Pearl Glass redesign**: see §4. No gradients; Bricolage Grotesque + Geist; muted category tints; rich solid card finishes.
 - Share on everything: photos and videos (one or many), every scan and PDF, IDs & documents (as text, a tidy PDF with the scans, or the original files), cards (no CVV/PIN, ever), notes and Medical IDs.
 - **Liquid Glass**: see §4. Apple's native glass on iOS 26 and a ported glass shader elsewhere, tilt-reactive light, jelly presses, lifted lenses and morphing dialogs.

@@ -138,5 +138,21 @@ export async function migrate(sql: Sql) {
   await sql`CREATE INDEX IF NOT EXISTS events_at ON events (at)`;
   await sql`CREATE INDEX IF NOT EXISTS events_user_at ON events (user_id, at)`;
 
+  // AI (Smart scan, Ask My Wallet): who turned it on, and token counts only.
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS ai_consent_version integer`;
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS ai_consent_at timestamptz`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS ai_usage (
+      id bigserial PRIMARY KEY,
+      user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      feature text NOT NULL,
+      input_tokens integer NOT NULL DEFAULT 0,
+      output_tokens integer NOT NULL DEFAULT 0,
+      cache_read_tokens integer NOT NULL DEFAULT 0,
+      cache_write_tokens integer NOT NULL DEFAULT 0,
+      at timestamptz NOT NULL DEFAULT now()
+    )`;
+  await sql`CREATE INDEX IF NOT EXISTS ai_usage_at ON ai_usage (at)`;
+
   await sql`DELETE FROM sessions WHERE expires_at < now()`;
 }

@@ -224,6 +224,10 @@ export default function RootLayout() {
                 options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
               />
               <Stack.Screen
+                name="docs/smart-scan"
+                options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+              />
+              <Stack.Screen
                 name="docs/edit"
                 options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
               />
@@ -256,6 +260,8 @@ export default function RootLayout() {
               <Stack.Screen name="privacy" />
               <Stack.Screen name="cloud" />
               <Stack.Screen name="appearance" />
+              <Stack.Screen name="ai" />
+              <Stack.Screen name="ask" />
             </Stack.Protected>
           </Stack>
         </BlurTargetView>

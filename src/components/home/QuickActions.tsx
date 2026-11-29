@@ -3,7 +3,9 @@ import { Camera, FileText, NotebookPen, ScanLine, type LucideIcon } from 'lucide
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { AiMark } from '@/components/ai/AiMark';
 import { PressableScale, Text } from '@/components/ui';
+import { cloudAvailable } from '@/features/cloud/api';
 import type { CategoryId } from '@/features/vault/categories';
 import { colors, fonts, radii, shadows, spacing, tints, type GradientName } from '@/theme';
 
@@ -31,6 +33,21 @@ export function QuickActions() {
       style={styles.scroll}
       contentContainerStyle={styles.row}
     >
+      {cloudAvailable() ? (
+        <PressableScale
+          onPress={() => router.push('/ask')}
+          scaleTo={1.06}
+          haptic="press"
+          accessibilityRole="button"
+          accessibilityLabel={t('home.actionAsk')}
+          style={styles.pill}
+        >
+          <AiMark size={34} />
+          <Text variant="label" numberOfLines={1} style={styles.label}>
+            {t('home.actionAsk')}
+          </Text>
+        </PressableScale>
+      ) : null}
       {ACTIONS.map((a) => {
         const Icon = a.icon;
         return (

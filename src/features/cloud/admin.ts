@@ -111,6 +111,16 @@ export interface Analytics {
   systems: { label: string; users: number }[];
   browsers: { label: string; users: number }[];
   sync: { runs: number; failures: number; bytes: number; avgMs: number };
+  /** AI use (token counts only; nothing anyone asked is stored). */
+  ai?: {
+    model: string;
+    enabled: number;
+    requests: number;
+    users: number;
+    costUsd: number;
+    features: { feature: string; requests: number; costUsd: number }[];
+    people: { id: string; email?: string; name?: string | null; requests: number; costUsd: number }[];
+  };
   errors: {
     at: string;
     screen: string | null;

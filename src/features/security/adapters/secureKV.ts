@@ -38,6 +38,8 @@ export const KV_KEYS = {
   logPublicKey: 'hush.log-pubkey.v1',
   /** Cloud copy account (session token, vault id and its sealed key slots). */
   cloud: 'mywallet.cloud.v1',
+  /** AI sign-ins, one per vault (session tokens only). */
+  ai: 'mywallet.ai.v1',
 } as const;
 
 const baseOptions: SecureStore.SecureStoreOptions = {

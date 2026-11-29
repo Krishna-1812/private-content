@@ -159,6 +159,40 @@ export function Overview({ data }: { data: Analytics }) {
           </View>
         </ChartCard>
 
+        {data.ai ? (
+          <ChartCard
+            wide
+            title="AI"
+            subtitle={`Smart scan and Ask My Wallet on Claude Sonnet 5.5, last ${data.days} days. An estimate at list prices; the Anthropic Console has the real bill.`}
+          >
+            <View style={styles.tiles}>
+              <StatTile label="Spend" value={fmtUsd(data.ai.costUsd)} note={`${fmtInt(data.ai.requests)} AI calls`} />
+              <StatTile
+                label="People using it"
+                value={fmtInt(data.ai.users)}
+                note={`${fmtInt(data.ai.enabled)} turned it on`}
+              />
+              {(['scan', 'ask'] as const).map((f) => {
+                const row = data.ai?.features.find((x) => x.feature === f);
+                return (
+                  <StatTile
+                    key={f}
+                    label={f === 'scan' ? 'Smart scan' : 'Ask My Wallet'}
+                    value={fmtInt(row?.requests ?? 0)}
+                    note={fmtUsd(row?.costUsd ?? 0)}
+                  />
+                );
+              })}
+            </View>
+            {data.ai.people.length ? (
+              <DataTable
+                columns={['Who', 'AI calls', 'Spend']}
+                rows={data.ai.people.map((p) => [p.name ?? p.email ?? '—', fmtInt(p.requests), fmtUsd(p.costUsd)])}
+              />
+            ) : null}
+          </ChartCard>
+        ) : null}
+
         <ChartCard wide title="Recent errors" subtitle="App errors and failed syncs, newest first">
           {data.errors.length ? (
             <DataTable
@@ -180,6 +214,9 @@ export function Overview({ data }: { data: Analytics }) {
     </View>
   );
 }
+
+/** Dollars, with tiny amounts shown as "under a cent". */
+const fmtUsd = (n: number) => (n > 0 && n < 0.01 ? '<$0.01' : `$${n.toFixed(2)}`);
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.xl },

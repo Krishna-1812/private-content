@@ -6,7 +6,9 @@ import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AiMark } from '@/components/ai/AiMark';
 import { EntryIcon } from '@/components/search/EntryIcon';
+import { useSessionAi } from '@/features/ai/account';
 import { AuroraBackground, ChoiceChip, PressableScale, Text } from '@/components/ui';
 import { allTags, selectNotes } from '@/features/notes/model';
 import type { CategoryId } from '@/features/vault/categories';
@@ -52,6 +54,7 @@ export default function SearchScreen() {
   const items = useItems((s) => s.items);
   const recentIds = useRecents((s) => s.ids);
   const [query, setQuery] = useState('');
+  const aiOn = !!useSessionAi();
   const results = useMemo(() => searchEntries(entries, query), [entries, query]);
   const byId = useMemo(() => new Map(entries.map((e) => [e.id, e])), [entries]);
   const recents = recentIds
@@ -103,6 +106,28 @@ export default function SearchScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
+        {aiOn && query.trim().length > 2 ? (
+          <Animated.View entering={FadeIn} style={styles.group}>
+            <PressableScale
+              onPress={() => router.replace({ pathname: '/ask', params: { q: query.trim() } })}
+              scaleTo={0.98}
+              accessibilityRole="button"
+              accessibilityLabel={`${t('home.actionAsk')}: ${query.trim()}`}
+              style={styles.row}
+            >
+              <AiMark size={40} />
+              <View style={styles.flex}>
+                <Text variant="bodyStrong" numberOfLines={1}>
+                  {t('home.actionAsk')}
+                </Text>
+                <Text variant="caption" tone="muted" numberOfLines={1}>
+                  “{query.trim()}”
+                </Text>
+              </View>
+              <ChevronRight size={16} color={colors.textFaint} strokeWidth={2.2} />
+            </PressableScale>
+          </Animated.View>
+        ) : null}
         {query.trim() ? (
           grouped.length === 0 ? (
             <Animated.View entering={FadeIn}>

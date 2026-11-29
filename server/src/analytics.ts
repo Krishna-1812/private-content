@@ -1,3 +1,4 @@
+import { AI_MODEL, costUsd } from './ai.ts';
 import type { Sql } from './db.ts';
 import { HttpError, optStr } from './http.ts';
 
@@ -145,6 +146,32 @@ export async function analyticsOverview(sql: Sql, days: number) {
     FROM events e JOIN users u ON u.id = e.user_id
     WHERE e.name IN ('error', 'cloud_sync_failed') ORDER BY e.at DESC LIMIT 30`;
 
+  // AI spend: token counts only (nothing sent to AI is stored).
+  const aiRows = await sql`
+    SELECT a.user_id, u.email, u.name, a.feature, count(*)::int AS requests,
+      COALESCE(sum(a.input_tokens), 0)::float AS input, COALESCE(sum(a.output_tokens), 0)::float AS output,
+      COALESCE(sum(a.cache_read_tokens), 0)::float AS cache_read, COALESCE(sum(a.cache_write_tokens), 0)::float AS cache_write
+    FROM ai_usage a JOIN users u ON u.id = a.user_id
+    WHERE a.at > ${since} GROUP BY a.user_id, u.email, u.name, a.feature`;
+  const [aiEnabled] = await sql`SELECT count(*)::int AS n FROM users WHERE ai_consent_version IS NOT NULL`;
+  const aiCost = (r: { input: number; output: number; cache_read: number; cache_write: number }) =>
+    costUsd({ input: r.input, output: r.output, cacheRead: r.cache_read, cacheWrite: r.cache_write });
+  const sumBy = (key: (r: (typeof aiRows)[number]) => string) => {
+    const m = new Map<string, { requests: number; costUsd: number; email?: string; name?: string | null }>();
+    for (const r of aiRows) {
+      const k = key(r);
+      const cur = m.get(k) ?? { requests: 0, costUsd: 0, email: r.email, name: r.name };
+      cur.requests += r.requests;
+      cur.costUsd += aiCost(r as never);
+      m.set(k, cur);
+    }
+    return m;
+  };
+  const aiFeatures = [...sumBy((r) => r.feature)].map(([feature, v]) => ({ feature, requests: v.requests, costUsd: v.costUsd }));
+  const aiPeople = [...sumBy((r) => r.user_id)]
+    .map(([id, v]) => ({ id, email: v.email, name: v.name, requests: v.requests, costUsd: v.costUsd }))
+    .sort((a, b) => b.costUsd - a.costUsd);
+
   const people = await sql`
     SELECT u.id, u.email, u.name, u.picture, u.created_at, u.consent_at, u.last_seen_at, u.last_sync_at,
       (SELECT count(DISTINCT session_id) FROM events e WHERE e.user_id = u.id AND e.at > ${since})::int AS sessions,
@@ -184,6 +211,15 @@ export async function analyticsOverview(sql: Sql, days: number) {
     versions,
     systems,
     browsers,
+    ai: {
+      model: AI_MODEL,
+      enabled: aiEnabled!.n,
+      requests: aiFeatures.reduce((n, f) => n + f.requests, 0),
+      users: aiPeople.length,
+      costUsd: aiFeatures.reduce((n, f) => n + f.costUsd, 0),
+      features: aiFeatures,
+      people: aiPeople,
+    },
     sync: { runs: sync!.runs, failures: sync!.failures, bytes: Number(sync!.bytes), avgMs: sync!.avg_ms },
     errors: errors.map((e) => ({ at: e.at, screen: e.screen, props: e.props, email: e.email, name: e.name })),
     people: people.map((p) => ({

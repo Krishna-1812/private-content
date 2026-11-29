@@ -55,6 +55,21 @@ export async function pickImages(multiple = true): Promise<AttachmentSource[] | 
   }));
 }
 
+/** One photo from the camera: the document scanner when it's in this build, else the camera. */
+export async function takePhoto(): Promise<AttachmentSource | null> {
+  if (scannerAvailable()) return (await scanPages(1))?.[0] ?? null;
+  if (Platform.OS !== 'web') {
+    const perm = await ImagePicker.requestCameraPermissionsAsync();
+    if (!perm.granted) throw new Error('Allow camera access in Settings to take a photo');
+  }
+  const result = await withAutoLockSuspended(() =>
+    ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.9 }),
+  );
+  const a = result.canceled ? null : result.assets?.[0];
+  if (!a) return null;
+  return { kind: 'image', uri: a.uri, mime: (a.mimeType ?? 'image/jpeg').toLowerCase(), name: a.fileName ?? null };
+}
+
 function pickPdfOnWeb(): Promise<AttachmentSource | null> {
   return new Promise((resolve) => {
     const input = document.createElement('input');

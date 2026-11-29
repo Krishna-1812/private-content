@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { createServer, type Server } from 'node:http';
 import { after, before, test } from 'node:test';
 
+import Anthropic from '@anthropic-ai/sdk';
+
 import { createApi } from '../src/api.ts';
 import { connect, migrate, type Sql } from '../src/db.ts';
 import type { GoogleConfig } from '../src/google.ts';
@@ -10,6 +12,9 @@ const url = process.env.TEST_DATABASE_URL ?? 'postgres://wallet:wallet@localhost
 let sql: Sql;
 let server: Server;
 let google: Server;
+let claude: Server;
+/** What the stand-in for Anthropic's API last received. */
+let lastClaude: { headers: Record<string, unknown>; body: any } | null = null;
 let base = '';
 
 /** A stand-in for Google's token endpoint: the "code" names who signed in. */
@@ -78,7 +83,39 @@ before(async () => {
     authUrl: 'https://accounts.example/auth',
     tokenUrl: `http://127.0.0.1:${(google.address() as { port: number }).port}/token`,
   };
-  const api = createApi({ sql, google: cfg, adminEmail: 'krishna@example.com', adminSetupToken: 'setup-secret' });
+  // A stand-in for Anthropic's Messages API.
+  claude = createServer((req, res) => {
+    let raw = '';
+    req.on('data', (c) => (raw += c));
+    req.on('end', () => {
+      const body = JSON.parse(raw);
+      lastClaude = { headers: req.headers, body };
+      const usage = { input_tokens: 1000, output_tokens: 200, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+      const reply = (content: unknown[], stop_reason: string) =>
+        res.end(JSON.stringify({ id: 'msg_1', type: 'message', role: 'assistant', model: body.model, content, stop_reason, usage }));
+      res.writeHead(200, { 'content-type': 'application/json' });
+      if (body.output_config?.format) {
+        return reply(
+          [{ type: 'text', text: JSON.stringify({ readable: true, template: 'passport', title: '', owner: 'Asha', fields: [{ key: 'number', value: 'Z1234567' }, { key: 'expiryDate', value: '2031-05-02' }], notes: '' }) }],
+          'end_turn',
+        );
+      }
+      const last = body.messages.at(-1);
+      const answered = Array.isArray(last.content) && last.content.some((b: any) => b.type === 'tool_result');
+      if (!answered)
+        return reply(
+          [
+            { type: 'thinking', thinking: '', signature: 'sig' },
+            { type: 'tool_use', id: 'tu_1', name: 'search_vault', input: { query: 'passport', section: 'ids' } },
+          ],
+          'tool_use',
+        );
+      return reply([{ type: 'text', text: 'Your passport [[item:d1]] expires on 2 May 2031.' }], 'end_turn');
+    });
+  });
+  await new Promise<void>((r) => claude.listen(0, r));
+  const ai = new Anthropic({ apiKey: 'test-key', baseURL: `http://127.0.0.1:${(claude.address() as { port: number }).port}`, maxRetries: 0 });
+  const api = createApi({ sql, google: cfg, adminEmail: 'krishna@example.com', adminSetupToken: 'setup-secret', ai });
   server = createServer((req, res) => {
     const u = new URL(req.url ?? '/', 'http://x');
     void api(req, res, u.pathname.slice(5).split('/').filter(Boolean).map(decodeURIComponent), u.searchParams);
@@ -91,6 +128,7 @@ before(async () => {
 after(async () => {
   server.close();
   google.close();
+  claude.close();
   await sql.end();
 });
 
@@ -198,6 +236,74 @@ test('usage events feed the analytics, and only the admin can read them', async 
   assert.equal(p.profile.name, 'Asha Rao');
   assert.equal(p.devices[0].browser, 'Safari');
   assert.equal(p.events.length, 5);
+});
+
+test('AI works only after the friend turns it on, and stores nothing but token counts', async () => {
+  const h = bearer(friendToken);
+  const photo = { data: Buffer.from('fake jpeg').toString('base64'), mediaType: 'image/jpeg' };
+  const templates = [
+    { id: 'passport', name: 'Passport', fields: [{ key: 'number', label: 'Passport number', kind: 'id' }, { key: 'expiryDate', label: 'Expiry date', kind: 'date' }] },
+    { id: 'custom', name: 'Other', fields: [{ key: 'number', label: 'Number', kind: 'id' }] },
+  ];
+  assert.equal((await call('GET', '/api/config')).data.ai, true);
+  assert.equal((await call('POST', '/api/ai/scan', { images: [photo], templates })).status, 401);
+  assert.equal((await call('POST', '/api/ai/scan', { images: [photo], templates }, h)).status, 403);
+  assert.equal((await call('POST', '/api/ai/consent', { version: 99 }, h)).status, 409);
+  assert.equal((await call('POST', '/api/ai/consent', { version: 1 }, h)).status, 200);
+  assert.equal((await call('GET', '/api/me', undefined, h)).data.aiEnabled, true);
+
+  // Smart scan
+  assert.equal((await call('POST', '/api/ai/scan', { images: [{ data: 'x', mediaType: 'image/gif' }], templates }, h)).status, 400);
+  assert.equal((await call('POST', '/api/ai/scan', { images: [photo], templates: [] }, h)).status, 400);
+  const scan = await call('POST', '/api/ai/scan', { images: [photo], templates, locale: 'en-IN' }, h);
+  assert.equal(scan.status, 200);
+  assert.equal(scan.data.template, 'passport');
+  assert.deepEqual(scan.data.fields[1], { key: 'expiryDate', value: '2031-05-02' });
+  assert.equal(lastClaude!.body.model, 'claude-sonnet-5-5');
+  assert.equal(lastClaude!.body.fallbacks, 'default');
+  assert.match(String(lastClaude!.headers['anthropic-beta']), /server-side-fallback-2026-07-01/);
+  assert.equal(lastClaude!.headers.authorization, 'Bearer test-key');
+  assert.deepEqual(lastClaude!.body.output_config.format.schema.properties.template.enum, ['passport', 'custom']);
+  assert.equal(lastClaude!.body.messages[0].content[0].source.data, photo.data);
+
+  // Ask My Wallet: the phone runs the tools and holds the conversation.
+  const q = { role: 'user', content: 'When does my passport expire?' };
+  assert.equal((await call('POST', '/api/ai/ask', { messages: [{ role: 'assistant', content: 'hi' }] }, h)).status, 400);
+  const round1 = await call('POST', '/api/ai/ask', { messages: [q] }, h);
+  assert.equal(round1.status, 200);
+  assert.equal(round1.data.stopReason, 'tool_use');
+  assert.deepEqual(lastClaude!.body.tools.map((t: any) => t.name), ['search_vault', 'list_section', 'get_item', 'upcoming_expiries']);
+  const toolUse = round1.data.content.find((b: any) => b.type === 'tool_use');
+  const round2 = await call(
+    'POST',
+    '/api/ai/ask',
+    {
+      messages: [
+        q,
+        { role: 'assistant', content: round1.data.content },
+        { role: 'user', content: [{ type: 'tool_result', tool_use_id: toolUse.id, content: '[{"id":"d1","title":"Passport"}]' }] },
+      ],
+    },
+    h,
+  );
+  assert.equal(round2.data.stopReason, 'end_turn');
+  assert.match(round2.data.content[0].text, /\[\[item:d1\]\]/);
+  // The thinking block went back to Claude unchanged.
+  assert.deepEqual(lastClaude!.body.messages[1].content[0], { type: 'thinking', thinking: '', signature: 'sig' });
+
+  // Only token counts are kept; the admin sees the spend.
+  const rows = await sql`SELECT * FROM ai_usage`;
+  assert.equal(rows.length, 3);
+  assert.deepEqual(Object.keys(rows[0]!).sort(), ['at', 'cache_read_tokens', 'cache_write_tokens', 'feature', 'id', 'input_tokens', 'output_tokens', 'user_id']);
+  const overview = await call('GET', '/api/admin/analytics?days=30', undefined, bearer(adminToken));
+  assert.equal(overview.data.ai.requests, 3);
+  assert.equal(overview.data.ai.enabled, 1);
+  assert.ok(Math.abs(overview.data.ai.costUsd - 3 * (1000 * 2 + 200 * 10) / 1e6) < 1e-9);
+  assert.equal(overview.data.ai.people[0].email, 'asha@example.com');
+
+  // Turning AI off stops it.
+  assert.equal((await call('DELETE', '/api/ai/consent', undefined, h)).status, 200);
+  assert.equal((await call('POST', '/api/ai/ask', { messages: [q] }, h)).status, 403);
 });
 
 test('deleting the account removes everything', async () => {

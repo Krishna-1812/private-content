@@ -1,11 +1,12 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ScanLine, X } from 'lucide-react-native';
+import { ChevronRight, ScanLine, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AiMark } from '@/components/ai/AiMark';
 import { TemplateBadge } from '@/components/docs/TemplateBadge';
 import {
   AuroraBackground,
@@ -16,6 +17,7 @@ import {
   Text,
   toast,
 } from '@/components/ui';
+import { cloudAvailable } from '@/features/cloud/api';
 import { useDocDraft } from '@/features/docs/draftStore';
 import { prefersIndia } from '@/features/docs/locale';
 import { scanPages } from '@/features/docs/pickers';
@@ -114,6 +116,27 @@ export default function NewDocScreen() {
           </FadeIn>
         ) : null}
 
+        {!scanning && !pending?.length && cloudAvailable() ? (
+          <FadeIn index={1}>
+            <PressableScale
+              onPress={() => router.replace('/docs/smart-scan')}
+              scaleTo={0.98}
+              accessibilityRole="button"
+              accessibilityLabel={t('ai.scan.cardTitle')}
+              style={styles.smart}
+            >
+              <AiMark size={42} />
+              <View style={styles.flex}>
+                <Text variant="bodyStrong">{t('ai.scan.cardTitle')}</Text>
+                <Text variant="caption" tone="muted">
+                  {t('ai.scan.cardBody')}
+                </Text>
+              </View>
+              <ChevronRight size={18} color={colors.textFaint} strokeWidth={2.2} />
+            </PressableScale>
+          </FadeIn>
+        ) : null}
+
         {!scanning &&
           DOC_GROUPS.map((g, gi) => (
             <FadeIn key={g} index={2 + gi} style={styles.group}>
@@ -160,6 +183,16 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.gutter, paddingTop: spacing.lg, gap: spacing.lg },
   sub: { marginTop: spacing.xs },
   scanned: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  smart: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radii.lg,
+    backgroundColor: colors.glassStrong,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
+  },
   thumbs: { flexDirection: 'row' },
   thumb: {
     width: 44,

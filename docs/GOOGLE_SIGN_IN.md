@@ -44,6 +44,7 @@ On the app service → **Variables**, set:
 | `GOOGLE_CLIENT_SECRET` | the Client secret |
 | `ADMIN_EMAIL` | the Gmail address you'll use as admin (the only account allowed into `/admin`) |
 | `ADMIN_SETUP_TOKEN` | a long random code, for example 40 random letters and digits (used once) |
+| `ANTHROPIC_API_KEY` | optional: turns on the AI assistant (see [`docs/AI.md`](AI.md)) |
 
 Railway redeploys by itself.
 

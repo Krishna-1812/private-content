@@ -1,5 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
+import Anthropic from '@anthropic-ai/sdk';
+
+import { AI_CONSENT_VERSION, askWallet, logUsage, scanDocument } from './ai.ts';
 import { analyticsOverview, ingestEvents, personActivity, type IncomingDevice, type IncomingEvent } from './analytics.ts';
 import { hashAuthKey, newToken, rateLimiter, safeEqualString, tokenHash, verifyAuthKey } from './auth.ts';
 import type { Sql } from './db.ts';
@@ -14,6 +17,8 @@ export interface ApiConfig {
   adminEmail: string;
   /** One-time code that lets the admin set the admin key (ADMIN_SETUP_TOKEN). */
   adminSetupToken: string;
+  /** Claude, for Smart scan and Ask My Wallet. Without it, AI is off. */
+  ai?: Anthropic | null;
 }
 
 /** Bumped when the consent wording changes; friends agree again. */
@@ -31,6 +36,9 @@ type SessionKind = 'user' | 'admin' | 'admin_google';
 
 const exchangeLimit = rateLimiter(30, 5 * 60 * 1000);
 const adminLimit = rateLimiter(8, 15 * 60 * 1000);
+/** Not a spending cap: a guard against an app stuck in a loop. */
+const aiLimit = rateLimiter(40, 60 * 1000);
+const SCAN_LIMIT = 16 * 1024 * 1024;
 
 const clampDays = (q: URLSearchParams) => Math.min(365, Math.max(1, Number(q.get('days') ?? 30) || 30));
 
@@ -61,7 +69,7 @@ export function createApi(cfg: ApiConfig) {
 
   async function profileOf(userId: string) {
     const [u] = await sql`
-      SELECT u.email, u.name, u.picture, u.created_at, u.last_sync_at, u.consent_version, v.vault_id,
+      SELECT u.email, u.name, u.picture, u.created_at, u.last_sync_at, u.consent_version, u.ai_consent_version, v.vault_id,
         (SELECT count(*) FROM items WHERE user_id = u.id)::int AS items,
         (SELECT count(*) FROM media WHERE user_id = u.id AND complete)::int AS files,
         (COALESCE((SELECT sum(length(blob)) FROM items WHERE user_id = u.id), 0)
@@ -75,6 +83,7 @@ export function createApi(cfg: ApiConfig) {
       createdAt: u.created_at,
       lastSyncAt: u.last_sync_at,
       consented: (u.consent_version ?? 0) >= CONSENT_VERSION,
+      aiEnabled: (u.ai_consent_version ?? 0) >= AI_CONSENT_VERSION,
       vaultId: u.vault_id ?? null,
       items: u.items,
       files: u.files,
@@ -125,6 +134,8 @@ export function createApi(cfg: ApiConfig) {
         adminPublicKey: admin?.public_key ?? null,
         google: !!cfg.google,
         consentVersion: CONSENT_VERSION,
+        ai: !!cfg.ai,
+        aiConsentVersion: AI_CONSENT_VERSION,
       });
     }
 
@@ -241,6 +252,35 @@ export function createApi(cfg: ApiConfig) {
       return send(res, 200, { stored: await ingestEvents(sql, userId, body.device ?? {}, body.events ?? []) });
     }
 
+    if (a === 'ai') {
+      if (!cfg.ai) throw new HttpError(503, 'AI isn’t set up on this server yet');
+      if (b === 'consent' && m === 'POST') {
+        const { version } = await readJson<{ version?: number }>(req);
+        if (version !== AI_CONSENT_VERSION) throw new HttpError(409, 'Please update the app and try again');
+        await sql`UPDATE users SET ai_consent_at = now(), ai_consent_version = ${AI_CONSENT_VERSION} WHERE id = ${userId}`;
+        return send(res, 200, { ok: true });
+      }
+      if (b === 'consent' && m === 'DELETE') {
+        await sql`UPDATE users SET ai_consent_at = NULL, ai_consent_version = NULL WHERE id = ${userId}`;
+        return send(res, 200, { ok: true });
+      }
+      const [u] = await sql`SELECT ai_consent_version FROM users WHERE id = ${userId}`;
+      if ((u?.ai_consent_version ?? 0) < AI_CONSENT_VERSION) throw new HttpError(403, 'Turn on AI in Settings first');
+      if (!aiLimit(userId)) throw new HttpError(429, 'Slow down a little and try again in a minute');
+      await sql`UPDATE users SET last_seen_at = now() WHERE id = ${userId}`;
+      if (b === 'scan' && m === 'POST') {
+        const { result, usage } = await scanDocument(cfg.ai, await readJson(req, SCAN_LIMIT));
+        await logUsage(sql, userId, 'scan', usage);
+        return send(res, 200, result);
+      }
+      if (b === 'ask' && m === 'POST') {
+        const { content, stopReason, usage } = await askWallet(cfg.ai, await readJson(req, 1024 * 1024));
+        await logUsage(sql, userId, 'ask', usage);
+        return send(res, 200, { content, stopReason });
+      }
+      throw new HttpError(404, 'Not found');
+    }
+
     if (a !== 'vault') throw new HttpError(404, 'Not found');
     await consented(userId);
 
@@ -341,6 +381,11 @@ export function createApi(cfg: ApiConfig) {
       await route(req, res, path, query);
     } catch (e) {
       if (e instanceof HttpError) return send(res, e.status, { error: e.message });
+      if (e instanceof Anthropic.APIError) {
+        // Covers rate limits, overload, timeouts and a wrong key. Never logs the request.
+        console.error('ai error', e.status, e.message);
+        return send(res, 502, { error: 'The AI service is busy or unavailable. Try again in a moment.' });
+      }
       console.error('api error', e);
       send(res, 500, { error: 'Something went wrong' });
     }
