@@ -46,6 +46,8 @@ export interface SecurityPrefs {
   intruderSelfie: boolean;
   /** Reminders say only "You have a reminder". */
   discreetNotifications: boolean;
+  /** When the last encrypted backup was made (0 = never). */
+  lastBackupAt: number;
 }
 
 export const DEFAULT_PREFS: SecurityPrefs = {
@@ -55,6 +57,7 @@ export const DEFAULT_PREFS: SecurityPrefs = {
   wipeAfter: 0,
   intruderSelfie: false,
   discreetNotifications: false,
+  lastBackupAt: 0,
 };
 
 export const WIPE_OPTIONS = [0, 10, 15, 20] as const;

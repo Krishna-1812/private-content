@@ -147,10 +147,11 @@ export default function ActivityScreen() {
     const count = Number(e.detail);
     if (e.type === 'failedPin' || e.type === 'lockedOut') return t('stealth.detail_failed', { count });
     if (e.type === 'breachCheck') return t('stealth.detail_breachCheck', { count });
-    if (e.type === 'export')
-      return e.detail === 'bank'
-        ? t('stealth.detail_exportBank')
-        : t('stealth.detail_exportMedia', { count });
+    if (e.type === 'export') {
+      if (e.detail === 'bank') return t('stealth.detail_exportBank');
+      if (e.detail === 'backup') return t('stealth.detail_exportBackup');
+      return t('stealth.detail_exportMedia', { count });
+    }
     return null;
   };
 

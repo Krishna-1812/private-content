@@ -1,5 +1,13 @@
 import { router } from 'expo-router';
-import { CalendarClock, ChevronRight, Lock, ShieldAlert, Sparkles, X } from 'lucide-react-native';
+import {
+  CalendarClock,
+  ChevronRight,
+  HardDriveDownload,
+  Lock,
+  ShieldAlert,
+  Sparkles,
+  X,
+} from 'lucide-react-native';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -27,6 +35,7 @@ import { isContactItem, isMedicalItem } from '@/features/medical/model';
 import { isNoteItem } from '@/features/notes/model';
 import { isSecretItem } from '@/features/passwords/model';
 import { isPhotoItem, isTrashed } from '@/features/photos/model';
+import { daysSince } from '@/features/backup/when';
 import { useSession } from '@/features/security/session';
 import { CATEGORY_LIST, type CategoryId } from '@/features/vault/categories';
 import { expiringSoon, type ExpiringEntry } from '@/features/vault/expiring';
@@ -64,6 +73,7 @@ export default function HomeScreen() {
   const lock = useSession((s) => s.lock);
   const alert = useSession((s) => s.alert);
   const setAlert = useSession((s) => s.setAlert);
+  const lastBackupAt = useSession((s) => s.prefs.lastBackupAt);
   const greetingKey = useMemo(() => greetingKeyForHour(new Date().getHours()), []);
   const items = useItems((s) => s.items);
   const entries = useSearchIndex();
@@ -100,6 +110,10 @@ export default function HomeScreen() {
     for (let i = 0; i < CATEGORY_LIST.length; i += 2) out.push(CATEGORY_LIST.slice(i, i + 2));
     return out;
   }, []);
+
+  const backupDays = lastBackupAt ? daysSince(lastBackupAt) : null;
+  // Nudge once there's something worth keeping and no backup in the last 30 days.
+  const nudgeBackup = items.length >= 3 && (backupDays === null || backupDays > 30);
 
   const expiryText = (e: ExpiringEntry) =>
     e.days < 0
@@ -174,6 +188,33 @@ export default function HomeScreen() {
           </View>
         </Pressable>
       </FadeIn>
+
+      {nudgeBackup && (
+        <FadeIn index={3} style={styles.block}>
+          <PressableScale
+            onPress={() => router.push('/backup')}
+            scaleTo={0.98}
+            accessibilityRole="button"
+            accessibilityLabel={t('backup.nudgeTitle')}
+            style={styles.nudge}
+          >
+            <GradientIcon icon={HardDriveDownload} gradient="mint" size={44} />
+            <View style={styles.flex}>
+              <Text variant="bodyStrong">{t('backup.nudgeTitle')}</Text>
+              <Text variant="caption" tone="secondary">
+                {backupDays === null
+                  ? t('backup.nudgeBodyNever')
+                  : t('backup.nudgeBodyOld', { count: backupDays })}
+              </Text>
+            </View>
+            <View style={styles.nudgeCta}>
+              <Text variant="label" style={styles.nudgeCtaText}>
+                {t('backup.nudgeCta')}
+              </Text>
+            </View>
+          </PressableScale>
+        </FadeIn>
+      )}
 
       <FadeIn index={3} style={styles.block}>
         <SectionHeader title={t('home.quickActions')} />
@@ -371,4 +412,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   alertLink: { marginTop: spacing.sm },
+  nudge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radii.lg,
+    backgroundColor: colors.glassStrong,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
+    boxShadow: shadows.sm,
+  },
+  nudgeCta: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: 7,
+    borderRadius: radii.pill,
+    backgroundColor: '#D6F7EC',
+  },
+  nudgeCtaText: { color: '#0E8C6C', fontFamily: fonts.bold },
 });

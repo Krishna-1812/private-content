@@ -9,13 +9,15 @@ const base: SecurityInputs = {
   intruderSelfie: false,
   hasDecoy: false,
   wipeAfter: 0,
+  lastBackupAt: 0,
+  now: 1_800_000_000_000,
 };
 
 describe('security score', () => {
   it('starts with the PIN and Recovery Kit done', () => {
     const checks = securityChecks(base);
     expect(checks.filter((c) => c.done).map((c) => c.id)).toEqual(['pin', 'recoveryKit']);
-    expect(securityScore(checks)).toBe(20);
+    expect(securityScore(checks)).toBe(17); // 20 of 115 points
     expect(scoreBand(20)).toBe('weak');
   });
 
@@ -29,6 +31,7 @@ describe('security score', () => {
       intruderSelfie: true,
       hasDecoy: true,
       wipeAfter: 10,
+      lastBackupAt: 1_800_000_000_000 - 86_400_000,
     });
     expect(checks.every((c) => c.done)).toBe(true);
     expect(securityScore(checks)).toBe(100);
@@ -45,8 +48,16 @@ describe('security score', () => {
   it('skips biometrics on phones that can’t use them', () => {
     const checks = securityChecks({ ...base, biometricsUnavailable: true });
     expect(checks.some((c) => c.id === 'biometrics')).toBe(false);
-    // 20 of 85 points.
-    expect(securityScore(checks)).toBe(24);
+    // 20 of 100 points.
+    expect(securityScore(checks)).toBe(20);
+  });
+
+  it('counts a backup as recent for 30 days', () => {
+    const done = (days: number) =>
+      securityChecks({ ...base, lastBackupAt: base.now! - days * 86_400_000 }).find((c) => c.id === 'backup')!
+        .done;
+    expect(done(29)).toBe(true);
+    expect(done(31)).toBe(false);
   });
 
   it('lists unfinished, heaviest checks first', () => {

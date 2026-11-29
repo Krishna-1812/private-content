@@ -10,7 +10,15 @@
     "backgroundColor": "#F4F9FC",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.hush.vault"
+      "bundleIdentifier": "app.hush.vault",
+      "config": {
+        "usesNonExemptEncryption": true
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyCollectedDataTypes": []
+      }
     },
     "android": {
       "package": "app.hush.vault",
@@ -20,7 +28,11 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WRITE_SETTINGS"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -131,6 +143,7 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "description": "Hush is a calm, encrypted vault for your cards, IDs, passwords, bank details, notes, medical info and private photos. Offline by default."
   }
 }

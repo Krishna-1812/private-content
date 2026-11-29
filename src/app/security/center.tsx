@@ -7,6 +7,7 @@ import {
   Check,
   Eraser,
   Ghost,
+  HardDriveDownload,
   History,
   KeyRound,
   LockKeyhole,
@@ -55,6 +56,7 @@ const CHECK_ICONS: Record<SecurityCheckId, LucideIcon> = {
   intruder: Camera,
   decoy: Ghost,
   wipe: Eraser,
+  backup: HardDriveDownload,
 };
 
 const CHECK_ROUTES: Partial<Record<SecurityCheckId, Href>> = {
@@ -64,6 +66,7 @@ const CHECK_ROUTES: Partial<Record<SecurityCheckId, Href>> = {
   passwords: '/passwords/insights',
   expired: '/',
   decoy: '/security/decoy',
+  backup: '/backup',
 };
 
 function Group({ title, children, index }: { title: string; children: React.ReactNode; index: number }) {

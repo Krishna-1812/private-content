@@ -33,6 +33,7 @@ export function useSecurityScore() {
         intruderSelfie: prefs.intruderSelfie,
         hasDecoy,
         wipeAfter: prefs.wipeAfter,
+        lastBackupAt: prefs.lastBackupAt,
       }),
     );
     return { checks, score: securityScore(checks), done: checks.filter((c) => c.done).length };

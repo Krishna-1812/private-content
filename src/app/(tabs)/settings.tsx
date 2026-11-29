@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import {
   ShieldCheck,
+  FileText,
   HardDriveDownload,
   Info,
   KeyRound,
@@ -18,6 +19,7 @@ import { FadeIn, GlassCard, ListRow, Screen, Text } from '@/components/ui';
 import { useSession } from '@/features/security/session';
 import { useBiometricLabel } from '@/features/security/useBiometricLabel';
 import { useSecurityScore } from '@/features/security/useSecurityScore';
+import { agoKey } from '@/features/backup/when';
 import { spacing } from '@/theme';
 
 function Group({ title, children, index }: { title: string; children: React.ReactNode; index: number }) {
@@ -79,7 +81,8 @@ export default function SettingsScreen() {
           icon={WifiOff}
           gradient="bank"
           title={t('settings.network')}
-          value={t('settings.networkValue')}
+          value={prefs.breachCheck ? t('settings.networkOn') : t('settings.networkValue')}
+          onPress={() => router.push('/security/online')}
           last
         />
       </Group>
@@ -89,7 +92,14 @@ export default function SettingsScreen() {
           icon={HardDriveDownload}
           gradient="mint"
           title={t('settings.backup')}
-          value={t('settings.backupValue')}
+          value={
+            prefs.lastBackupAt
+              ? t(`backup.agoShort_${agoKey(prefs.lastBackupAt).key}`, {
+                  count: agoKey(prefs.lastBackupAt).count,
+                })
+              : t('settings.backupValue')
+          }
+          onPress={() => router.push('/backup')}
         />
         <ListRow
           icon={Languages}
@@ -102,11 +112,19 @@ export default function SettingsScreen() {
 
       <Group title={t('settings.sectionAbout')} index={4}>
         <ListRow
-          icon={Palette}
-          gradient="cards"
-          title={t('settings.designKit')}
-          onPress={() => router.push('/design-kit')}
+          icon={FileText}
+          gradient="ids"
+          title={t('settings.privacy')}
+          onPress={() => router.push('/privacy')}
         />
+        {__DEV__ && (
+          <ListRow
+            icon={Palette}
+            gradient="cards"
+            title={t('settings.designKit')}
+            onPress={() => router.push('/design-kit')}
+          />
+        )}
         <ListRow icon={Info} gradient="medical" title={t('settings.version')} value={version} last />
       </Group>
 

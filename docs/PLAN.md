@@ -203,7 +203,7 @@ Each phase ends with: working code on the branch, tests/typecheck/lint passing, 
 - Decoy vault, disguised app icons, intruder selfie.
 - Security score & checklist, activity log, optional wipe-after-N, discreet reminders.
 
-### Phase 10 — Backup, restore, polish & launch prep
+### Phase 10 — Backup, restore, polish & launch prep ✅
 - Encrypted `.hush` backup export/import, restore with Recovery Kit, backup reminders.
 - Accessibility (Dynamic Type, VoiceOver), performance, final icon/splash, settings polish.
 - App Store / Play listing assets, privacy policy, production build → **TestFlight**.

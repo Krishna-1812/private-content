@@ -4,6 +4,7 @@ import { planCardReminders } from '@/features/cards/reminders';
 import { collectOrphanFiles } from '@/features/docs/library';
 import { selectDocs } from '@/features/docs/model';
 import { planDocReminders } from '@/features/docs/reminders';
+import { sweepBackupFiles } from '@/features/backup/files';
 import { sweepPlaintextCaches } from '@/features/media/sources';
 import { sweepTempFiles } from '@/features/media/tempFiles';
 import { useImport } from '@/features/photos/importer';
@@ -22,6 +23,7 @@ export function bootstrapVaultData() {
   // Plaintext copies left by an interrupted import never survive a restart.
   sweepPlaintextCaches({ includeCamera: true });
   sweepTempFiles();
+  sweepBackupFiles();
   useSession.subscribe((state, prev) => {
     if (state.lockEpoch === prev.lockEpoch) return;
     // Locked: drop decrypted playback/export copies and the import preview.

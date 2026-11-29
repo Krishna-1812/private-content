@@ -64,6 +64,11 @@ export default function RootLayout() {
           <Stack.Screen name="(onboarding)" options={{ animation: 'fade' }} />
         </Stack.Protected>
 
+        {/* Restore a .hush backup: on a new phone, or over the open vault. */}
+        <Stack.Protected guard={status === 'needsSetup' || status === 'unlocked'}>
+          <Stack.Screen name="restore" options={{ gestureEnabled: false }} />
+        </Stack.Protected>
+
         {/* Vault exists but is locked. */}
         <Stack.Protected guard={status === 'locked'}>
           <Stack.Screen name="lock" options={{ animation: 'fade' }} />
@@ -217,6 +222,9 @@ export default function RootLayout() {
           <Stack.Screen name="security/decoy" options={{ gestureEnabled: false }} />
           <Stack.Screen name="security/icon" />
           <Stack.Screen name="security/activity" />
+          <Stack.Screen name="backup" />
+          <Stack.Screen name="security/online" />
+          <Stack.Screen name="privacy" />
         </Stack.Protected>
       </Stack>
       <ToastHost />

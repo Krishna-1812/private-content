@@ -4,6 +4,8 @@
 
 Hush is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your cards, private photos, IDs, passwords, bank details, notes and emergency info in one place. It opens with Face ID in under two seconds, and it's offline by default.
 
+![Hush · Phase 10](docs/screens/phase-10.png)
+
 ![Hush · Phase 9](docs/screens/phase-9.png)
 
 ![Hush · Phase 8](docs/screens/phase-8.png)
@@ -24,6 +26,8 @@ Hush is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your
 
 - 📋 **Plan:** [`docs/PLAN.md`](docs/PLAN.md) covers decisions, features, security architecture and the 10 build phases
 - 🔐 **Security:** [`docs/SECURITY.md`](docs/SECURITY.md) covers the key hierarchy, threat model and what the tests prove
+- 🚀 **Launch:** [`docs/LAUNCH.md`](docs/LAUNCH.md) covers TestFlight, App Store and Google Play step by step; store text and images are in [`docs/store/`](docs/store/LISTING.md)
+- 🔏 **Privacy policy:** [`docs/legal/privacy-policy.md`](docs/legal/privacy-policy.md) (+ a ready-to-host HTML page)
 - 🔎 **Research:** [`docs/RESEARCH.md`](docs/RESEARCH.md) covers what people store, existing apps, their failures and platform limits
 
 ## Build progress
@@ -39,7 +43,7 @@ Hush is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your
 | 7 | Passwords, Logins & Bank/Finance | ✅ Done |
 | 8 | Notes, Medical & Emergency + smart Home | ✅ Done |
 | 9 | Stealth & Security Center | ✅ Done |
-| 10 | Backup, restore, polish & launch prep | ⏳ Next |
+| 10 | Backup, restore, polish & launch prep | ✅ Done |
 
 ## Run it on your iPhone
 
@@ -100,7 +104,9 @@ This installs a private build of Hush, signed with your Apple Developer account.
 
 You only need to rebuild (step 5) when a phase adds new native modules. Every phase summary will say so.
 
-> **Phase 9 needs a rebuild.** It adds alternate app icons (the Calculator, Notes and Weather disguises). Run step 5 again, then reinstall Hush from the new QR code. Everything else in Phase 9 also works after a plain reload.
+> **Phase 10 needs a rebuild** (it changes app config: encryption declaration, privacy manifest, blocked Android permissions). Run step 5 again. Backup, restore and the new screens also work after a plain reload.
+>
+> **Phase 9 needed a rebuild.** It adds alternate app icons (the Calculator, Notes and Weather disguises). Run step 5 again, then reinstall Hush from the new QR code. Everything else in Phase 9 also works after a plain reload.
 >
 > **Phase 8 needed no rebuild** — restart the dev server and reload Hush.
 >

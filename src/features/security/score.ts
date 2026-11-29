@@ -1,7 +1,16 @@
 /** The Security Center checklist: what's done, what's left, and a 0–100 score. */
 
 export type SecurityCheckId =
-  'pin' | 'biometrics' | 'autoLock' | 'recoveryKit' | 'passwords' | 'expired' | 'intruder' | 'decoy' | 'wipe';
+  | 'pin'
+  | 'biometrics'
+  | 'autoLock'
+  | 'recoveryKit'
+  | 'passwords'
+  | 'expired'
+  | 'intruder'
+  | 'decoy'
+  | 'wipe'
+  | 'backup';
 
 export interface SecurityCheck {
   id: SecurityCheckId;
@@ -20,6 +29,9 @@ export interface SecurityInputs {
   intruderSelfie: boolean;
   hasDecoy: boolean;
   wipeAfter: number;
+  /** Epoch ms of the last backup (0 = never). */
+  lastBackupAt: number;
+  now?: number;
 }
 
 const WEIGHTS: Record<SecurityCheckId, number> = {
@@ -32,7 +44,11 @@ const WEIGHTS: Record<SecurityCheckId, number> = {
   intruder: 10,
   decoy: 10,
   wipe: 5,
+  backup: 15,
 };
+
+/** A backup counts as recent for 30 days. */
+export const BACKUP_FRESH_MS = 30 * 86_400_000;
 
 /** Auto-lock of one minute or less counts as "tight". */
 export const TIGHT_AUTO_LOCK_MS = 60_000;
@@ -49,6 +65,7 @@ export function securityChecks(input: SecurityInputs): SecurityCheck[] {
     intruder: input.intruderSelfie,
     decoy: input.hasDecoy,
     wipe: input.wipeAfter > 0,
+    backup: input.lastBackupAt > 0 && (input.now ?? Date.now()) - input.lastBackupAt <= BACKUP_FRESH_MS,
   };
   return (
     (Object.keys(WEIGHTS) as SecurityCheckId[])

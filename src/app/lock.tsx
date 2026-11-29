@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { KeyRound, Timer } from 'lucide-react-native';
 import { useCameraPermissions } from 'expo-camera';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -27,6 +27,7 @@ export default function LockScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const unlock = useSession((s) => s.unlock);
+  const pendingRecovery = useSession((s) => s.pendingRecovery);
   const prefs = useSession((s) => s.prefs);
   const biometric = useSession((s) => s.biometric);
   const { label, icon } = useBiometricLabel();
@@ -118,6 +119,9 @@ export default function LockScreen() {
         </Text>
       </View>
     ) : undefined;
+
+  // A vault just restored from a backup needs a PIN for this phone first.
+  if (pendingRecovery) return <Redirect href="/recover-pin" />;
 
   return (
     <View style={styles.root}>

@@ -119,6 +119,12 @@ export default function Welcome() {
               router.push('/create-pin');
             }}
           />
+          <Button
+            label={t('backup.fromWelcome')}
+            variant="ghost"
+            fullWidth
+            onPress={() => router.push('/restore')}
+          />
         </FadeIn>
       </View>
     </View>

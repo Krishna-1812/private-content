@@ -113,7 +113,8 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - the decoy vault: a separate vault with its own key and Recovery Kit, PIN clashes refused both ways, a PIN change keeps both working, biometrics always open the real vault, and the decoy can't read the activity log;
 - erase-after-N wipes every vault and Keychain item on the Nth wrong PIN;
 - the sealed box (X25519 + AES-GCM): only the vault's log key opens what was written while locked; tampering is rejected;
-- the Security Center score and checklist.
+- the Security Center score and checklist;
+- backups: full round trip onto an empty phone (records, files byte for byte, preferences), wrong Recovery Kit refused, no readable vault data in the file, and tampering, truncation, reordering, dropped chunks or an edited preamble all rejected before anything is restored.
 - **Previous passwords** (the last 5) stay inside the encrypted item, so a change can be undone.
 
 ## Notes, medical & search (Phase 8)
@@ -131,6 +132,16 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - **Erase after N wrong PINs** (10, 15 or 20 — off by default). The count lives in the Keychain alongside the lockout. On the Nth wrong PIN in a row, Hush deletes every vault, every Keychain item and every encrypted file. Lockouts still apply between attempts, so reaching 10 takes well over an hour of waiting.
 - **Disguised icon.** iOS and Android only change the picture: the name under the icon stays "Hush", and iOS shows a brief system notice when the icon changes.
 - **Discreet reminders.** Notifications say only "You have a reminder" — no card, document or bank name appears on the lock screen.
+
+## Encrypted backups (Phase 10)
+
+- **One `.hush` file holds the whole vault**: header, every encrypted record, portable preferences and every encrypted photo, video and document file. The vault's existing ciphertext goes in unchanged, then the whole stream is encrypted again.
+- **Outer layer.** A readable preamble holds only the vault id, the date, the app version, the stream parameters and the vault key *wrapped by the Recovery Kit* (exactly as in the vault header). Everything else is a chunked AES-256-GCM stream (768 KiB chunks) keyed by `HKDF(vaultKey, "hush/backup/v1|<backupId>")`. Each chunk's associated data binds the backup id, vault id, date, chunk size, chunk index and a "last chunk" flag, so editing the preamble, reordering, dropping, swapping or truncating anything fails to decrypt.
+- **Nothing readable.** Item ids, types, meta key names and file names are inside the encrypted stream; tests scan the file for vault text.
+- **Device-only data stays behind**: the activity log, its key and intruder photos are never included. Biometric unlock is switched off in a restored vault (it's tied to the old phone).
+- **Restore checks first.** The whole backup is decrypted and verified before anything on the phone is touched; only then is the current vault erased and replaced. The restored vault asks for a new PIN, which binds it to the new phone's device secret.
+- **Restore is never available from the decoy vault.** Otherwise someone in the decoy could erase the real vault.
+- The backup's strength is the Recovery Kit's 128-bit entropy (stretched with scrypt). A backup made before you generate a new kit still opens with the kit that was current when it was made.
 
 ## Known limits
 
