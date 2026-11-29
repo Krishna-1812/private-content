@@ -4,6 +4,8 @@
 
 Hush is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your cards, private photos, IDs, passwords, bank details, notes and emergency info in one place. It opens with Face ID in under two seconds, and it's offline by default.
 
+![Hush · Phase 8](docs/screens/phase-8.png)
+
 ![Hush · Phase 7](docs/screens/phase-7.png)
 
 ![Hush · Phase 6](docs/screens/phase-6.png)
@@ -96,7 +98,9 @@ This installs a private build of Hush, signed with your Apple Developer account.
 
 You only need to rebuild (step 5) when a phase adds new native modules. Every phase summary will say so.
 
-> **Phase 7 needs no rebuild.** It adds no new native modules — just restart the dev server (`npx expo start`) and reload Hush.
+> **Phase 8 needs no rebuild** either — restart the dev server and reload Hush.
+>
+> **Phase 7 needed no rebuild.** It adds no new native modules — just restart the dev server (`npx expo start`) and reload Hush.
 >
 > **Phase 6 needed a rebuild.** It adds the system document scanner (edge detection and straightening), screen brightness for Show mode and keep-awake. Run step 5 again, then reinstall Hush from the new QR code.
 >

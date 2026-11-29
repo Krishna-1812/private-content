@@ -89,7 +89,15 @@ export const DOC_TEMPLATES: DocTemplate[] = [
     twoSided: false,
     leadDays: [270, 180, 60, 30],
     fields: [
-      { key: 'number', kind: 'id', check: 'passport', format: 'upper', mask: 'tail', upper: true, maxLength: 12 },
+      {
+        key: 'number',
+        kind: 'id',
+        check: 'passport',
+        format: 'upper',
+        mask: 'tail',
+        upper: true,
+        maxLength: 12,
+      },
       name,
       { key: 'nationality', kind: 'text' },
       dob,
@@ -107,7 +115,15 @@ export const DOC_TEMPLATES: DocTemplate[] = [
     twoSided: true,
     leadDays: [],
     fields: [
-      { key: 'number', kind: 'id', check: 'aadhaar', format: 'aadhaar', mask: 'aadhaar', numeric: true, maxLength: 14 },
+      {
+        key: 'number',
+        kind: 'id',
+        check: 'aadhaar',
+        format: 'aadhaar',
+        mask: 'aadhaar',
+        numeric: true,
+        maxLength: 14,
+      },
       name,
       dob,
       gender,
@@ -264,7 +280,12 @@ export const DOC_TEMPLATES: DocTemplate[] = [
     theme: 'rose',
     twoSided: false,
     leadDays: [],
-    fields: [{ key: 'registrationNumber', kind: 'id', upper: true }, name, dob, { key: 'placeOfBirth', kind: 'text' }],
+    fields: [
+      { key: 'registrationNumber', kind: 'id', upper: true },
+      name,
+      dob,
+      { key: 'placeOfBirth', kind: 'text' },
+    ],
   },
   {
     id: 'marriage_certificate',
@@ -372,5 +393,7 @@ export function primaryField(t: DocTemplate): FieldSpec | null {
 /** Templates for one group, Indian ones first when the person is in India. */
 export function templatesIn(group: DocGroup, preferIndia: boolean): DocTemplate[] {
   const list = DOC_TEMPLATES.filter((t) => t.group === group);
-  return preferIndia ? [...list.filter((t) => t.region === 'in'), ...list.filter((t) => t.region !== 'in')] : list;
+  return preferIndia
+    ? [...list.filter((t) => t.region === 'in'), ...list.filter((t) => t.region !== 'in')]
+    : list;
 }

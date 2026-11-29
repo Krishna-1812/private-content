@@ -25,7 +25,9 @@ export async function deleteOriginals(assetIds: string[]): Promise<DeleteOrigina
       // With "Limited access" the photos may be outside what Hush may touch.
       if (perm.accessPrivileges === 'limited') return 'limited';
       const msg = e instanceof Error ? e.message.toLowerCase() : '';
-      return msg.includes('cancel') || msg.includes('denied') || msg.includes('3072') ? 'cancelled' : 'failed';
+      return msg.includes('cancel') || msg.includes('denied') || msg.includes('3072')
+        ? 'cancelled'
+        : 'failed';
     }
   });
 }

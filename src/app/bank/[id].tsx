@@ -2,11 +2,24 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, Heart, Pencil, Phone, QrCode as QrIcon, Send, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { useRecordRecent } from '@/features/vault/useRecordRecent';
 import { Linking, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BankCard } from '@/components/bank/BankCard';
-import { AuroraBackground, Button, ConfirmDialog, DetailRow, FadeIn, GlassCard, IconButton, PressableScale, Text, toast } from '@/components/ui';
+import {
+  AuroraBackground,
+  Button,
+  ConfirmDialog,
+  DetailRow,
+  FadeIn,
+  GlassCard,
+  IconButton,
+  PressableScale,
+  Text,
+  toast,
+} from '@/components/ui';
 import { deleteBank } from '@/features/bank/library';
 import { isBankItem, type BankData } from '@/features/bank/model';
 import { bankFromIfsc, maskAccount } from '@/features/bank/validators';
@@ -23,6 +36,7 @@ export default function BankDetail() {
   const status = useItems((s) => s.status);
   const it = findItem(items, id);
   const b = it && isBankItem(it) ? it : undefined;
+  useRecordRecent(id, !!b);
   const [revealed, setRevealed] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   if (!b) return status === 'ready' ? <Redirect href="/bank" /> : null;
@@ -33,7 +47,11 @@ export default function BankDetail() {
     await copySecret(v.replace(/\s/g, ''));
     toast(t('bank.detail.copied'));
   };
-  const row = (key: keyof BankData, value: string, opts: { mono?: boolean; masked?: string; last?: boolean; hint?: string } = {}) =>
+  const row = (
+    key: keyof BankData,
+    value: string,
+    opts: { mono?: boolean; masked?: string; last?: boolean; hint?: string } = {},
+  ) =>
     value ? (
       <DetailRow
         key={key}
@@ -44,7 +62,13 @@ export default function BankDetail() {
         holdHint={opts.masked ? t('docs.detail.holdToReveal') : undefined}
         onCopy={() => void copy(value)}
         copyLabel={t('docs.detail.copy')}
-        accessory={opts.hint ? <Text variant="caption" tone="muted">{opts.hint}</Text> : undefined}
+        accessory={
+          opts.hint ? (
+            <Text variant="caption" tone="muted">
+              {opts.hint}
+            </Text>
+          ) : undefined
+        }
         last={opts.last}
       />
     ) : null;
@@ -60,7 +84,11 @@ export default function BankDetail() {
     <View style={styles.root}>
       <AuroraBackground />
       <View style={[styles.bar, { paddingTop: insets.top + spacing.md }]}>
-        <IconButton icon={ChevronLeft} accessibilityLabel={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/bank'))} />
+        <IconButton
+          icon={ChevronLeft}
+          accessibilityLabel={t('common.back')}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/bank'))}
+        />
         <View style={styles.flex} />
         <IconButton
           icon={Heart}
@@ -68,11 +96,20 @@ export default function BankDetail() {
           color={b.favorite ? '#FF6B8B' : undefined}
           onPress={() => void useItems.getState().put<BankData>({ ...b, favorite: !b.favorite })}
         />
-        <IconButton icon={Pencil} accessibilityLabel={t('common.edit')} onPress={() => router.push({ pathname: '/bank/edit', params: { id: b.id } })} />
+        <IconButton
+          icon={Pencil}
+          accessibilityLabel={t('common.edit')}
+          onPress={() => router.push({ pathname: '/bank/edit', params: { id: b.id } })}
+        />
       </View>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.huge }]}>
         <FadeIn index={0} style={styles.hero}>
-          <Pressable onLongPress={() => setRevealed(true)} onPressOut={() => setRevealed(false)} delayLongPress={250} accessibilityLabel={t('docs.detail.holdToReveal')}>
+          <Pressable
+            onLongPress={() => setRevealed(true)}
+            onPressOut={() => setRevealed(false)}
+            delayLongPress={250}
+            accessibilityLabel={t('docs.detail.holdToReveal')}
+          >
             <BankCard data={d} width={cardW} revealed={revealed} />
           </Pressable>
           <Text variant="caption" tone="muted">
@@ -81,9 +118,20 @@ export default function BankDetail() {
         </FadeIn>
 
         <FadeIn index={1} style={styles.actions}>
-          <Button label={t('bank.detail.share')} icon={Send} onPress={() => router.push({ pathname: '/bank/share', params: { id: b.id } })} style={styles.flex} />
+          <Button
+            label={t('bank.detail.share')}
+            icon={Send}
+            onPress={() => router.push({ pathname: '/bank/share', params: { id: b.id } })}
+            style={styles.flex}
+          />
           {d.upiIds.length > 0 && (
-            <Button label={t('bank.detail.receive')} icon={QrIcon} variant="secondary" onPress={() => router.push({ pathname: '/bank/share', params: { id: b.id, qr: '1' } })} style={styles.flex} />
+            <Button
+              label={t('bank.detail.receive')}
+              icon={QrIcon}
+              variant="secondary"
+              onPress={() => router.push({ pathname: '/bank/share', params: { id: b.id, qr: '1' } })}
+              style={styles.flex}
+            />
           )}
         </FadeIn>
 
@@ -106,7 +154,14 @@ export default function BankDetail() {
             </Text>
             <GlassCard variant="strong" padding={0}>
               {d.upiIds.map((u, i) => (
-                <DetailRow key={u} label={t('bank.fields.upi')} value={u} onCopy={() => void copy(u)} copyLabel={t('docs.detail.copy')} last={i === d.upiIds.length - 1} />
+                <DetailRow
+                  key={u}
+                  label={t('bank.fields.upi')}
+                  value={u}
+                  onCopy={() => void copy(u)}
+                  copyLabel={t('docs.detail.copy')}
+                  last={i === d.upiIds.length - 1}
+                />
               ))}
             </GlassCard>
           </FadeIn>
@@ -126,7 +181,12 @@ export default function BankDetail() {
                   label={t('bank.fields.phone')}
                   value={d.phone}
                   right={
-                    <PressableScale onPress={() => void Linking.openURL(`tel:${d.phone.replace(/\s/g, '')}`)} scaleTo={0.85} accessibilityLabel={t('bank.fields.phone')} style={styles.call}>
+                    <PressableScale
+                      onPress={() => void Linking.openURL(`tel:${d.phone.replace(/\s/g, '')}`)}
+                      scaleTo={0.85}
+                      accessibilityLabel={t('bank.fields.phone')}
+                      style={styles.call}
+                    >
                       <Phone size={16} color={colors.accentDeep} strokeWidth={2.3} />
                     </PressableScale>
                   }
@@ -145,7 +205,13 @@ export default function BankDetail() {
           </FadeIn>
         ) : null}
 
-        <Button label={t('common.delete')} icon={Trash2} variant="ghost" onPress={() => setConfirmDelete(true)} style={styles.delete} />
+        <Button
+          label={t('common.delete')}
+          icon={Trash2}
+          variant="ghost"
+          onPress={() => setConfirmDelete(true)}
+          style={styles.delete}
+        />
       </ScrollView>
       <ConfirmDialog
         visible={confirmDelete}
@@ -166,11 +232,24 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
   bar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.gutter },
-  content: { paddingHorizontal: spacing.gutter, paddingTop: spacing.lg, maxWidth: layout.maxContentWidth, width: '100%', alignSelf: 'center' },
+  content: {
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.lg,
+    maxWidth: layout.maxContentWidth,
+    width: '100%',
+    alignSelf: 'center',
+  },
   hero: { alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xl },
   actions: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.xl },
   section: { marginBottom: spacing.xl },
   sectionTitle: { marginBottom: spacing.sm, marginLeft: spacing.xs },
-  call: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft },
+  call: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.accentSoft,
+  },
   delete: { alignSelf: 'center' },
 });

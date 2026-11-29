@@ -12,7 +12,17 @@ const COMMON = new Set(
   ),
 );
 
-const LEET: Record<string, string> = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a', $: 's', '!': 'i' };
+const LEET: Record<string, string> = {
+  '0': 'o',
+  '1': 'i',
+  '3': 'e',
+  '4': 'a',
+  '5': 's',
+  '7': 't',
+  '@': 'a',
+  $: 's',
+  '!': 'i',
+};
 const deleet = (s: string) => s.toLowerCase().replace(/[013457@$!]/g, (c) => LEET[c] ?? c);
 
 const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm', '1234567890', 'abcdefghijklmnopqrstuvwxyz'];
@@ -30,7 +40,7 @@ function charsetSize(pw: string): number {
 function sequenceChars(pw: string): number {
   const s = pw.toLowerCase();
   let total = 0;
-  for (let i = 0; i < s.length; ) {
+  for (let i = 0; i < s.length;) {
     let run = 1;
     for (const row of ROWS) {
       for (const dir of [1, -1]) {
@@ -74,7 +84,10 @@ export function estimateStrength(pw: string): Strength {
   const warnings: Strength['warnings'] = [];
   // "Krishna2024!" → "krishna": drop trailing digits/symbols before un-leeting.
   const candidates = [pw, pw.replace(/[\d\W_]+$/, '')].map((v) => deleet(v).replace(/[^a-z0-9]/g, ''));
-  if (candidates.some((c) => COMMON.has(c) || COMMON.has(c.replace(/\d+$/, ''))) || COMMON.has(pw.toLowerCase())) {
+  if (
+    candidates.some((c) => COMMON.has(c) || COMMON.has(c.replace(/\d+$/, ''))) ||
+    COMMON.has(pw.toLowerCase())
+  ) {
     return { score: 0, bits: Math.min(10, pw.length), warnings: ['common'] };
   }
 

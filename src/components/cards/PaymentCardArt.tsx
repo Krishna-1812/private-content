@@ -44,7 +44,16 @@ function EmvChip({ size }: { size: number }) {
           <Stop offset="1" stopColor="#F2D78C" />
         </SvgGradient>
       </Defs>
-      <Rect x="0.5" y="0.5" width="49" height="37" rx="7" fill={`url(#${gradientId})`} stroke="#C49A45" strokeWidth="0.8" />
+      <Rect
+        x="0.5"
+        y="0.5"
+        width="49"
+        height="37"
+        rx="7"
+        fill={`url(#${gradientId})`}
+        stroke="#C49A45"
+        strokeWidth="0.8"
+      />
       <Path
         d="M0 13 H16 M0 25 H16 M34 13 H50 M34 25 H50 M16 0 V38 M34 0 V38 M16 19 H34"
         stroke="#B88A3A"
@@ -67,7 +76,15 @@ const WORDMARKS: Record<string, { text: string; italic?: boolean; size?: number 
 };
 
 /** Generic, brand-neutral network marks. */
-export function NetworkMark({ network, color, scale }: { network?: string | null; color: string; scale: number }) {
+export function NetworkMark({
+  network,
+  color,
+  scale,
+}: {
+  network?: string | null;
+  color: string;
+  scale: number;
+}) {
   if (!network) return null;
   if (network === 'mastercard' || network === 'maestro') {
     const [a, b] = network === 'mastercard' ? ['#FF5F3A', '#FFB547'] : ['#3D8BF2', '#FF5F3A'];
@@ -113,16 +130,32 @@ export function CardSurface({
   return (
     <View
       style={[
-        { width, height, borderRadius: radius, boxShadow: `0px ${18 * s}px ${36 * s}px rgba(29, 92, 140, 0.28)` },
+        {
+          width,
+          height,
+          borderRadius: radius,
+          boxShadow: `0px ${18 * s}px ${36 * s}px rgba(29, 92, 140, 0.28)`,
+        },
         style,
       ]}
     >
       <View style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}>
-        <LinearGradient colors={t.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient
+          colors={t.colors}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
         <View
           style={[
             styles.sweep,
-            { width: width * 0.9, height: width * 0.9, borderRadius: width, top: -width * 0.55, right: -width * 0.35 },
+            {
+              width: width * 0.9,
+              height: width * 0.9,
+              borderRadius: width,
+              top: -width * 0.55,
+              right: -width * 0.35,
+            },
           ]}
         />
         <View
@@ -169,7 +202,8 @@ export function PaymentCardArt({
   const t = CARD_THEMES[theme];
   const s = width / 340; // scale relative to the design width
   const sub = isLightTheme(theme) ? 'rgba(14,42,63,0.55)' : 'rgba(255,255,255,0.78)';
-  const groups = number !== undefined ? cardGroups(number, { masked: !revealed }) : ['••••', '••••', '••••', last4];
+  const groups =
+    number !== undefined ? cardGroups(number, { masked: !revealed }) : ['••••', '••••', '••••', last4];
   const long = groups.join('').length > 16;
 
   return (
@@ -178,7 +212,10 @@ export function PaymentCardArt({
         <View style={styles.rowBetween}>
           <Text
             numberOfLines={1}
-            style={[styles.flex, { color: t.ink, fontFamily: fonts.bold, fontSize: 15 * s, letterSpacing: -0.2 }]}
+            style={[
+              styles.flex,
+              { color: t.ink, fontFamily: fonts.bold, fontSize: 15 * s, letterSpacing: -0.2 },
+            ]}
           >
             {bankName}
           </Text>
@@ -277,7 +314,14 @@ export function PaymentCardBack({
             ))}
           </View>
           <View style={[styles.cvvBox, { height: 36 * s, minWidth: 64 * s, borderRadius: 6 * s }]}>
-            <Text style={{ color: '#0E2A3F', fontFamily: fonts.monoMedium, fontSize: 16 * s, letterSpacing: 2 * s }}>
+            <Text
+              style={{
+                color: '#0E2A3F',
+                fontFamily: fonts.monoMedium,
+                fontSize: 16 * s,
+                letterSpacing: 2 * s,
+              }}
+            >
               {shown}
             </Text>
           </View>

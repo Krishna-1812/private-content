@@ -62,6 +62,7 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - Aadhaar (Verhoeff), PAN, passport, voter ID and vehicle number checks;
 - the password generator, strength estimator and weak/reused/old insights; the breach check sends only a 5-character hash prefix;
 - IFSC, SWIFT, IBAN (mod-97) and UPI checks, and shared bank text never containing net banking details or notes;
+- global search covering every section while never matching hidden numbers or passwords, the unified expiring list, notes and medical models;
 - imports leave no plaintext copies behind and stop cleanly (with nothing half-written) when the vault locks.
 
 ## Cards (Phase 3)
@@ -109,6 +110,13 @@ How Hush protects what you store. This describes what is **implemented**, not as
 - **Wi-Fi QR codes** are drawn on the phone and never leave it.
 - **Sharing bank details** sends only the fields you tick, as plain text, and always asks first. Net banking IDs, passwords, customer IDs and notes are never included. The UPI "pay me" QR contains only your UPI ID and name.
 - **Previous passwords** (the last 5) stay inside the encrypted item, so a change can be undone.
+
+## Notes, medical & search (Phase 8)
+
+- **Notes save as you type**, each save encrypted like every other item. Nothing is ever written in plain text, including drafts.
+- **Medical IDs and emergency contacts** are ordinary encrypted items. The emergency card is shown only from inside the unlocked app; because Hush is locked when your phone is, Hush suggests also filling in the iPhone Health app's Medical ID, which first responders can see from the lock screen.
+- **Search runs on the phone**, over the unlocked vault, in memory. The index is never stored. Hidden values — full card numbers, CVVs, PINs, passwords, seed words, full ID and account numbers — are deliberately left out of what's searched.
+- **Recently opened** is a short list of item ids, encrypted with the vault's meta key and dropped from memory on lock.
 
 ## Known limits
 

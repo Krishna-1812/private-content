@@ -28,7 +28,14 @@ const item = (id: string, data: Partial<SecretData>, extra: Partial<SecretItem> 
 describe('generator', () => {
   it('makes random passwords with every chosen kind of character', () => {
     for (let i = 0; i < 50; i++) {
-      const pw = randomPassword({ length: 16, upper: true, lower: true, digits: true, symbols: true, avoidAmbiguous: true });
+      const pw = randomPassword({
+        length: 16,
+        upper: true,
+        lower: true,
+        digits: true,
+        symbols: true,
+        avoidAmbiguous: true,
+      });
       expect(pw).toHaveLength(16);
       expect(pw).toMatch(/[A-Z]/);
       expect(pw).toMatch(/[a-z]/);
@@ -36,15 +43,37 @@ describe('generator', () => {
       expect(pw).toMatch(/[^A-Za-z\d]/);
       expect(pw).not.toMatch(/[Il1O0o]/);
     }
-    expect(randomPassword({ length: 8, upper: false, lower: false, digits: true, symbols: false, avoidAmbiguous: false })).toMatch(/^\d{8}$/);
+    expect(
+      randomPassword({
+        length: 8,
+        upper: false,
+        lower: false,
+        digits: true,
+        symbols: false,
+        avoidAmbiguous: false,
+      }),
+    ).toMatch(/^\d{8}$/);
   });
 
   it('makes memorable passphrases and reports honest entropy', () => {
     const p = memorablePassword({ words: 4, separator: '-', capitalize: true, addNumber: true });
     expect(p.split('-')).toHaveLength(4);
     expect(p).toMatch(/\d/);
-    expect(generatorEntropy('memorable', { words: 4, separator: '-', capitalize: true, addNumber: true })).toBeGreaterThan(44);
-    expect(Math.round(generatorEntropy('random', { length: 20, upper: true, lower: true, digits: true, symbols: true, avoidAmbiguous: false }))).toBe(126);
+    expect(
+      generatorEntropy('memorable', { words: 4, separator: '-', capitalize: true, addNumber: true }),
+    ).toBeGreaterThan(44);
+    expect(
+      Math.round(
+        generatorEntropy('random', {
+          length: 20,
+          upper: true,
+          lower: true,
+          digits: true,
+          symbols: true,
+          avoidAmbiguous: false,
+        }),
+      ),
+    ).toBe(126);
   });
 });
 
@@ -71,11 +100,18 @@ describe('strength', () => {
 describe('breach check (k-anonymity)', () => {
   it('sends only a 5-character prefix and matches the rest on the phone', async () => {
     // SHA-1("password") = 5BAA61E4C9B93F3F0682250B6CF8331B7EE68FD8
-    expect(pwnedHashParts('password')).toEqual({ prefix: '5BAA6', suffix: '1E4C9B93F3F0682250B6CF8331B7EE68FD8' });
+    expect(pwnedHashParts('password')).toEqual({
+      prefix: '5BAA6',
+      suffix: '1E4C9B93F3F0682250B6CF8331B7EE68FD8',
+    });
     const calls: string[] = [];
     const fake = (async (url: string) => {
       calls.push(url);
-      return { ok: true, text: async () => '0018A45C4D1DEF81644B54AB7F969B88D65:0\r\n1E4C9B93F3F0682250B6CF8331B7EE68FD8:9659365\r\n' };
+      return {
+        ok: true,
+        text: async () =>
+          '0018A45C4D1DEF81644B54AB7F969B88D65:0\r\n1E4C9B93F3F0682250B6CF8331B7EE68FD8:9659365\r\n',
+      };
     }) as unknown as typeof fetch;
     expect(await pwnedCount('password', fake)).toBe(9659365);
     expect(await pwnedCount('not-in-list-xyz', fake)).toBe(0);
@@ -93,9 +129,16 @@ describe('secrets', () => {
   });
 
   it('parses recovery codes and validates seed phrases', () => {
-    expect(parseCodes('abcd-efgh\nijkl-mnop, qrst-uvwx').map((c) => c.code)).toEqual(['abcd-efgh', 'ijkl-mnop', 'qrst-uvwx']);
+    expect(parseCodes('abcd-efgh\nijkl-mnop, qrst-uvwx').map((c) => c.code)).toEqual([
+      'abcd-efgh',
+      'ijkl-mnop',
+      'qrst-uvwx',
+    ]);
     expect(parseCodes('1234 5678\n9012 3456').map((c) => c.code)).toEqual(['1234 5678', '9012 3456']);
-    const valid = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about'.split(' ');
+    const valid =
+      'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about'.split(
+        ' ',
+      );
     expect(checkSeed(valid).result).toBe('ok');
     expect(checkSeed([...valid.slice(0, 11), 'abandon']).result).toBe('checksum');
     expect(checkSeed(['abandon', 'zzzz']).result).toBe('unknownWord');
@@ -106,15 +149,29 @@ describe('secrets', () => {
     expect(wifiQrPayload({ title: 'Home;Net', password: 'p:w"1', security: 'WPA', hidden: true })).toBe(
       'WIFI:T:WPA;S:Home\\;Net;P:p\\:w\\"1;H:true;;',
     );
-    expect(wifiQrPayload({ title: 'Cafe', password: '', security: 'nopass', hidden: false })).toBe('WIFI:T:nopass;S:Cafe;;');
+    expect(wifiQrPayload({ title: 'Cafe', password: '', security: 'nopass', hidden: false })).toBe(
+      'WIFI:T:nopass;S:Cafe;;',
+    );
   });
 
   it('records password changes and keeps a short history', () => {
-    const first = normalizeSecret({ ...emptySecret('login'), password: 'one', url: 'site.com' }, undefined, 100);
+    const first = normalizeSecret(
+      { ...emptySecret('login'), password: 'one', url: 'site.com' },
+      undefined,
+      100,
+    );
     expect(first.url).toBe('https://site.com');
     expect(first.passwordChangedAt).toBe(100);
-    const second = normalizeSecret({ ...first, password: 'two', breach: { checkedAt: 1, count: 3 } }, first, 200);
-    expect(second).toMatchObject({ passwordChangedAt: 200, breach: null, history: [{ password: 'one', changedAt: 100 }] });
+    const second = normalizeSecret(
+      { ...first, password: 'two', breach: { checkedAt: 1, count: 3 } },
+      first,
+      200,
+    );
+    expect(second).toMatchObject({
+      passwordChangedAt: 200,
+      breach: null,
+      history: [{ password: 'one', changedAt: 100 }],
+    });
     const same = normalizeSecret({ ...second, notes: 'x' }, second, 300);
     expect(same.passwordChangedAt).toBe(200);
   });

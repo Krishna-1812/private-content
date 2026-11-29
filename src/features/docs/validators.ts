@@ -75,7 +75,9 @@ export const CHECKS = {
   vehicleReg(v: string): CheckResult {
     const s = compact(v);
     if (!s) return 'empty';
-    return /^[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{4}$/.test(s) || /^\d{2}BH\d{4}[A-Z]{1,2}$/.test(s) ? 'ok' : 'invalid';
+    return /^[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{4}$/.test(s) || /^\d{2}BH\d{4}[A-Z]{1,2}$/.test(s)
+      ? 'ok'
+      : 'invalid';
   },
   /** Indian driving licence, e.g. MH1420110012345 (state + RTO + year + number). */
   dlIndia(v: string): CheckResult {

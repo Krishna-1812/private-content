@@ -3,7 +3,13 @@ import { StatusBar } from 'expo-status-bar';
 import { X } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import {
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,7 +32,10 @@ export default function DocPageViewer() {
   const item = findItem(items, docId);
   const doc = item && isDocItem(item) ? item : undefined;
   const pages = useMemo(() => doc?.data.attachments.filter((a) => a.kind === 'image') ?? [], [doc]);
-  const initial = Math.max(0, pages.findIndex((a) => a.id === att));
+  const initial = Math.max(
+    0,
+    pages.findIndex((a) => a.id === att),
+  );
   const [index, setIndex] = useState(initial);
   const [zoomed, setZoomed] = useState(false);
   const [chrome, setChrome] = useState(true);
@@ -36,7 +45,8 @@ export default function DocPageViewer() {
   const close = useCallback(() => (router.canGoBack() ? router.back() : router.replace('/docs')), []);
   const toggle = useCallback(() => setChrome((c) => !c), []);
 
-  const onEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width));
+  const onEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) =>
+    setIndex(Math.round(e.nativeEvent.contentOffset.x / width));
   const current: DocAttachment | undefined = pages[Math.min(index, pages.length - 1)];
 
   return (
@@ -68,7 +78,12 @@ export default function DocPageViewer() {
       />
       {chrome && (
         <View style={[styles.top, { paddingTop: insets.top + spacing.sm }]} pointerEvents="box-none">
-          <PressableScale onPress={close} scaleTo={0.86} accessibilityLabel={t('common.close')} style={styles.btn}>
+          <PressableScale
+            onPress={close}
+            scaleTo={0.86}
+            accessibilityLabel={t('common.close')}
+            style={styles.btn}
+          >
             <X size={22} color="#FFFFFF" strokeWidth={2.2} />
           </PressableScale>
           <Text variant="label" style={styles.label}>

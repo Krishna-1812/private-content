@@ -26,7 +26,13 @@ import {
 } from '../model';
 import { fitDisplay, fitThumb, needsDisplayCopy } from '../renditions';
 
-const ref = (file: string, size = 100): MediaRef => ({ file, size, width: 10, height: 10, mime: 'image/jpeg' });
+const ref = (file: string, size = 100): MediaRef => ({
+  file,
+  size,
+  width: 10,
+  height: 10,
+  mime: 'image/jpeg',
+});
 
 const photo = (id: string, takenAt: number, extra: Partial<PhotoData> = {}, favorite = false): PhotoItem => ({
   id,
@@ -137,7 +143,11 @@ describe('trash, videos and stats', () => {
   const now = new Date(2026, 10, 28, 12).getTime();
 
   it('keeps trashed items out of the library and counts down 30 days', () => {
-    const items = [photo('a', 1), photo('b', 2, { trashedAt: now - 3 * DAY }), photo('c', 3, { trashedAt: now - 31 * DAY })];
+    const items = [
+      photo('a', 1),
+      photo('b', 2, { trashedAt: now - 3 * DAY }),
+      photo('c', 3, { trashedAt: now - 31 * DAY }),
+    ];
     expect(selectPhotos(items).map((p) => p.id)).toEqual(['a']);
     expect(selectTrash(items).map((p) => p.id)).toEqual(['b', 'c']);
     expect(trashDaysLeft(now - 3 * DAY, now)).toBe(27);
@@ -148,7 +158,12 @@ describe('trash, videos and stats', () => {
   it('has a Videos smart album and library stats', () => {
     const items = [
       photo('a', 1),
-      photo('v', 2, { kind: 'video', original: ref('vo', 5000), display: ref('vd', 200), durationMs: 12_000 }),
+      photo('v', 2, {
+        kind: 'video',
+        original: ref('vo', 5000),
+        display: ref('vd', 200),
+        durationMs: 12_000,
+      }),
       photo('t', 3, { trashedAt: now }),
     ];
     expect(photosIn('videos', selectPhotos(items)).map((p) => p.id)).toEqual(['v']);

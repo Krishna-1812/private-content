@@ -2,7 +2,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Check, Plus, Trash2, X } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AttachmentStrip, type AddKind } from '@/components/docs/AttachmentStrip';
@@ -76,7 +83,8 @@ export default function DocEditor() {
     return [...set].slice(0, 6);
   }, [items, t]);
 
-  const setField = (key: string, value: string) => setDraft((d) => ({ ...d, fields: { ...d.fields, [key]: value } }));
+  const setField = (key: string, value: string) =>
+    setDraft((d) => ({ ...d, fields: { ...d.fields, [key]: value } }));
 
   const nextSide = (list: DocAttachment[]): DocAttachment['side'] => {
     const images = list.filter((a) => a.kind === 'image');
@@ -93,7 +101,13 @@ export default function DocEditor() {
         setDraft((d) => ((list = d.attachments), d));
         const att = await encryptAttachment(src, nextSide(list));
         added.current.add(att.id);
-        setDraft((d) => ({ ...d, attachments: [...d.attachments, { ...att, side: att.kind === 'pdf' ? 'page' : nextSide(d.attachments) }] }));
+        setDraft((d) => ({
+          ...d,
+          attachments: [
+            ...d.attachments,
+            { ...att, side: att.kind === 'pdf' ? 'page' : nextSide(d.attachments) },
+          ],
+        }));
       }
     } catch (e) {
       toast(message(e));
@@ -112,10 +126,15 @@ export default function DocEditor() {
 
   const add = async (kind: AddKind) => {
     try {
-      if (kind === 'scan' && !scannerAvailable() && Platform.OS !== 'web') toast(t('docs.editor.scanUnavailable'));
+      if (kind === 'scan' && !scannerAvailable() && Platform.OS !== 'web')
+        toast(t('docs.editor.scanUnavailable'));
       const side = nextSide(draft.attachments);
       const sources =
-        kind === 'scan' ? await scanPages(side === 'page' ? undefined : 1) : kind === 'photo' ? await pickImages(true) : await pickPdf().then((p) => (p ? [p] : null));
+        kind === 'scan'
+          ? await scanPages(side === 'page' ? undefined : 1)
+          : kind === 'photo'
+            ? await pickImages(true)
+            : await pickPdf().then((p) => (p ? [p] : null));
       if (sources?.length) await addSources(sources);
     } catch (e) {
       toast(message(e));
@@ -166,7 +185,15 @@ export default function DocEditor() {
     const label = t(`docs.fields.${f.key}` as 'docs.fields.number');
     const value = draft.fields[f.key] ?? '';
     if (f.kind === 'date') {
-      return <DateField key={f.key} label={label} value={value} order={order} onChange={(iso) => setField(f.key, iso)} />;
+      return (
+        <DateField
+          key={f.key}
+          label={label}
+          value={value}
+          order={order}
+          onChange={(iso) => setField(f.key, iso)}
+        />
+      );
     }
     if (f.kind === 'select') {
       return (
@@ -199,7 +226,15 @@ export default function DocEditor() {
         style={f.kind === 'multiline' ? styles.multiline : undefined}
         autoCapitalize={f.upper ? 'characters' : f.kind === 'text' ? 'words' : 'sentences'}
         autoCorrect={false}
-        keyboardType={f.kind === 'phone' ? 'phone-pad' : f.kind === 'money' ? 'decimal-pad' : f.numeric ? 'number-pad' : 'default'}
+        keyboardType={
+          f.kind === 'phone'
+            ? 'phone-pad'
+            : f.kind === 'money'
+              ? 'decimal-pad'
+              : f.numeric
+                ? 'number-pad'
+                : 'default'
+        }
         maxLength={f.maxLength}
         warning={check === 'invalid' ? t(`docs.check.${f.check}` as 'docs.check.pan') : undefined}
       />
@@ -208,7 +243,12 @@ export default function DocEditor() {
 
   const hasExpiryField = tpl.fields.some((f) => f.key === 'expiryDate');
   const side = nextSide(draft.attachments);
-  const scanLabel = side === 'front' ? t('docs.editor.scanFront') : side === 'back' ? t('docs.editor.scanBack') : t('docs.editor.scan');
+  const scanLabel =
+    side === 'front'
+      ? t('docs.editor.scanFront')
+      : side === 'back'
+        ? t('docs.editor.scanBack')
+        : t('docs.editor.scan');
 
   return (
     <View style={styles.root}>
@@ -234,7 +274,13 @@ export default function DocEditor() {
             <Text variant="overline" tone="muted" style={styles.sectionTitle}>
               {t('docs.editor.pages')}
             </Text>
-            <AttachmentStrip attachments={draft.attachments} busy={busy} onAdd={(k) => void add(k)} onRemove={remove} nextScanLabel={scanLabel} />
+            <AttachmentStrip
+              attachments={draft.attachments}
+              busy={busy}
+              onAdd={(k) => void add(k)}
+              onRemove={remove}
+              nextScanLabel={scanLabel}
+            />
           </FadeIn>
 
           <Section title={t('docs.editor.details')} index={2}>
@@ -244,7 +290,12 @@ export default function DocEditor() {
           <Section title={t('docs.editor.whose')} index={3}>
             <View style={styles.chips}>
               {owners.map((o) => (
-                <ChoiceChip key={o} label={o} selected={draft.owner === o} onPress={() => setDraft((d) => ({ ...d, owner: d.owner === o ? '' : o }))} />
+                <ChoiceChip
+                  key={o}
+                  label={o}
+                  selected={draft.owner === o}
+                  onPress={() => setDraft((d) => ({ ...d, owner: d.owner === o ? '' : o }))}
+                />
               ))}
             </View>
             <TextField
@@ -270,7 +321,10 @@ export default function DocEditor() {
                     label={t('docs.editor.fieldLabel')}
                     value={e.label}
                     onChangeText={(label) =>
-                      setDraft((d) => ({ ...d, extra: d.extra.map((x, j) => (j === i ? { ...x, label } : x)) }))
+                      setDraft((d) => ({
+                        ...d,
+                        extra: d.extra.map((x, j) => (j === i ? { ...x, label } : x)),
+                      }))
                     }
                   />
                 </View>
@@ -279,7 +333,10 @@ export default function DocEditor() {
                     label={t('docs.editor.fieldValue')}
                     value={e.value}
                     onChangeText={(value) =>
-                      setDraft((d) => ({ ...d, extra: d.extra.map((x, j) => (j === i ? { ...x, value } : x)) }))
+                      setDraft((d) => ({
+                        ...d,
+                        extra: d.extra.map((x, j) => (j === i ? { ...x, value } : x)),
+                      }))
                     }
                   />
                 </View>
@@ -328,7 +385,14 @@ export default function DocEditor() {
           )}
         </ScrollView>
         <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]} pointerEvents="box-none">
-          <Button label={t('docs.editor.save')} icon={Check} onPress={save} loading={saving} disabled={busy} fullWidth />
+          <Button
+            label={t('docs.editor.save')}
+            icon={Check}
+            onPress={save}
+            loading={saving}
+            disabled={busy}
+            fullWidth
+          />
         </View>
       </KeyboardAvoidingView>
       <ConfirmDialog
@@ -352,7 +416,13 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.gutter, gap: spacing.md },
   barTitle: { flex: 1, textAlign: 'center' },
   barSpacer: { width: 44 },
-  content: { paddingHorizontal: spacing.gutter, paddingTop: spacing.lg, maxWidth: layout.maxContentWidth, width: '100%', alignSelf: 'center' },
+  content: {
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.lg,
+    maxWidth: layout.maxContentWidth,
+    width: '100%',
+    alignSelf: 'center',
+  },
   hero: { alignItems: 'center', marginBottom: spacing.xl },
   section: { marginBottom: spacing.xl },
   sectionTitle: { marginBottom: spacing.sm, marginLeft: spacing.xs },
@@ -370,5 +440,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.dangerSoft,
   },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: spacing.gutter, paddingTop: spacing.md },
+  footer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.md,
+  },
 });

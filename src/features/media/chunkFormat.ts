@@ -45,7 +45,8 @@ export function encodeHeader(chunkSize: number): Uint8Array {
 }
 
 export function parseHeader(h: Uint8Array): { chunkSize: number } {
-  if (h.length < HEADER_LENGTH || MAGIC.some((b, i) => h[i] !== b)) throw new MediaFormatError('Not a Hush file');
+  if (h.length < HEADER_LENGTH || MAGIC.some((b, i) => h[i] !== b))
+    throw new MediaFormatError('Not a Hush file');
   if (h[4] !== FORMAT_VERSION) throw new MediaFormatError('Unsupported file version');
   const chunkSize = new DataView(h.buffer, h.byteOffset, h.byteLength).getUint32(8, false);
   if (chunkSize <= 0 || chunkSize > MAX_CHUNK_SIZE) throw new MediaFormatError('Invalid chunk size');

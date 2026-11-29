@@ -1,7 +1,19 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { AlertTriangle, ChevronLeft, ExternalLink, Heart, Pencil, QrCode as QrIcon, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react-native';
+import {
+  AlertTriangle,
+  ChevronLeft,
+  ExternalLink,
+  Heart,
+  Pencil,
+  QrCode as QrIcon,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2,
+} from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { useRecordRecent } from '@/features/vault/useRecordRecent';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn as RFadeIn, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,20 +21,58 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StrengthMeter } from '@/components/passwords/StrengthMeter';
 import { SecretBadge } from '@/components/passwords/SecretBadge';
 import { QrCode } from '@/components/security/QrCode';
-import { AuroraBackground, Button, ConfirmDialog, DetailRow, FadeIn, GlassCard, IconButton, PressableScale, Text, toast } from '@/components/ui';
+import {
+  AuroraBackground,
+  Button,
+  ConfirmDialog,
+  DetailRow,
+  FadeIn,
+  GlassCard,
+  IconButton,
+  PressableScale,
+  Text,
+  toast,
+} from '@/components/ui';
 import { formatIsoDate } from '@/features/docs/dates';
 import { deleteSecret, setSecretFavorite, toggleCode } from '@/features/passwords/library';
-import { hostOf, isSecretItem, passwordInsights, secretTitle, selectSecrets, wifiQrPayload } from '@/features/passwords/model';
+import {
+  hostOf,
+  isSecretItem,
+  passwordInsights,
+  secretTitle,
+  selectSecrets,
+  wifiQrPayload,
+} from '@/features/passwords/model';
 import { findItem, useItems } from '@/features/vault/items';
 import { copySecret } from '@/lib/secureClipboard';
 import { colors, fonts, layout, radii, spacing } from '@/theme';
 
 const dots = (n: number) => '•'.repeat(Math.min(Math.max(n, 8), 16));
 
-function Banner({ tone, icon: Icon, text }: { tone: 'warn' | 'ok' | 'bad'; icon: typeof ShieldAlert; text: string }) {
+function Banner({
+  tone,
+  icon: Icon,
+  text,
+}: {
+  tone: 'warn' | 'ok' | 'bad';
+  icon: typeof ShieldAlert;
+  text: string;
+}) {
   const c = tone === 'ok' ? colors.positive : tone === 'bad' ? colors.danger : '#B8741A';
   return (
-    <View style={[styles.banner, { backgroundColor: tone === 'ok' ? 'rgba(18,176,136,0.1)' : tone === 'bad' ? colors.dangerSoft : 'rgba(242,169,59,0.14)' }]}>
+    <View
+      style={[
+        styles.banner,
+        {
+          backgroundColor:
+            tone === 'ok'
+              ? 'rgba(18,176,136,0.1)'
+              : tone === 'bad'
+                ? colors.dangerSoft
+                : 'rgba(242,169,59,0.14)',
+        },
+      ]}
+    >
       <Icon size={16} color={c} strokeWidth={2.4} />
       <Text variant="caption" style={[styles.flex, { color: c, fontFamily: fonts.semibold }]}>
         {text}
@@ -39,6 +89,7 @@ export default function SecretDetail() {
   const status = useItems((s) => s.status);
   const it = findItem(items, id);
   const s = it && isSecretItem(it) ? it : undefined;
+  useRecordRecent(id, !!s);
   const [showQr, setShowQr] = useState(false);
   const [revealSeed, setRevealSeed] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -80,10 +131,23 @@ export default function SecretDetail() {
     <View style={styles.root}>
       <AuroraBackground />
       <View style={[styles.bar, { paddingTop: insets.top + spacing.md }]}>
-        <IconButton icon={ChevronLeft} accessibilityLabel={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/passwords'))} />
+        <IconButton
+          icon={ChevronLeft}
+          accessibilityLabel={t('common.back')}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/passwords'))}
+        />
         <View style={styles.flex} />
-        <IconButton icon={Heart} accessibilityLabel={t('docs.detail.favorite')} color={s.favorite ? '#FF6B8B' : undefined} onPress={() => void setSecretFavorite(s, !s.favorite)} />
-        <IconButton icon={Pencil} accessibilityLabel={t('common.edit')} onPress={() => router.push({ pathname: '/passwords/edit', params: { id: s.id } })} />
+        <IconButton
+          icon={Heart}
+          accessibilityLabel={t('docs.detail.favorite')}
+          color={s.favorite ? '#FF6B8B' : undefined}
+          onPress={() => void setSecretFavorite(s, !s.favorite)}
+        />
+        <IconButton
+          icon={Pencil}
+          accessibilityLabel={t('common.edit')}
+          onPress={() => router.push({ pathname: '/passwords/edit', params: { id: s.id } })}
+        />
       </View>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.huge }]}>
         <FadeIn index={0} style={styles.head}>
@@ -92,16 +156,34 @@ export default function SecretDetail() {
             {title}
           </Text>
           <Text variant="callout" tone="muted" align="center">
-            {d.kind === 'login' ? hostOf(d.url) || t('passwords.kinds.login') : t(`passwords.kinds.${d.kind}`)}
+            {d.kind === 'login'
+              ? hostOf(d.url) || t('passwords.kinds.login')
+              : t(`passwords.kinds.${d.kind}`)}
           </Text>
         </FadeIn>
 
         {d.kind === 'login' && (
           <FadeIn index={1} style={styles.banners}>
-            {d.breach && d.breach.count > 0 && <Banner tone="bad" icon={ShieldAlert} text={t('passwords.detail.breached', { count: d.breach.count })} />}
-            {reused && <Banner tone="warn" icon={AlertTriangle} text={t('passwords.detail.reused', { count: reused.length - 1 })} />}
-            {weak && !d.breach?.count && <Banner tone="warn" icon={AlertTriangle} text={t('passwords.strength.1')} />}
-            {d.breach && d.breach.count === 0 && <Banner tone="ok" icon={ShieldCheck} text={t('passwords.detail.notBreached')} />}
+            {d.breach && d.breach.count > 0 && (
+              <Banner
+                tone="bad"
+                icon={ShieldAlert}
+                text={t('passwords.detail.breached', { count: d.breach.count })}
+              />
+            )}
+            {reused && (
+              <Banner
+                tone="warn"
+                icon={AlertTriangle}
+                text={t('passwords.detail.reused', { count: reused.length - 1 })}
+              />
+            )}
+            {weak && !d.breach?.count && (
+              <Banner tone="warn" icon={AlertTriangle} text={t('passwords.strength.1')} />
+            )}
+            {d.breach && d.breach.count === 0 && (
+              <Banner tone="ok" icon={ShieldCheck} text={t('passwords.detail.notBreached')} />
+            )}
           </FadeIn>
         )}
 
@@ -110,7 +192,12 @@ export default function SecretDetail() {
             {d.kind === 'login' && (
               <>
                 {d.username ? (
-                  <DetailRow label={t('passwords.fields.username')} value={d.username} onCopy={() => void copy(d.username)} copyLabel={t('passwords.detail.copyUsername')} />
+                  <DetailRow
+                    label={t('passwords.fields.username')}
+                    value={d.username}
+                    onCopy={() => void copy(d.username)}
+                    copyLabel={t('passwords.detail.copyUsername')}
+                  />
                 ) : null}
                 {d.password ? pwRow(t('passwords.fields.password'), !d.url) : null}
                 {d.url ? (
@@ -118,7 +205,12 @@ export default function SecretDetail() {
                     label={t('passwords.fields.url')}
                     value={d.url}
                     right={
-                      <PressableScale onPress={() => void Linking.openURL(d.url)} scaleTo={0.85} accessibilityLabel={t('passwords.detail.open')} style={styles.iconBtn}>
+                      <PressableScale
+                        onPress={() => void Linking.openURL(d.url)}
+                        scaleTo={0.85}
+                        accessibilityLabel={t('passwords.detail.open')}
+                        style={styles.iconBtn}
+                      >
                         <ExternalLink size={17} color={colors.accentDeep} strokeWidth={2.2} />
                       </PressableScale>
                     }
@@ -129,22 +221,49 @@ export default function SecretDetail() {
             )}
             {d.kind === 'wifi' && (
               <>
-                <DetailRow label={t('passwords.fields.network')} value={d.title} onCopy={() => void copy(d.title)} copyLabel={t('docs.detail.copy')} />
+                <DetailRow
+                  label={t('passwords.fields.network')}
+                  value={d.title}
+                  onCopy={() => void copy(d.title)}
+                  copyLabel={t('docs.detail.copy')}
+                />
                 {d.security !== 'nopass' && d.password ? pwRow(t('passwords.fields.password')) : null}
-                <DetailRow label={t('passwords.fields.security')} value={t(`passwords.security.${d.security}`)} last />
+                <DetailRow
+                  label={t('passwords.fields.security')}
+                  value={t(`passwords.security.${d.security}`)}
+                  last
+                />
               </>
             )}
             {d.kind === 'licence' && (
               <>
-                <DetailRow label={t('passwords.fields.licenseKey')} value={d.licenseKey} mono onCopy={() => void copy(d.licenseKey)} copyLabel={t('docs.detail.copy')} last={!d.email && !d.expiryDate} />
-                {d.email ? <DetailRow label={t('passwords.fields.email')} value={d.email} last={!d.expiryDate} /> : null}
-                {d.expiryDate ? <DetailRow label={t('passwords.fields.expiryDate')} value={formatIsoDate(d.expiryDate)} last /> : null}
+                <DetailRow
+                  label={t('passwords.fields.licenseKey')}
+                  value={d.licenseKey}
+                  mono
+                  onCopy={() => void copy(d.licenseKey)}
+                  copyLabel={t('docs.detail.copy')}
+                  last={!d.email && !d.expiryDate}
+                />
+                {d.email ? (
+                  <DetailRow label={t('passwords.fields.email')} value={d.email} last={!d.expiryDate} />
+                ) : null}
+                {d.expiryDate ? (
+                  <DetailRow
+                    label={t('passwords.fields.expiryDate')}
+                    value={formatIsoDate(d.expiryDate)}
+                    last
+                  />
+                ) : null}
               </>
             )}
             {d.kind === 'codes' && (
               <View style={styles.codes}>
                 <Text variant="label" tone="secondary">
-                  {t('passwords.codes.left', { left: d.codes.filter((c) => !c.used).length, total: d.codes.length })}
+                  {t('passwords.codes.left', {
+                    left: d.codes.filter((c) => !c.used).length,
+                    total: d.codes.length,
+                  })}
                 </Text>
                 <View style={styles.codeGrid}>
                   {d.codes.map((c, i) => (
@@ -154,7 +273,9 @@ export default function SecretDetail() {
                       onLongPress={() => void toggleCode(s, i)}
                       scaleTo={0.94}
                       accessibilityLabel={`${c.code}${c.used ? `, ${t('passwords.codes.used')}` : ''}`}
-                      accessibilityHint={c.used ? t('passwords.codes.markUnused') : t('passwords.codes.markUsed')}
+                      accessibilityHint={
+                        c.used ? t('passwords.codes.markUnused') : t('passwords.codes.markUsed')
+                      }
                       style={[styles.code, c.used && styles.codeUsed]}
                     >
                       <Text style={[styles.codeText, c.used && styles.codeTextUsed]}>{c.code}</Text>
@@ -169,7 +290,11 @@ export default function SecretDetail() {
             {d.kind === 'seed' && (
               <View style={styles.codes}>
                 <Banner tone="warn" icon={ShieldAlert} text={t('passwords.seed.warning')} />
-                <Pressable onPressIn={() => setRevealSeed(true)} onPressOut={() => setRevealSeed(false)} accessibilityLabel={t('passwords.seed.reveal')}>
+                <Pressable
+                  onPressIn={() => setRevealSeed(true)}
+                  onPressOut={() => setRevealSeed(false)}
+                  accessibilityLabel={t('passwords.seed.reveal')}
+                >
                   <View style={styles.seedGrid}>
                     {d.words.map((w, i) => (
                       <View key={i} style={styles.seedWord}>
@@ -202,7 +327,12 @@ export default function SecretDetail() {
                 </GlassCard>
               </Animated.View>
             ) : (
-              <Button label={t('passwords.detail.share')} icon={QrIcon} onPress={() => setShowQr(true)} fullWidth />
+              <Button
+                label={t('passwords.detail.share')}
+                icon={QrIcon}
+                onPress={() => setShowQr(true)}
+                fullWidth
+              />
             )}
           </FadeIn>
         )}
@@ -210,7 +340,13 @@ export default function SecretDetail() {
         {d.kind === 'login' && d.passwordChangedAt ? (
           <FadeIn index={3}>
             <Text variant="caption" tone="muted" align="center">
-              {t('passwords.detail.changed', { date: new Date(d.passwordChangedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) })}
+              {t('passwords.detail.changed', {
+                date: new Date(d.passwordChangedAt).toLocaleDateString(undefined, {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                }),
+              })}
             </Text>
           </FadeIn>
         ) : null}
@@ -250,7 +386,13 @@ export default function SecretDetail() {
         ) : null}
 
         <Animated.View entering={RFadeIn.delay(300)}>
-          <Button label={t('common.delete')} icon={Trash2} variant="ghost" onPress={() => setConfirmDelete(true)} style={styles.delete} />
+          <Button
+            label={t('common.delete')}
+            icon={Trash2}
+            variant="ghost"
+            onPress={() => setConfirmDelete(true)}
+            style={styles.delete}
+          />
         </Animated.View>
       </ScrollView>
       <ConfirmDialog
@@ -272,16 +414,42 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
   bar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.gutter },
-  content: { paddingHorizontal: spacing.gutter, paddingTop: spacing.lg, maxWidth: layout.maxContentWidth, width: '100%', alignSelf: 'center' },
+  content: {
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.lg,
+    maxWidth: layout.maxContentWidth,
+    width: '100%',
+    alignSelf: 'center',
+  },
   head: { alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xl },
   banners: { gap: spacing.sm, marginBottom: spacing.lg },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderRadius: radii.md },
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radii.md,
+  },
   section: { marginBottom: spacing.xl },
   sectionTitle: { marginBottom: spacing.sm, marginLeft: spacing.xs },
-  iconBtn: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft },
+  iconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.accentSoft,
+  },
   codes: { padding: spacing.lg, gap: spacing.md },
   codeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  code: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radii.sm, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: colors.hairlineStrong },
+  code: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: radii.sm,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: colors.hairlineStrong,
+  },
   codeUsed: { backgroundColor: 'rgba(14,42,63,0.04)' },
   codeText: { fontFamily: fonts.monoMedium, fontSize: 15, color: colors.text },
   codeTextUsed: { color: colors.textFaint, textDecorationLine: 'line-through' },

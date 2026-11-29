@@ -44,7 +44,12 @@ jest.mock('@/features/photos/renditions', () => {
       const uri = `tmp-${size.width}`;
       const bytes = new TextEncoder().encode(`RENDER-${size.width}`);
       mockFiles.set(uri, bytes);
-      return { uri, width: size.width, height: size.height, base64: base64 ? Buffer.from(bytes).toString('base64') : undefined };
+      return {
+        uri,
+        width: size.width,
+        height: size.height,
+        base64: base64 ? Buffer.from(bytes).toString('base64') : undefined,
+      };
     }
     release() {}
   }
@@ -80,10 +85,19 @@ it('encrypts scans and PDFs, and cleans up when documents change', async () => {
     expect(text).not.toContain('PASSPORT-SCAN');
     expect(text).not.toContain('SECRET POLICY');
   }
-  const back = await decryptFromStore({ store: mockStore, name: pdf.original.file, fileId: pdf.original.file, key: b64.decode(pdf.key) });
+  const back = await decryptFromStore({
+    store: mockStore,
+    name: pdf.original.file,
+    fileId: pdf.original.file,
+    key: b64.decode(pdf.key),
+  });
   expect(Buffer.from(back).toString()).toBe('%PDF-1.7 SECRET POLICY');
 
-  const doc = await saveDoc({ ...emptyDoc('passport'), fields: { number: 'k1234567' }, attachments: [scan, pdf] });
+  const doc = await saveDoc({
+    ...emptyDoc('passport'),
+    fields: { number: 'k1234567' },
+    attachments: [scan, pdf],
+  });
   expect(selectDocs(useItems.getState().items)[0]!.data.fields.number).toBe('K1234567');
 
   // Removing the PDF from the document erases its file.
@@ -92,7 +106,10 @@ it('encrypts scans and PDFs, and cleans up when documents change', async () => {
   expect((await files()).sort()).toEqual(attachmentFiles(scan).sort());
 
   // An attachment added but never saved is collected as an orphan on the next unlock.
-  const stray = await encryptAttachment({ kind: 'image', base64: Buffer.from('x').toString('base64') }, 'back');
+  const stray = await encryptAttachment(
+    { kind: 'image', base64: Buffer.from('x').toString('base64') },
+    'back',
+  );
   expect(await collectOrphanFiles()).toBe(attachmentFiles(stray).length);
 
   await deleteDoc(selectDocs(useItems.getState().items)[0]!);

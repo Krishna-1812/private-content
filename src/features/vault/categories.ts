@@ -40,10 +40,14 @@ export function isCategoryId(value: unknown): value is CategoryId {
 }
 
 /** Where each section's screen lives (sections still to come use the generic category screen). */
-export const CATEGORY_ROUTES: Partial<Record<CategoryId, '/cards' | '/photos' | '/docs' | '/passwords' | '/bank'>> = {
+export const CATEGORY_ROUTES: Partial<
+  Record<CategoryId, '/cards' | '/photos' | '/docs' | '/passwords' | '/bank' | '/notes' | '/medical'>
+> = {
   cards: '/cards',
   photos: '/photos',
   ids: '/docs',
   passwords: '/passwords',
   bank: '/bank',
+  notes: '/notes',
+  medical: '/medical',
 };

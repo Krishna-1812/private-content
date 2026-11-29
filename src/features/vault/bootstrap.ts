@@ -12,11 +12,13 @@ import { wirePhotoCacheToSession } from '@/features/photos/photoCache';
 import { useSession } from '@/features/security/session';
 
 import { useItems, wireItemsToSession } from './items';
+import { wireRecentsToSession } from './recents';
 
 /** Connects decrypted data (items, photos, reminders) to the vault's lock state. */
 export function bootstrapVaultData() {
   wireItemsToSession();
   wirePhotoCacheToSession();
+  wireRecentsToSession();
   // Plaintext copies left by an interrupted import never survive a restart.
   sweepPlaintextCaches({ includeCamera: true });
   sweepTempFiles();

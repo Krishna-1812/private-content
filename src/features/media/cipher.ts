@@ -68,7 +68,9 @@ export const nativeCipher: ChunkCipher = {
       open: (sealed, aad) =>
         guard(() => ExpoCrypto.aesDecryptAsync(sealedData(sealed), k, { additionalData: aad })),
       openBase64: (sealed, aad) =>
-        guard(() => ExpoCrypto.aesDecryptAsync(sealedData(sealed), k, { additionalData: aad, output: 'base64' })),
+        guard(() =>
+          ExpoCrypto.aesDecryptAsync(sealedData(sealed), k, { additionalData: aad, output: 'base64' }),
+        ),
     };
   },
 };
@@ -96,7 +98,8 @@ let chosen: Promise<ChunkCipher> | null = null;
 export function getChunkCipher(): Promise<ChunkCipher> {
   if (!chosen) {
     const available =
-      typeof ExpoCrypto.aesEncryptAsync === 'function' && typeof ExpoCrypto.AESEncryptionKey?.import === 'function';
+      typeof ExpoCrypto.aesEncryptAsync === 'function' &&
+      typeof ExpoCrypto.AESEncryptionKey?.import === 'function';
     chosen = available
       ? nativeIsCompatible().then((ok) => (ok ? nativeCipher : jsCipher))
       : Promise.resolve(jsCipher);

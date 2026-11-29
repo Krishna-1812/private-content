@@ -47,10 +47,18 @@ function DemoStack({ width }: { width: number }) {
 
   const cardHeight = width / 1.586;
   const back = useAnimatedStyle(() => ({
-    transform: [{ translateY: -breathe.value * 6 }, { rotate: `${-7 - breathe.value * 1.5}deg` }, { scale: 0.88 }],
+    transform: [
+      { translateY: -breathe.value * 6 },
+      { rotate: `${-7 - breathe.value * 1.5}deg` },
+      { scale: 0.88 },
+    ],
   }));
   const middle = useAnimatedStyle(() => ({
-    transform: [{ translateY: -breathe.value * 3 }, { rotate: `${4 + breathe.value * 1.2}deg` }, { scale: 0.94 }],
+    transform: [
+      { translateY: -breathe.value * 3 },
+      { rotate: `${4 + breathe.value * 1.2}deg` },
+      { scale: 0.94 },
+    ],
   }));
   const front = useAnimatedStyle(() => ({
     transform: [{ translateY: breathe.value * 4 }, { rotate: '-1deg' }],
@@ -91,7 +99,12 @@ function EmptyWallet({ width }: { width: number }) {
         <Text variant="body" tone="secondary" align="center" style={styles.body}>
           {t('categoryEmpty.cards.body')}
         </Text>
-        <Button label={t('cards.scan')} icon={ScanLine} onPress={() => router.push('/cards/edit?scan=1')} style={styles.cta} />
+        <Button
+          label={t('cards.scan')}
+          icon={ScanLine}
+          onPress={() => router.push('/cards/edit?scan=1')}
+          style={styles.cta}
+        />
         <Button
           label={t('categoryEmpty.cards.cta')}
           icon={Plus}
@@ -124,8 +137,16 @@ export default function CardsScreen() {
 
   const headerRight = (
     <View style={styles.headerActions}>
-      <IconButton icon={ScanLine} accessibilityLabel={t('cards.scan')} onPress={() => router.push('/cards/edit?scan=1')} />
-      <IconButton icon={Plus} accessibilityLabel={t('cards.add')} onPress={() => router.push('/cards/edit')} />
+      <IconButton
+        icon={ScanLine}
+        accessibilityLabel={t('cards.scan')}
+        onPress={() => router.push('/cards/edit?scan=1')}
+      />
+      <IconButton
+        icon={Plus}
+        accessibilityLabel={t('cards.add')}
+        onPress={() => router.push('/cards/edit')}
+      />
     </View>
   );
 
@@ -176,7 +197,11 @@ export default function CardsScreen() {
 
           {kinds.length > 1 && (
             <FadeIn index={2} style={styles.filterWrap}>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.filters}
+              >
                 <ChoiceChip
                   label={t('cards.filterAll')}
                   selected={activeFilter === 'all'}

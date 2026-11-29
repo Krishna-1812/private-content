@@ -28,7 +28,10 @@ export async function decryptOriginal(photo: PhotoItem, onProgress?: (f: number)
 export type SaveResult = { saved: number; failed: number; denied: boolean };
 
 /** Saves unencrypted copies back to the phone's gallery (web: downloads them). */
-export async function saveToLibrary(photos: PhotoItem[], onProgress?: (done: number) => void): Promise<SaveResult> {
+export async function saveToLibrary(
+  photos: PhotoItem[],
+  onProgress?: (done: number) => void,
+): Promise<SaveResult> {
   if (Platform.OS === 'web') {
     let saved = 0;
     for (const p of photos) {
@@ -42,7 +45,9 @@ export async function saveToLibrary(photos: PhotoItem[], onProgress?: (done: num
     }
     return { saved, failed: 0, denied: false };
   }
-  const perm = await withAutoLockSuspended(() => MediaLibrary.requestPermissionsAsync(true, ['photo', 'video']));
+  const perm = await withAutoLockSuspended(() =>
+    MediaLibrary.requestPermissionsAsync(true, ['photo', 'video']),
+  );
   if (!perm.granted) return { saved: 0, failed: 0, denied: true };
   let saved = 0;
   let failed = 0;

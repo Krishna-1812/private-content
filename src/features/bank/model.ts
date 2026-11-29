@@ -96,14 +96,27 @@ export function normalizeBank(d: BankData): BankData {
 }
 
 export const bankTitle = (d: BankData) => d.nickname || d.bank || 'Bank account';
-export const bankSubtitle = (d: BankData) => [maskAccount(d.accountNumber), d.ifsc].filter(Boolean).join(' · ');
+export const bankSubtitle = (d: BankData) =>
+  [maskAccount(d.accountNumber), d.ifsc].filter(Boolean).join(' · ');
 
 /** Fields you can include when sharing details to receive money. */
-export const SHARE_FIELDS = ['holder', 'bank', 'accountNumber', 'ifsc', 'accountType', 'branch', 'swift', 'iban', 'upi'] as const;
+export const SHARE_FIELDS = [
+  'holder',
+  'bank',
+  'accountNumber',
+  'ifsc',
+  'accountType',
+  'branch',
+  'swift',
+  'iban',
+  'upi',
+] as const;
 export type ShareField = (typeof SHARE_FIELDS)[number];
 
 export function availableShareFields(d: BankData): ShareField[] {
-  return SHARE_FIELDS.filter((f) => (f === 'upi' ? d.upiIds.length > 0 : f === 'accountType' ? true : !!d[f]));
+  return SHARE_FIELDS.filter((f) =>
+    f === 'upi' ? d.upiIds.length > 0 : f === 'accountType' ? true : !!d[f],
+  );
 }
 
 /** Sensible defaults: what someone needs to pay you in India, plus SWIFT/IBAN if you have them. */
@@ -114,12 +127,23 @@ export const defaultShareFields = (d: BankData): ShareField[] =>
  * Plain text for WhatsApp / email. Labels come from the caller (translated);
  * never includes net banking IDs, passwords, customer ID or notes.
  */
-export function composeShareText(d: BankData, fields: ShareField[], labels: Record<ShareField, string>, typeLabel: string): string {
+export function composeShareText(
+  d: BankData,
+  fields: ShareField[],
+  labels: Record<ShareField, string>,
+  typeLabel: string,
+): string {
   const lines: string[] = [];
   for (const f of SHARE_FIELDS) {
     if (!fields.includes(f)) continue;
     const value =
-      f === 'upi' ? d.upiIds.join(', ') : f === 'accountType' ? typeLabel : f === 'accountNumber' ? d.accountNumber : d[f];
+      f === 'upi'
+        ? d.upiIds.join(', ')
+        : f === 'accountType'
+          ? typeLabel
+          : f === 'accountNumber'
+            ? d.accountNumber
+            : d[f];
     if (value) lines.push(`${labels[f]}: ${value}`);
   }
   return lines.join('\n');

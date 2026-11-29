@@ -9,7 +9,16 @@ import { DocHero } from '@/components/docs/DocHero';
 import { DocRow } from '@/components/docs/DocRow';
 import { TemplateBadge } from '@/components/docs/TemplateBadge';
 import { useDocExpiryLabel } from '@/components/docs/useDocExpiry';
-import { Button, FadeIn, GlassCard, IconButton, PressableScale, Screen, SearchBar, Text } from '@/components/ui';
+import {
+  Button,
+  FadeIn,
+  GlassCard,
+  IconButton,
+  PressableScale,
+  Screen,
+  SearchBar,
+  Text,
+} from '@/components/ui';
 import { prefersIndia } from '@/features/docs/locale';
 import { docExpiry, docSearchText, emptyDoc, selectDocs, type DocData } from '@/features/docs/model';
 import { DOC_GROUPS, getTemplate } from '@/features/docs/templates';
@@ -17,12 +26,22 @@ import { useItems } from '@/features/vault/items';
 import { colors, layout, spacing } from '@/theme';
 
 const POPULAR_IN = ['aadhaar', 'pan', 'passport', 'driving_licence', 'vehicle_rc', 'health_insurance'];
-const POPULAR = ['passport', 'driving_licence', 'national_id', 'health_insurance', 'vehicle_insurance', 'warranty'];
+const POPULAR = [
+  'passport',
+  'driving_licence',
+  'national_id',
+  'health_insurance',
+  'vehicle_insurance',
+  'warranty',
+];
 
 const SAMPLE: DocData[] = [
   { ...emptyDoc('passport'), fields: { number: 'K8204517', name: 'Anaya Sharma', expiryDate: '2033-04-12' } },
   { ...emptyDoc('aadhaar'), fields: { number: '4825 1196 3307', name: 'Anaya Sharma' } },
-  { ...emptyDoc('driving_licence'), fields: { number: 'MH1420190034567', name: 'Anaya Sharma', expiryDate: '2039-08-02' } },
+  {
+    ...emptyDoc('driving_licence'),
+    fields: { number: 'MH1420190034567', name: 'Anaya Sharma', expiryDate: '2039-08-02' },
+  },
 ];
 
 function EmptyDocs({ width }: { width: number }) {
@@ -36,7 +55,9 @@ function EmptyDocs({ width }: { width: number }) {
           {SAMPLE.map((d, i) => (
             <Animated.View
               key={d.template}
-              entering={FadeInDown.delay(120 + i * 90).springify().damping(16)}
+              entering={FadeInDown.delay(120 + i * 90)
+                .springify()
+                .damping(16)}
               style={{
                 position: 'absolute',
                 top: 10 + i * 26,
@@ -55,7 +76,12 @@ function EmptyDocs({ width }: { width: number }) {
         <Text variant="body" tone="secondary" align="center" style={styles.body}>
           {t('docs.emptyBody')}
         </Text>
-        <Button label={t('docs.scan')} icon={ScanLine} onPress={() => router.push('/docs/new?scan=1')} style={styles.cta} />
+        <Button
+          label={t('docs.scan')}
+          icon={ScanLine}
+          onPress={() => router.push('/docs/new?scan=1')}
+          style={styles.cta}
+        />
         <Button
           label={t('docs.add')}
           icon={Plus}
@@ -103,7 +129,12 @@ export default function DocsScreen() {
   const visible = useMemo(
     () =>
       q
-        ? docs.filter((d) => docSearchText(d, t(`docs.templates.${d.data.template}.name` as 'docs.templates.custom.name')).includes(q))
+        ? docs.filter((d) =>
+            docSearchText(
+              d,
+              t(`docs.templates.${d.data.template}.name` as 'docs.templates.custom.name'),
+            ).includes(q),
+          )
         : docs,
     [docs, q, t],
   );
@@ -116,7 +147,11 @@ export default function DocsScreen() {
 
   const headerRight = (
     <View style={styles.headerActions}>
-      <IconButton icon={ScanLine} accessibilityLabel={t('docs.scan')} onPress={() => router.push('/docs/new?scan=1')} />
+      <IconButton
+        icon={ScanLine}
+        accessibilityLabel={t('docs.scan')}
+        onPress={() => router.push('/docs/new?scan=1')}
+      />
       <IconButton icon={Plus} accessibilityLabel={t('docs.add')} onPress={() => router.push('/docs/new')} />
     </View>
   );
@@ -148,14 +183,21 @@ export default function DocsScreen() {
                     key={d.id}
                     onPress={() => open(d.id)}
                     scaleTo={0.98}
-                    accessibilityLabel={d.data.title || t(`docs.templates.${d.data.template}.name` as 'docs.templates.custom.name')}
+                    accessibilityLabel={
+                      d.data.title ||
+                      t(`docs.templates.${d.data.template}.name` as 'docs.templates.custom.name')
+                    }
                     style={styles.attentionRow}
                   >
                     <TemplateBadge template={d.data.template} size={30} />
                     <Text variant="bodyStrong" numberOfLines={1} style={styles.flex}>
-                      {d.data.title || t(`docs.templates.${d.data.template}.name` as 'docs.templates.custom.name')}
+                      {d.data.title ||
+                        t(`docs.templates.${d.data.template}.name` as 'docs.templates.custom.name')}
                     </Text>
-                    <Text variant="caption" tone={docExpiry(d.data).state === 'expired' ? 'danger' : 'secondary'}>
+                    <Text
+                      variant="caption"
+                      tone={docExpiry(d.data).state === 'expired' ? 'danger' : 'secondary'}
+                    >
                       {expiryLabel(d.data)?.label}
                     </Text>
                     <ChevronRight size={16} color={colors.textFaint} strokeWidth={2.2} />
@@ -221,7 +263,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.glassBorder,
   },
-  attentionHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.lg, paddingBottom: spacing.sm },
+  attentionHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.lg,
+    paddingBottom: spacing.sm,
+  },
   attentionRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -234,5 +282,11 @@ const styles = StyleSheet.create({
   groupTitle: { marginBottom: spacing.md },
   list: { gap: spacing.md },
   none: { marginTop: spacing.xxl },
-  note: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, marginTop: spacing.md },
+  note: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    marginTop: spacing.md,
+  },
 });

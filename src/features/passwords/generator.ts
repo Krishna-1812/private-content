@@ -29,7 +29,12 @@ export const DEFAULT_RANDOM: RandomOptions = {
   avoidAmbiguous: true,
 };
 
-export const DEFAULT_MEMORABLE: MemorableOptions = { words: 4, separator: '-', capitalize: true, addNumber: true };
+export const DEFAULT_MEMORABLE: MemorableOptions = {
+  words: 4,
+  separator: '-',
+  capitalize: true,
+  addNumber: true,
+};
 
 const SETS = {
   upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',

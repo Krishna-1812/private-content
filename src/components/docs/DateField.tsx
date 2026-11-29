@@ -2,7 +2,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { TextField } from '@/components/ui';
-import { datePlaceholder, formatDateInput, isoToInput, parseDateInput, type DateOrder } from '@/features/docs/dates';
+import {
+  datePlaceholder,
+  formatDateInput,
+  isoToInput,
+  parseDateInput,
+  type DateOrder,
+} from '@/features/docs/dates';
 
 /** A date typed as digits in the local order (DD/MM/YYYY in India). Reports ISO "YYYY-MM-DD" or "". */
 export function DateField({

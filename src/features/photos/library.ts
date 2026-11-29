@@ -74,7 +74,9 @@ export const restorePhotos = (photos: PhotoItem[]) =>
 /** Adds items to an album (they can be in several). */
 export const addToAlbum = (photos: PhotoItem[], albumId: string) =>
   patchEach(photos, (p) =>
-    p.data.albumIds.includes(albumId) ? null : { ...p, data: { ...p.data, albumIds: [...p.data.albumIds, albumId] } },
+    p.data.albumIds.includes(albumId)
+      ? null
+      : { ...p, data: { ...p.data, albumIds: [...p.data.albumIds, albumId] } },
   );
 
 export const removeFromAlbum = (photos: PhotoItem[], albumId: string) =>
@@ -111,9 +113,14 @@ export async function createAlbum(name: string, theme: AlbumTheme): Promise<Albu
 
 export async function updateAlbum(album: AlbumItem, patch: Partial<AlbumData>): Promise<AlbumItem> {
   const albums = selectAlbums(useItems.getState().items);
-  const name = patch.name !== undefined ? uniqueAlbumName(normalizeAlbumName(patch.name), albums, album.id) : album.data.name;
+  const name =
+    patch.name !== undefined
+      ? uniqueAlbumName(normalizeAlbumName(patch.name), albums, album.id)
+      : album.data.name;
   if (!name) throw new Error('Album name is empty');
-  return (await useItems.getState().put<AlbumData>({ ...album, data: { ...album.data, ...patch, name } })) as AlbumItem;
+  return (await useItems
+    .getState()
+    .put<AlbumData>({ ...album, data: { ...album.data, ...patch, name } })) as AlbumItem;
 }
 
 /** Deletes an album. Its photos stay in your vault (in All Photos). */

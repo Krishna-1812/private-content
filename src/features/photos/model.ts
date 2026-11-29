@@ -67,7 +67,8 @@ export type AlbumItem = VaultItem<AlbumData>;
 /** Built-in views that aren't stored albums. */
 export const SMART_ALBUMS = ['all', 'favorites', 'videos', 'trash'] as const;
 export type SmartAlbumId = (typeof SMART_ALBUMS)[number];
-export const isSmartAlbum = (id: string): id is SmartAlbumId => (SMART_ALBUMS as readonly string[]).includes(id);
+export const isSmartAlbum = (id: string): id is SmartAlbumId =>
+  (SMART_ALBUMS as readonly string[]).includes(id);
 
 export const ALBUM_NAME_MAX = 40;
 
@@ -82,7 +83,9 @@ export function isAlbumItem(item: VaultItem): item is AlbumItem {
 
 /** Newest first (by when taken), stable for equal dates. */
 export function sortPhotos(photos: PhotoItem[]): PhotoItem[] {
-  return [...photos].sort((a, b) => b.data.takenAt - a.data.takenAt || b.createdAt - a.createdAt || (a.id < b.id ? -1 : 1));
+  return [...photos].sort(
+    (a, b) => b.data.takenAt - a.data.takenAt || b.createdAt - a.createdAt || (a.id < b.id ? -1 : 1),
+  );
 }
 
 export const isTrashed = (p: PhotoItem) => !!p.data.trashedAt;
@@ -140,7 +143,9 @@ export function uniqueAlbumName(name: string, albums: AlbumItem[], exceptId?: st
 }
 
 /** Groups photos (sorted newest first) into month sections. */
-export function groupByMonth(photos: PhotoItem[]): { key: string; year: number; month: number; photos: PhotoItem[] }[] {
+export function groupByMonth(
+  photos: PhotoItem[],
+): { key: string; year: number; month: number; photos: PhotoItem[] }[] {
   const out: { key: string; year: number; month: number; photos: PhotoItem[] }[] = [];
   for (const p of photos) {
     const d = new Date(p.data.takenAt);
@@ -203,7 +208,10 @@ export function formatDuration(ms: number | null | undefined): string {
 /** A safe file name for exporting, keeping the original name when there is one. */
 export function exportName(photo: PhotoData, fallbackStem = 'Hush'): string {
   const ext = extensionFor(photo.original.mime);
-  const raw = (photo.name ?? '').replace(/[^\w .()-]/g, '').replace(/^[.\s]+/, '').trim();
+  const raw = (photo.name ?? '')
+    .replace(/[^\w .()-]/g, '')
+    .replace(/^[.\s]+/, '')
+    .trim();
   if (raw) return /\.[a-z0-9]{2,5}$/i.test(raw) ? raw : `${raw}.${ext}`;
   const d = new Date(photo.takenAt);
   const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}`;

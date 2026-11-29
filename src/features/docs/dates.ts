@@ -15,7 +15,8 @@ export function dateOrderForRegion(region: string | null | undefined): DateOrder
   return 'DMY';
 }
 
-export const datePlaceholder = (order: DateOrder) => (order === 'MDY' ? 'MM/DD/YYYY' : order === 'YMD' ? 'YYYY/MM/DD' : 'DD/MM/YYYY');
+export const datePlaceholder = (order: DateOrder) =>
+  order === 'MDY' ? 'MM/DD/YYYY' : order === 'YMD' ? 'YYYY/MM/DD' : 'DD/MM/YYYY';
 
 /** Inserts slashes while typing digits. */
 export function formatDateInput(raw: string, order: DateOrder): string {
@@ -54,7 +55,11 @@ export function isoToInput(iso: string | null | undefined, order: DateOrder): st
   const p = parseIso(iso);
   if (!p) return '';
   const { y, m, d } = p;
-  return order === 'YMD' ? `${y}/${pad(m)}/${pad(d)}` : order === 'MDY' ? `${pad(m)}/${pad(d)}/${y}` : `${pad(d)}/${pad(m)}/${y}`;
+  return order === 'YMD'
+    ? `${y}/${pad(m)}/${pad(d)}`
+    : order === 'MDY'
+      ? `${pad(m)}/${pad(d)}/${y}`
+      : `${pad(d)}/${pad(m)}/${y}`;
 }
 
 export function parseIso(iso: string | null | undefined): { y: number; m: number; d: number } | null {

@@ -47,11 +47,25 @@ export function SecretInput({
           accessibilityLabel={label}
           style={styles.input}
         />
-        <PressableScale onPress={() => setVisible((v) => !v)} scaleTo={0.85} accessibilityLabel={visible ? hideLabel : showLabel} style={styles.icon}>
-          {visible ? <EyeOff size={19} color={colors.textSecondary} strokeWidth={2.2} /> : <Eye size={19} color={colors.textSecondary} strokeWidth={2.2} />}
+        <PressableScale
+          onPress={() => setVisible((v) => !v)}
+          scaleTo={0.85}
+          accessibilityLabel={visible ? hideLabel : showLabel}
+          style={styles.icon}
+        >
+          {visible ? (
+            <EyeOff size={19} color={colors.textSecondary} strokeWidth={2.2} />
+          ) : (
+            <Eye size={19} color={colors.textSecondary} strokeWidth={2.2} />
+          )}
         </PressableScale>
         {onGenerate && (
-          <PressableScale onPress={onGenerate} scaleTo={0.85} accessibilityLabel={generateLabel ?? 'Generate'} style={[styles.icon, styles.gen]}>
+          <PressableScale
+            onPress={onGenerate}
+            scaleTo={0.85}
+            accessibilityLabel={generateLabel ?? 'Generate'}
+            style={[styles.icon, styles.gen]}
+          >
             <Dices size={19} color={colors.accentDeep} strokeWidth={2.2} />
           </PressableScale>
         )}
@@ -75,7 +89,14 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   focused: { borderColor: colors.accent },
-  input: { flex: 1, height: '100%', fontFamily: fonts.monoMedium, fontSize: 16, color: colors.text, letterSpacing: 0.5 },
+  input: {
+    flex: 1,
+    height: '100%',
+    fontFamily: fonts.monoMedium,
+    fontSize: 16,
+    color: colors.text,
+    letterSpacing: 0.5,
+  },
   icon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   gen: { backgroundColor: colors.accentSoft },
 });

@@ -4,12 +4,15 @@ import { SECRET_ITEM_TYPE, normalizeSecret, type SecretData, type SecretItem } f
 
 export async function saveSecret(draft: SecretData, existing?: SecretItem): Promise<SecretItem> {
   const data = normalizeSecret(draft, existing?.data);
-  return (await useItems.getState().put<SecretData>(existing ? { ...existing, data } : { type: SECRET_ITEM_TYPE, data })) as SecretItem;
+  return (await useItems
+    .getState()
+    .put<SecretData>(existing ? { ...existing, data } : { type: SECRET_ITEM_TYPE, data })) as SecretItem;
 }
 
 export const deleteSecret = (s: SecretItem) => useItems.getState().remove(s.id);
 
-export const setSecretFavorite = (s: SecretItem, favorite: boolean) => useItems.getState().put<SecretData>({ ...s, favorite });
+export const setSecretFavorite = (s: SecretItem, favorite: boolean) =>
+  useItems.getState().put<SecretData>({ ...s, favorite });
 
 /** Marks a 2FA backup code used / unused. */
 export function toggleCode(s: SecretItem, index: number) {

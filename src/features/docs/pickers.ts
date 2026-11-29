@@ -7,7 +7,8 @@ import { withAutoLockSuspended } from '@/features/security/session';
 import type { AttachmentSource } from './attachments';
 
 /** True when the system document scanner (VisionKit / ML Kit) is in this build. */
-export const scannerAvailable = () => Platform.OS !== 'web' && TurboModuleRegistry.get('DocumentScanner') != null;
+export const scannerAvailable = () =>
+  Platform.OS !== 'web' && TurboModuleRegistry.get('DocumentScanner') != null;
 
 /**
  * Opens the system document scanner: finds the edges, straightens the page
@@ -16,8 +17,10 @@ export const scannerAvailable = () => Platform.OS !== 'web' && TurboModuleRegist
 export async function scanPages(maxPages?: number): Promise<AttachmentSource[] | null> {
   if (!scannerAvailable()) return pickImages(maxPages !== 1);
   // Loaded lazily: the module throws on import where the native side is missing.
+  type Scanner = typeof import('react-native-document-scanner-plugin');
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { default: DocumentScanner, ResponseType } = require('react-native-document-scanner-plugin') as typeof import('react-native-document-scanner-plugin');
+  const scanner = require('react-native-document-scanner-plugin') as Scanner;
+  const { default: DocumentScanner, ResponseType } = scanner;
   const res = await withAutoLockSuspended(() =>
     DocumentScanner.scanDocument({
       responseType: ResponseType.Base64,
@@ -27,7 +30,11 @@ export async function scanPages(maxPages?: number): Promise<AttachmentSource[] |
   );
   const pages = res.scannedImages ?? [];
   if (!pages.length) return null;
-  return pages.map((p) => ({ kind: 'image' as const, base64: p.replace(/^data:image\/\w+;base64,/, ''), mime: 'image/jpeg' }));
+  return pages.map((p) => ({
+    kind: 'image' as const,
+    base64: p.replace(/^data:image\/\w+;base64,/, ''),
+    mime: 'image/jpeg',
+  }));
 }
 
 export async function pickImages(multiple = true): Promise<AttachmentSource[] | null> {

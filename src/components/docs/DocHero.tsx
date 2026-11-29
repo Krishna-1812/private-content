@@ -14,7 +14,15 @@ import { TemplateIcon, templateColors } from './templateIcons';
 
 export const DOC_ASPECT = 1.586;
 
-function ScanFace({ attachment, width, height }: { attachment: DocAttachment; width: number; height: number }) {
+function ScanFace({
+  attachment,
+  width,
+  height,
+}: {
+  attachment: DocAttachment;
+  width: number;
+  height: number;
+}) {
   const photo = attachmentAsPhoto(attachment);
   const full = usePhotoUri(photo, 'display');
   const thumb = usePhotoUri(photo, 'thumb');
@@ -22,7 +30,13 @@ function ScanFace({ attachment, width, height }: { attachment: DocAttachment; wi
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: '#0B1622' }]}>
       {uri ? (
-        <Image source={{ uri }} style={{ width, height }} contentFit="cover" transition={160} cachePolicy="none" />
+        <Image
+          source={{ uri }}
+          style={{ width, height }}
+          contentFit="cover"
+          transition={160}
+          cachePolicy="none"
+        />
       ) : null}
     </View>
   );
@@ -55,15 +69,30 @@ export function DocHero({
   const radius = 22 * s;
 
   return (
-    <View style={[styles.card, { width, height, borderRadius: radius, boxShadow: `0px ${16 * s}px ${34 * s}px ${colors[1]}55` }]}>
+    <View
+      style={[
+        styles.card,
+        { width, height, borderRadius: radius, boxShadow: `0px ${16 * s}px ${34 * s}px ${colors[1]}55` },
+      ]}
+    >
       <View style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}>
         {attachment && attachment.kind === 'image' ? (
           <ScanFace attachment={attachment} width={width} height={height} />
         ) : (
           <>
-            <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+            <LinearGradient
+              colors={colors}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
             <View style={[styles.watermark, { right: -20 * s, bottom: -26 * s }]}>
-              <TemplateIcon template={data.template} size={150 * s} color="rgba(255,255,255,0.13)" strokeWidth={1.4} />
+              <TemplateIcon
+                template={data.template}
+                size={150 * s}
+                color="rgba(255,255,255,0.13)"
+                strokeWidth={1.4}
+              />
             </View>
             <LinearGradient
               colors={['rgba(255,255,255,0.28)', 'rgba(255,255,255,0)']}
@@ -80,14 +109,22 @@ export function DocHero({
                   {name.toUpperCase()}
                 </Text>
               </View>
-              <Text style={[styles.number, { fontSize: (number.length > 16 ? 17 : 21) * s, letterSpacing: 1.6 * s }]} numberOfLines={1}>
+              <Text
+                style={[
+                  styles.number,
+                  { fontSize: (number.length > 16 ? 17 : 21) * s, letterSpacing: 1.6 * s },
+                ]}
+                numberOfLines={1}
+              >
                 {number || ' '}
               </Text>
               <View style={styles.bottom}>
                 <View style={styles.flex}>
                   {holder ? (
                     <>
-                      <Text style={[styles.cap, { fontSize: 8.5 * s }]}>{t('docs.fields.name').toUpperCase()}</Text>
+                      <Text style={[styles.cap, { fontSize: 8.5 * s }]}>
+                        {t('docs.fields.name').toUpperCase()}
+                      </Text>
                       <Text style={[styles.value, { fontSize: 13 * s }]} numberOfLines={1}>
                         {holder}
                       </Text>
@@ -96,7 +133,9 @@ export function DocHero({
                 </View>
                 {expiry ? (
                   <View>
-                    <Text style={[styles.cap, { fontSize: 8.5 * s }]}>{t('docs.fields.expiryDate').toUpperCase()}</Text>
+                    <Text style={[styles.cap, { fontSize: 8.5 * s }]}>
+                      {t('docs.fields.expiryDate').toUpperCase()}
+                    </Text>
                     <Text style={[styles.value, styles.mono, { fontSize: 13 * s }]}>{expiry}</Text>
                   </View>
                 ) : null}

@@ -86,10 +86,17 @@ export default function RootLayout() {
           />
           <Stack.Screen name="category/[id]" />
           <Stack.Screen name="cards/[id]" />
-          <Stack.Screen name="cards/edit" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen
+            name="cards/edit"
+            options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+          />
           <Stack.Screen
             name="cards/scan"
-            options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#06101A' } }}
+            options={{
+              presentation: 'fullScreenModal',
+              animation: 'fade',
+              contentStyle: { backgroundColor: '#06101A' },
+            }}
           />
           <Stack.Screen name="photos/album/[id]" />
           <Stack.Screen
@@ -98,7 +105,11 @@ export default function RootLayout() {
           />
           <Stack.Screen
             name="photos/import"
-            options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }}
+            options={{
+              presentation: 'fullScreenModal',
+              animation: 'slide_from_bottom',
+              gestureEnabled: false,
+            }}
           />
           <Stack.Screen
             name="photos/viewer"
@@ -110,34 +121,93 @@ export default function RootLayout() {
           />
           <Stack.Screen
             name="photos/camera"
-            options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#000' } }}
+            options={{
+              presentation: 'fullScreenModal',
+              animation: 'fade',
+              contentStyle: { backgroundColor: '#000' },
+            }}
           />
           <Stack.Screen
             name="photos/slideshow"
-            options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#000' } }}
+            options={{
+              presentation: 'fullScreenModal',
+              animation: 'fade',
+              contentStyle: { backgroundColor: '#000' },
+            }}
           />
           <Stack.Screen name="photos/storage" />
           <Stack.Screen name="passwords/index" />
           <Stack.Screen name="passwords/[id]" />
-          <Stack.Screen name="passwords/new" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="passwords/edit" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen
+            name="passwords/new"
+            options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+          />
+          <Stack.Screen
+            name="passwords/edit"
+            options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+          />
           <Stack.Screen name="passwords/generator" />
           <Stack.Screen name="passwords/insights" />
           <Stack.Screen name="bank/index" />
           <Stack.Screen name="bank/[id]" />
-          <Stack.Screen name="bank/edit" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen
+            name="bank/edit"
+            options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+          />
           <Stack.Screen name="bank/share" />
+          <Stack.Screen name="search" options={{ animation: 'fade' }} />
+          <Stack.Screen name="notes/index" />
+          <Stack.Screen
+            name="notes/edit"
+            options={{
+              presentation: 'fullScreenModal',
+              animation: 'slide_from_bottom',
+              gestureEnabled: false,
+            }}
+          />
+          <Stack.Screen name="medical/index" />
+          <Stack.Screen name="medical/[id]" />
+          <Stack.Screen
+            name="medical/edit"
+            options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+          />
+          <Stack.Screen
+            name="medical/contact"
+            options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+          />
+          <Stack.Screen
+            name="medical/card"
+            options={{
+              presentation: 'fullScreenModal',
+              animation: 'fade',
+              contentStyle: { backgroundColor: '#D8394F' },
+            }}
+          />
           <Stack.Screen name="docs/index" />
           <Stack.Screen name="docs/[id]" />
-          <Stack.Screen name="docs/new" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="docs/edit" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen
+            name="docs/new"
+            options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+          />
+          <Stack.Screen
+            name="docs/edit"
+            options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+          />
           <Stack.Screen
             name="docs/page"
-            options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}
+            options={{
+              presentation: 'transparentModal',
+              animation: 'fade',
+              contentStyle: { backgroundColor: 'transparent' },
+            }}
           />
           <Stack.Screen
             name="docs/show"
-            options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#FFFFFF' } }}
+            options={{
+              presentation: 'fullScreenModal',
+              animation: 'fade',
+              contentStyle: { backgroundColor: '#FFFFFF' },
+            }}
           />
           <Stack.Screen name="design-kit" />
           <Stack.Screen name="security/index" />

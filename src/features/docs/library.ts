@@ -11,9 +11,9 @@ import { DOC_ITEM_TYPE, isDocItem, normalizeDoc, type DocData, type DocItem } fr
 /** Saves a document; files of attachments that were removed are erased. */
 export async function saveDoc(draft: DocData, existing?: DocItem): Promise<DocItem> {
   const data = normalizeDoc(draft);
-  const saved = (await useItems.getState().put<DocData>(
-    existing ? { ...existing, data } : { type: DOC_ITEM_TYPE, data },
-  )) as DocItem;
+  const saved = (await useItems
+    .getState()
+    .put<DocData>(existing ? { ...existing, data } : { type: DOC_ITEM_TYPE, data })) as DocItem;
   if (existing) {
     const keep = new Set(data.attachments.map((a) => a.id));
     const gone = existing.data.attachments.filter((a) => !keep.has(a.id));
@@ -29,7 +29,8 @@ export async function deleteDoc(doc: DocItem) {
   await removeAttachmentFiles(doc.data.attachments);
 }
 
-export const setDocFavorite = (doc: DocItem, favorite: boolean) => useItems.getState().put<DocData>({ ...doc, favorite });
+export const setDocFavorite = (doc: DocItem, favorite: boolean) =>
+  useItems.getState().put<DocData>({ ...doc, favorite });
 
 /**
  * Erases encrypted files no item refers to any more (e.g. attachments added
@@ -43,7 +44,8 @@ export async function collectOrphanFiles(): Promise<number> {
   const used = new Set<string>();
   for (const item of items) {
     if (isPhotoItem(item)) photoFiles(item.data).forEach((f) => used.add(f));
-    else if (isDocItem(item)) item.data.attachments.forEach((a) => attachmentFiles(a).forEach((f) => used.add(f)));
+    else if (isDocItem(item))
+      item.data.attachments.forEach((a) => attachmentFiles(a).forEach((f) => used.add(f)));
   }
   // Safety: with no items at all, leave files alone rather than risk a wrong wipe.
   if (used.size === 0) return 0;

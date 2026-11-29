@@ -31,24 +31,54 @@ export function ColoredPassword({ value, size = 22 }: { value: string; size?: nu
   );
 }
 
-function Stepper({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (n: number) => void }) {
+function Stepper({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (n: number) => void;
+}) {
   return (
     <View style={styles.stepper}>
       <Text variant="bodyStrong" style={styles.flex}>
         {label}
       </Text>
-      <PressableScale onPress={() => onChange(Math.max(min, value - 1))} scaleTo={0.85} accessibilityLabel={`${label} −`} style={styles.stepBtn}>
+      <PressableScale
+        onPress={() => onChange(Math.max(min, value - 1))}
+        scaleTo={0.85}
+        accessibilityLabel={`${label} −`}
+        style={styles.stepBtn}
+      >
         <Minus size={16} color={colors.accentDeep} strokeWidth={2.6} />
       </PressableScale>
       <Text style={styles.stepValue}>{value}</Text>
-      <PressableScale onPress={() => onChange(Math.min(max, value + 1))} scaleTo={0.85} accessibilityLabel={`${label} +`} style={styles.stepBtn}>
+      <PressableScale
+        onPress={() => onChange(Math.min(max, value + 1))}
+        scaleTo={0.85}
+        accessibilityLabel={`${label} +`}
+        style={styles.stepBtn}
+      >
         <Plus size={16} color={colors.accentDeep} strokeWidth={2.6} />
       </PressableScale>
     </View>
   );
 }
 
-function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+function Toggle({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: boolean;
+  onChange: (v: boolean) => void;
+}) {
   return (
     <View style={styles.toggle}>
       <Text variant="bodyStrong" style={styles.flex}>
@@ -59,7 +89,13 @@ function Toggle({ label, value, onChange }: { label: string; value: boolean; onC
   );
 }
 
-export function GeneratorPanel({ onUse, onCopy }: { onUse?: (pw: string) => void; onCopy: (pw: string) => void }) {
+export function GeneratorPanel({
+  onUse,
+  onCopy,
+}: {
+  onUse?: (pw: string) => void;
+  onCopy: (pw: string) => void;
+}) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<'random' | 'memorable'>('random');
   const [rnd, setRnd] = useState<RandomOptions>(DEFAULT_RANDOM);
@@ -88,8 +124,16 @@ export function GeneratorPanel({ onUse, onCopy }: { onUse?: (pw: string) => void
   return (
     <View style={styles.wrap}>
       <View style={styles.modes}>
-        <ChoiceChip label={t('passwords.gen.random')} selected={mode === 'random'} onPress={() => switchMode('random')} />
-        <ChoiceChip label={t('passwords.gen.memorable')} selected={mode === 'memorable'} onPress={() => switchMode('memorable')} />
+        <ChoiceChip
+          label={t('passwords.gen.random')}
+          selected={mode === 'random'}
+          onPress={() => switchMode('random')}
+        />
+        <ChoiceChip
+          label={t('passwords.gen.memorable')}
+          selected={mode === 'memorable'}
+          onPress={() => switchMode('memorable')}
+        />
       </View>
 
       <GlassCard variant="strong" style={styles.display}>
@@ -98,35 +142,83 @@ export function GeneratorPanel({ onUse, onCopy }: { onUse?: (pw: string) => void
         </Animated.View>
         <StrengthMeter password={value} detail="none" />
         <Text variant="caption" tone="muted">
-          {t('passwords.gen.entropy', { bits: Math.round(generatorEntropy(mode, mode === 'random' ? rnd : mem)) })}
+          {t('passwords.gen.entropy', {
+            bits: Math.round(generatorEntropy(mode, mode === 'random' ? rnd : mem)),
+          })}
         </Text>
         <View style={styles.actions}>
-          <Button label={t('passwords.gen.regenerate')} icon={Dices} variant="secondary" onPress={() => setValue(make())} style={styles.flex} />
-          <Button label={t('passwords.gen.copy')} icon={Copy} variant="secondary" onPress={() => onCopy(value)} style={styles.flex} />
+          <Button
+            label={t('passwords.gen.regenerate')}
+            icon={Dices}
+            variant="secondary"
+            onPress={() => setValue(make())}
+            style={styles.flex}
+          />
+          <Button
+            label={t('passwords.gen.copy')}
+            icon={Copy}
+            variant="secondary"
+            onPress={() => onCopy(value)}
+            style={styles.flex}
+          />
         </View>
       </GlassCard>
 
       <GlassCard variant="strong" style={styles.options}>
         {mode === 'random' ? (
           <>
-            <Stepper label={t('passwords.gen.length')} value={rnd.length} min={8} max={64} onChange={(length) => updateRnd({ length })} />
+            <Stepper
+              label={t('passwords.gen.length')}
+              value={rnd.length}
+              min={8}
+              max={64}
+              onChange={(length) => updateRnd({ length })}
+            />
             <View style={styles.chips}>
               {(['upper', 'lower', 'digits', 'symbols'] as const).map((k) => (
-                <ChoiceChip key={k} label={t(`passwords.gen.${k}`)} selected={rnd[k]} onPress={() => updateRnd({ [k]: !rnd[k] })} />
+                <ChoiceChip
+                  key={k}
+                  label={t(`passwords.gen.${k}`)}
+                  selected={rnd[k]}
+                  onPress={() => updateRnd({ [k]: !rnd[k] })}
+                />
               ))}
             </View>
-            <Toggle label={t('passwords.gen.avoidAmbiguous')} value={rnd.avoidAmbiguous} onChange={(avoidAmbiguous) => updateRnd({ avoidAmbiguous })} />
+            <Toggle
+              label={t('passwords.gen.avoidAmbiguous')}
+              value={rnd.avoidAmbiguous}
+              onChange={(avoidAmbiguous) => updateRnd({ avoidAmbiguous })}
+            />
           </>
         ) : (
           <>
-            <Stepper label={t('passwords.gen.words')} value={mem.words} min={3} max={8} onChange={(words) => updateMem({ words })} />
+            <Stepper
+              label={t('passwords.gen.words')}
+              value={mem.words}
+              min={3}
+              max={8}
+              onChange={(words) => updateMem({ words })}
+            />
             <View style={styles.chips}>
               {['-', '.', '_', ' '].map((sep) => (
-                <ChoiceChip key={sep} label={sep === ' ' ? '␣' : sep} selected={mem.separator === sep} onPress={() => updateMem({ separator: sep })} />
+                <ChoiceChip
+                  key={sep}
+                  label={sep === ' ' ? '␣' : sep}
+                  selected={mem.separator === sep}
+                  onPress={() => updateMem({ separator: sep })}
+                />
               ))}
             </View>
-            <Toggle label={t('passwords.gen.capitalize')} value={mem.capitalize} onChange={(capitalize) => updateMem({ capitalize })} />
-            <Toggle label={t('passwords.gen.addNumber')} value={mem.addNumber} onChange={(addNumber) => updateMem({ addNumber })} />
+            <Toggle
+              label={t('passwords.gen.capitalize')}
+              value={mem.capitalize}
+              onChange={(capitalize) => updateMem({ capitalize })}
+            />
+            <Toggle
+              label={t('passwords.gen.addNumber')}
+              value={mem.addNumber}
+              onChange={(addNumber) => updateMem({ addNumber })}
+            />
           </>
         )}
       </GlassCard>
@@ -147,8 +239,21 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
   options: { gap: spacing.lg },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  stepBtn: { width: 36, height: 36, borderRadius: radii.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft },
-  stepValue: { fontFamily: fonts.monoMedium, fontSize: 18, minWidth: 28, textAlign: 'center', color: colors.text },
+  stepBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: radii.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.accentSoft,
+  },
+  stepValue: {
+    fontFamily: fonts.monoMedium,
+    fontSize: 18,
+    minWidth: 28,
+    textAlign: 'center',
+    color: colors.text,
+  },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
 });

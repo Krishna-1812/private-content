@@ -6,7 +6,14 @@ import { Share, StyleSheet, View } from 'react-native';
 
 import { QrCode } from '@/components/security/QrCode';
 import { Button, ChoiceChip, ConfirmDialog, FadeIn, GlassCard, Screen, Text, toast } from '@/components/ui';
-import { availableShareFields, composeShareText, defaultShareFields, isBankItem, upiPayUri, type ShareField } from '@/features/bank/model';
+import {
+  availableShareFields,
+  composeShareText,
+  defaultShareFields,
+  isBankItem,
+  upiPayUri,
+  type ShareField,
+} from '@/features/bank/model';
 import { withAutoLockSuspended } from '@/features/security/session';
 import { findItem, useItems } from '@/features/vault/items';
 import { copySecret } from '@/lib/secureClipboard';
@@ -41,7 +48,8 @@ export default function ShareBankDetails() {
   if (!b) return null;
   const d = b.data;
   const text = composeShareText(d, fields, labels, t(`bank.types.${d.accountType}`));
-  const toggle = (f: ShareField) => setFields((list) => (list.includes(f) ? list.filter((x) => x !== f) : [...list, f]));
+  const toggle = (f: ShareField) =>
+    setFields((list) => (list.includes(f) ? list.filter((x) => x !== f) : [...list, f]));
 
   const share = async () => {
     setConfirm(false);
@@ -49,12 +57,22 @@ export default function ShareBankDetails() {
   };
 
   return (
-    <Screen back title={qr === '1' ? t('bank.share.qrTitle') : t('bank.share.title')} subtitle={qr === '1' ? undefined : t('bank.share.subtitle')}>
+    <Screen
+      back
+      title={qr === '1' ? t('bank.share.qrTitle') : t('bank.share.title')}
+      subtitle={qr === '1' ? undefined : t('bank.share.subtitle')}
+    >
       {qr !== '1' && (
         <>
           <FadeIn index={1} style={styles.chips}>
             {availableShareFields(d).map((f) => (
-              <ChoiceChip key={f} label={labels[f]} selected={fields.includes(f)} icon={fields.includes(f) ? Check : undefined} onPress={() => toggle(f)} />
+              <ChoiceChip
+                key={f}
+                label={labels[f]}
+                selected={fields.includes(f)}
+                icon={fields.includes(f) ? Check : undefined}
+                onPress={() => toggle(f)}
+              />
             ))}
           </FadeIn>
           <FadeIn index={2}>
@@ -74,7 +92,13 @@ export default function ShareBankDetails() {
             </View>
           </FadeIn>
           <FadeIn index={3} style={styles.actions}>
-            <Button label={t('bank.share.send')} icon={Send} onPress={() => setConfirm(true)} disabled={!text} style={styles.flex} />
+            <Button
+              label={t('bank.share.send')}
+              icon={Send}
+              onPress={() => setConfirm(true)}
+              disabled={!text}
+              style={styles.flex}
+            />
             <Button
               label={t('bank.share.copy')}
               icon={Copy}
@@ -135,7 +159,13 @@ const styles = StyleSheet.create({
   label: { marginBottom: spacing.sm, marginLeft: spacing.xs },
   preview: { padding: spacing.lg },
   previewText: { fontFamily: fonts.monoMedium, fontSize: 14, lineHeight: 22, color: colors.text },
-  note: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.sm, marginBottom: spacing.lg },
+  note: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+    marginBottom: spacing.lg,
+  },
   actions: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.xxl },
   qrWrap: { marginBottom: spacing.xl },
   qrCard: { alignItems: 'center', gap: spacing.sm },

@@ -43,7 +43,16 @@ export interface DocData {
 export type DocItem = VaultItem<DocData>;
 
 export function emptyDoc(template: string): DocData {
-  return { template, title: '', owner: '', fields: {}, extra: [], attachments: [], notes: '', remindExpiry: true };
+  return {
+    template,
+    title: '',
+    owner: '',
+    fields: {},
+    extra: [],
+    attachments: [],
+    notes: '',
+    remindExpiry: true,
+  };
 }
 
 export function isDocItem(item: VaultItem): item is DocItem {
@@ -56,7 +65,10 @@ export function sortDocs(docs: DocItem[]): DocItem[] {
   const exp = (d: DocItem) => daysUntil(d.data.fields.expiryDate) ?? Number.POSITIVE_INFINITY;
   return [...docs].sort(
     (a, b) =>
-      Number(!!b.favorite) - Number(!!a.favorite) || exp(a) - exp(b) || b.createdAt - a.createdAt || (a.id < b.id ? -1 : 1),
+      Number(!!b.favorite) - Number(!!a.favorite) ||
+      exp(a) - exp(b) ||
+      b.createdAt - a.createdAt ||
+      (a.id < b.id ? -1 : 1),
   );
 }
 
@@ -109,7 +121,10 @@ export function docNumber(data: DocData, { masked }: { masked: boolean }): strin
   return v;
 }
 
-export function maskField(spec: { mask?: 'aadhaar' | 'tail' | 'full' } | undefined, value: string): string | undefined {
+export function maskField(
+  spec: { mask?: 'aadhaar' | 'tail' | 'full' } | undefined,
+  value: string,
+): string | undefined {
   if (!spec?.mask || !value) return undefined;
   if (spec.mask === 'aadhaar') return maskAadhaar(value);
   if (spec.mask === 'tail') return maskTail(value);
@@ -119,14 +134,25 @@ export function maskField(spec: { mask?: 'aadhaar' | 'tail' | 'full' } | undefin
 /** Words searched when filtering the list (never includes hidden numbers in full). */
 export function docSearchText(item: DocItem, templateName: string): string {
   const d = item.data;
-  return [templateName, d.title, d.owner, d.fields.name, d.fields.owner, d.fields.insurer, d.fields.product, d.fields.organisation]
+  return [
+    templateName,
+    d.title,
+    d.owner,
+    d.fields.name,
+    d.fields.owner,
+    d.fields.insurer,
+    d.fields.product,
+    d.fields.organisation,
+  ]
     .filter(Boolean)
     .join(' ')
     .toLowerCase();
 }
 
 export const frontImage = (data: DocData) =>
-  data.attachments.find((a) => a.kind === 'image' && a.side === 'front') ?? data.attachments.find((a) => a.kind === 'image') ?? null;
+  data.attachments.find((a) => a.kind === 'image' && a.side === 'front') ??
+  data.attachments.find((a) => a.kind === 'image') ??
+  null;
 
 export const hasNumberLike = (data: DocData) => compact(docNumber(data, { masked: false })).length > 0;
 

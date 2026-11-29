@@ -108,7 +108,10 @@ export function clearPhotoCache() {
 }
 
 /** Decrypts a photo for display. Returns `null` while loading or on failure. */
-export function usePhotoUri(photo: PhotoItem | undefined, variant: PhotoVariant): { uri: string | null; failed: boolean } {
+export function usePhotoUri(
+  photo: PhotoItem | undefined,
+  variant: PhotoVariant,
+): { uri: string | null; failed: boolean } {
   const [state, setState] = useState<{ key: string; uri: string | null; failed: boolean }>({
     key: '',
     uri: null,

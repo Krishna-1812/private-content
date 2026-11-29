@@ -171,7 +171,10 @@ export async function decryptToSink(
     const layout = chunkLayout(reader.size, chunkSize);
     for (let i = 0; i < layout.length; i++) {
       const { offset, length } = layout[i]!;
-      const plain = await key.open(await reader.read(offset, length), chunkAad(opts.fileId, chunkSize, i, i === layout.length - 1));
+      const plain = await key.open(
+        await reader.read(offset, length),
+        chunkAad(opts.fileId, chunkSize, i, i === layout.length - 1),
+      );
       await write(plain);
       opts.onProgress?.((i + 1) / layout.length);
     }

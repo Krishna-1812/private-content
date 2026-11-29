@@ -164,10 +164,9 @@ export default function CardEditor() {
 
   const issuerSuggestions = useMemo(() => {
     const q = draft.issuer.trim().toLowerCase();
-    return ISSUER_SUGGESTIONS.filter((s) => !q || (s.toLowerCase().includes(q) && s.toLowerCase() !== q)).slice(
-      0,
-      q ? 6 : 12,
-    );
+    return ISSUER_SUGGESTIONS.filter(
+      (s) => !q || (s.toLowerCase().includes(q) && s.toLowerCase() !== q),
+    ).slice(0, q ? 6 : 12);
   }, [draft.issuer]);
 
   const setReminder = async (key: 'remindExpiry' | 'remindBill', value: boolean) => {
@@ -205,9 +204,7 @@ export default function CardEditor() {
   };
 
   const numberError = submitted && numberProblem ? t(`cards.errorNumber_${numberProblem}`) : undefined;
-  const numberHint = network
-    ? t('cards.networkDetected', { network: NETWORKS[network].label })
-    : undefined;
+  const numberHint = network ? t('cards.networkDetected', { network: NETWORKS[network].label }) : undefined;
 
   return (
     <View style={styles.root}>
@@ -479,7 +476,11 @@ export default function CardEditor() {
             )}
           </View>
           <View style={styles.privacy}>
-            <ShieldCheck size={14} color={remindDenied ? colors.warning : colors.positive} strokeWidth={2.4} />
+            <ShieldCheck
+              size={14}
+              color={remindDenied ? colors.warning : colors.positive}
+              strokeWidth={2.4}
+            />
             <Text variant="caption" tone="muted" style={styles.flex}>
               {remindDenied ? t('cards.remindDenied') : t('cards.remindPrivacy')}
             </Text>

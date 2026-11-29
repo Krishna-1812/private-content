@@ -24,7 +24,13 @@ export default function BankScreen() {
       back
       title={t('bank.title')}
       subtitle={banks.length ? t('bank.count', { count: banks.length }) : t('bank.subtitle')}
-      headerRight={<IconButton icon={Plus} accessibilityLabel={t('bank.add')} onPress={() => router.push('/bank/edit')} />}
+      headerRight={
+        <IconButton
+          icon={Plus}
+          accessibilityLabel={t('bank.add')}
+          onPress={() => router.push('/bank/edit')}
+        />
+      }
     >
       {status !== 'ready' ? null : banks.length === 0 ? (
         <FadeIn index={1}>
@@ -32,12 +38,21 @@ export default function BankScreen() {
             {(['plum', 'teal', 'ocean'] as const).map((theme, i) => (
               <Animated.View
                 key={theme}
-                entering={FadeInDown.delay(100 + i * 90).springify().damping(16)}
+                entering={FadeInDown.delay(100 + i * 90)
+                  .springify()
+                  .damping(16)}
                 style={{ position: 'absolute', top: i * 30, transform: [{ rotate: `${[-6, 4, -1][i]}deg` }] }}
               >
                 <BankCard
                   width={cardW * 0.82}
-                  data={{ ...emptyBank(), theme, bank: ['ICICI Bank', 'Axis Bank', 'HDFC Bank'][i]!, holder: 'Anaya Sharma', accountNumber: ['000401512345', '917010048812', '50100234567891'][i]!, ifsc: ['ICIC0000004', 'UTIB0000123', 'HDFC0001234'][i]! }}
+                  data={{
+                    ...emptyBank(),
+                    theme,
+                    bank: ['ICICI Bank', 'Axis Bank', 'HDFC Bank'][i]!,
+                    holder: 'Anaya Sharma',
+                    accountNumber: ['000401512345', '917010048812', '50100234567891'][i]!,
+                    ifsc: ['ICIC0000004', 'UTIB0000123', 'HDFC0001234'][i]!,
+                  }}
                 />
               </Animated.View>
             ))}
@@ -49,14 +64,29 @@ export default function BankScreen() {
             <Text variant="body" tone="secondary" align="center" style={styles.body}>
               {t('bank.emptyBody')}
             </Text>
-            <Button label={t('bank.add')} icon={Plus} onPress={() => router.push('/bank/edit')} style={styles.cta} />
+            <Button
+              label={t('bank.add')}
+              icon={Plus}
+              onPress={() => router.push('/bank/edit')}
+              style={styles.cta}
+            />
           </View>
         </FadeIn>
       ) : (
         <View style={styles.list}>
           {banks.map((b, i) => (
-            <Animated.View key={b.id} entering={FadeInDown.delay(80 + i * 70).springify().damping(18)} style={styles.center}>
-              <PressableScale onPress={() => router.push({ pathname: '/bank/[id]', params: { id: b.id } })} scaleTo={0.97} accessibilityLabel={bankTitle(b.data)}>
+            <Animated.View
+              key={b.id}
+              entering={FadeInDown.delay(80 + i * 70)
+                .springify()
+                .damping(18)}
+              style={styles.center}
+            >
+              <PressableScale
+                onPress={() => router.push({ pathname: '/bank/[id]', params: { id: b.id } })}
+                scaleTo={0.97}
+                accessibilityLabel={bankTitle(b.data)}
+              >
                 <BankCard data={b.data} width={cardW} />
               </PressableScale>
             </Animated.View>

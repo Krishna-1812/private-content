@@ -59,7 +59,12 @@ jest.mock('../renditions', () => {
       const uri = `tmp-${size.width}`;
       const bytes = new TextEncoder().encode(`RENDITION-${size.width}`);
       mockFiles.set(uri, bytes);
-      return { uri, width: size.width, height: size.height, base64: base64 ? Buffer.from(bytes).toString('base64') : undefined };
+      return {
+        uri,
+        width: size.width,
+        height: size.height,
+        base64: base64 ? Buffer.from(bytes).toString('base64') : undefined,
+      };
     }
     release() {}
   }
@@ -82,7 +87,17 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
 const pick = (n: number): PickedPhoto => {
   const uri = `picked-${n}`;
   mockFiles.set(uri, utf8.encode(`SECRET-PHOTO-${n} `.repeat(50)));
-  return { kind: 'image', uri, width: 4000, height: 3000, mime: 'image/heic', size: null, name: `IMG_${n}.HEIC`, assetId: `asset-${n}`, exif: null };
+  return {
+    kind: 'image',
+    uri,
+    width: 4000,
+    height: 3000,
+    mime: 'image/heic',
+    size: null,
+    name: `IMG_${n}.HEIC`,
+    assetId: `asset-${n}`,
+    exif: null,
+  };
 };
 
 beforeAll(async () => {
@@ -95,7 +110,13 @@ beforeAll(async () => {
 it('imports photos encrypted, cleans up plaintext, and offers the originals', async () => {
   await useImport.getState().start([pick(1), pick(2)], null);
   const s = useImport.getState();
-  expect(s).toMatchObject({ phase: 'done', done: 2, failed: 0, originals: ['asset-1', 'asset-2'], stopped: null });
+  expect(s).toMatchObject({
+    phase: 'done',
+    done: 2,
+    failed: 0,
+    originals: ['asset-1', 'asset-2'],
+    stopped: null,
+  });
 
   const photos = selectPhotos(useItems.getState().items);
   expect(photos).toHaveLength(2);
@@ -147,7 +168,18 @@ describe('videos, queue, trash and albums', () => {
   const pickVideo = (n: number): PickedPhoto => {
     const uri = `video-${n}`;
     mockFiles.set(uri, utf8.encode(`SECRET-VIDEO-${n} `.repeat(4000)));
-    return { kind: 'video', uri, width: 0, height: 0, mime: 'video/quicktime', size: null, name: `IMG_${n}.MOV`, assetId: null, exif: null, durationMs: 12_000 };
+    return {
+      kind: 'video',
+      uri,
+      width: 0,
+      height: 0,
+      mime: 'video/quicktime',
+      size: null,
+      name: `IMG_${n}.MOV`,
+      assetId: null,
+      exif: null,
+      durationMs: 12_000,
+    };
   };
 
   beforeAll(async () => {
@@ -160,16 +192,25 @@ describe('videos, queue, trash and albums', () => {
   it('imports a video with a poster and streams it back out', async () => {
     await useImport.getState().start([pickVideo(1)], null);
     const video = selectPhotos(useItems.getState().items).find((p) => p.data.kind === 'video')!;
-    expect(video.data).toMatchObject({ durationMs: 12_000, original: { width: 1920, height: 1080, mime: 'video/quicktime' } });
+    expect(video.data).toMatchObject({
+      durationMs: 12_000,
+      original: { width: 1920, height: 1080, mime: 'video/quicktime' },
+    });
     expect(video.data.display.file).not.toBe(video.data.original.file);
     const chunks: Uint8Array[] = [];
     const { b64 } = jest.requireActual('@/features/security/crypto/bytes');
     await decryptToSink(
-      { store: mockStore, name: video.data.original.file, fileId: video.data.original.file, key: b64.decode(video.data.key) },
+      {
+        store: mockStore,
+        name: video.data.original.file,
+        fileId: video.data.original.file,
+        key: b64.decode(video.data.key),
+      },
       async (b) => void chunks.push(b),
     );
     expect(Buffer.concat(chunks).toString()).toBe('SECRET-VIDEO-1 '.repeat(4000));
-    for (const raw of mockStore.rawDump!()) expect(Buffer.from(raw).toString('latin1')).not.toContain('SECRET-VIDEO');
+    for (const raw of mockStore.rawDump!())
+      expect(Buffer.from(raw).toString('latin1')).not.toContain('SECRET-VIDEO');
     expect(mockFiles.size).toBe(0);
   });
 
@@ -186,7 +227,11 @@ describe('videos, queue, trash and albums', () => {
     const [a, b] = selectPhotos(useItems.getState().items);
     await trashPhotos([a!], Date.now() - 31 * 24 * 3600 * 1000);
     await trashPhotos([b!]);
-    expect(selectTrash(useItems.getState().items).map((p) => p.id).sort()).toEqual([a!.id, b!.id].sort());
+    expect(
+      selectTrash(useItems.getState().items)
+        .map((p) => p.id)
+        .sort(),
+    ).toEqual([a!.id, b!.id].sort());
     await restorePhotos([selectTrash(useItems.getState().items).find((p) => p.id === b!.id)!]);
     expect(selectTrash(useItems.getState().items).map((p) => p.id)).toEqual([a!.id]);
     const filesBefore = (await mockStore.list()).length;

@@ -14,8 +14,7 @@ export const REMINDER_HOUR = 10;
 export const BILL_LEAD_DAYS = 3;
 
 export type ReminderTrigger =
-  | { kind: 'date'; date: Date }
-  | { kind: 'monthly'; day: number; hour: number; minute: number };
+  { kind: 'date'; date: Date } | { kind: 'monthly'; day: number; hour: number; minute: number };
 
 export interface PlannedReminder {
   id: string;

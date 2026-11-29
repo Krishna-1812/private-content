@@ -1,7 +1,19 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { CalendarClock, ChevronLeft, Copy, Heart, Maximize2, Pencil, Repeat, Trash2, UserRound } from 'lucide-react-native';
+import {
+  CalendarClock,
+  ChevronLeft,
+  Copy,
+  Heart,
+  Maximize2,
+  Pencil,
+  Repeat,
+  Trash2,
+  UserRound,
+} from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { useRecordRecent } from '@/features/vault/useRecordRecent';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn as RFadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,6 +52,7 @@ export default function DocDetail() {
   const status = useItems((s) => s.status);
   const item = findItem(items, id);
   const doc = item && isDocItem(item) ? item : undefined;
+  useRecordRecent(id, !!doc);
   const expiryLabel = useDocExpiryLabel();
   const [side, setSide] = useState<'front' | 'back'>('front');
   const [revealed, setRevealed] = useState(false);
@@ -106,7 +119,11 @@ export default function DocDetail() {
     <View style={styles.root}>
       <AuroraBackground />
       <View style={[styles.bar, { paddingTop: insets.top + spacing.md }]}>
-        <IconButton icon={ChevronLeft} accessibilityLabel={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/docs'))} />
+        <IconButton
+          icon={ChevronLeft}
+          accessibilityLabel={t('common.back')}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/docs'))}
+        />
         <View style={styles.flex} />
         <IconButton
           icon={Heart}
@@ -114,9 +131,16 @@ export default function DocDetail() {
           color={doc.favorite ? '#FF6B8B' : undefined}
           onPress={() => void setDocFavorite(doc, !doc.favorite)}
         />
-        <IconButton icon={Pencil} accessibilityLabel={t('common.edit')} onPress={() => router.push({ pathname: '/docs/edit', params: { id: doc.id } })} />
+        <IconButton
+          icon={Pencil}
+          accessibilityLabel={t('common.edit')}
+          onPress={() => router.push({ pathname: '/docs/edit', params: { id: doc.id } })}
+        />
       </View>
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.huge }]} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.huge }]}
+        showsVerticalScrollIndicator={false}
+      >
         <FadeIn index={0}>
           <Text variant="display" numberOfLines={2}>
             {data.title || templateName}
@@ -151,7 +175,12 @@ export default function DocDetail() {
             </Animated.View>
           </Pressable>
           {back && (
-            <PressableScale onPress={() => setSide((s) => (s === 'front' ? 'back' : 'front'))} scaleTo={0.94} accessibilityLabel={t('docs.show.flip')} style={styles.flip}>
+            <PressableScale
+              onPress={() => setSide((s) => (s === 'front' ? 'back' : 'front'))}
+              scaleTo={0.94}
+              accessibilityLabel={t('docs.show.flip')}
+              style={styles.flip}
+            >
               <Repeat size={14} color={colors.accentDeep} strokeWidth={2.4} />
               <Text variant="label" tone="accent">
                 {side === 'front' ? t('docs.editor.back') : t('docs.editor.front')}
@@ -161,17 +190,57 @@ export default function DocDetail() {
         </FadeIn>
 
         <FadeIn index={2} style={styles.actions}>
-          <Button label={t('docs.detail.show')} icon={Maximize2} onPress={() => router.push({ pathname: '/docs/show', params: { id: doc.id } })} style={styles.flex} />
+          <Button
+            label={t('docs.detail.show')}
+            icon={Maximize2}
+            onPress={() => router.push({ pathname: '/docs/show', params: { id: doc.id } })}
+            style={styles.flex}
+          />
           {number ? (
-            <Button label={t('docs.detail.copy')} icon={Copy} variant="secondary" onPress={() => void copy(number)} style={styles.flex} />
+            <Button
+              label={t('docs.detail.copy')}
+              icon={Copy}
+              variant="secondary"
+              onPress={() => void copy(number)}
+              style={styles.flex}
+            />
           ) : null}
         </FadeIn>
 
         {expiry && (
           <FadeIn index={3}>
-            <View style={[styles.expiry, expiry.state === 'expired' ? styles.expired : expiry.state === 'soon' ? styles.soon : styles.ok]}>
-              <CalendarClock size={16} color={expiry.state === 'expired' ? colors.danger : expiry.state === 'soon' ? '#B8741A' : colors.positive} strokeWidth={2.4} />
-              <Text variant="label" style={{ color: expiry.state === 'expired' ? colors.danger : expiry.state === 'soon' ? '#B8741A' : colors.positive }}>
+            <View
+              style={[
+                styles.expiry,
+                expiry.state === 'expired'
+                  ? styles.expired
+                  : expiry.state === 'soon'
+                    ? styles.soon
+                    : styles.ok,
+              ]}
+            >
+              <CalendarClock
+                size={16}
+                color={
+                  expiry.state === 'expired'
+                    ? colors.danger
+                    : expiry.state === 'soon'
+                      ? '#B8741A'
+                      : colors.positive
+                }
+                strokeWidth={2.4}
+              />
+              <Text
+                variant="label"
+                style={{
+                  color:
+                    expiry.state === 'expired'
+                      ? colors.danger
+                      : expiry.state === 'soon'
+                        ? '#B8741A'
+                        : colors.positive,
+                }}
+              >
                 {expiry.label}
               </Text>
             </View>
@@ -192,7 +261,11 @@ export default function DocDetail() {
                     masked={masked}
                     mono={f.kind === 'id'}
                     holdHint={masked ? t('docs.detail.holdToReveal') : undefined}
-                    onCopy={f.kind === 'id' || f.kind === 'phone' || f.key === primary?.key ? () => void copy(data.fields[f.key]!) : undefined}
+                    onCopy={
+                      f.kind === 'id' || f.kind === 'phone' || f.key === primary?.key
+                        ? () => void copy(data.fields[f.key]!)
+                        : undefined
+                    }
                     copyLabel={t('docs.detail.copy')}
                     last={i === rows.length - 1 && data.extra.length === 0}
                   />
@@ -212,7 +285,11 @@ export default function DocDetail() {
           {data.attachments.length ? (
             <AttachmentStrip attachments={data.attachments} onOpen={(a) => void open(a)} />
           ) : (
-            <Button label={t('docs.detail.addScan')} variant="secondary" onPress={() => router.push({ pathname: '/docs/edit', params: { id: doc.id } })} />
+            <Button
+              label={t('docs.detail.addScan')}
+              variant="secondary"
+              onPress={() => router.push({ pathname: '/docs/edit', params: { id: doc.id } })}
+            />
           )}
         </FadeIn>
 
@@ -228,7 +305,13 @@ export default function DocDetail() {
         ) : null}
 
         <FadeIn index={7}>
-          <Button label={t('docs.detail.delete')} icon={Trash2} variant="ghost" onPress={() => setConfirmDelete(true)} style={styles.delete} />
+          <Button
+            label={t('docs.detail.delete')}
+            icon={Trash2}
+            variant="ghost"
+            onPress={() => setConfirmDelete(true)}
+            style={styles.delete}
+          />
         </FadeIn>
       </ScrollView>
       <ConfirmDialog
@@ -251,8 +334,20 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
   bar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.gutter },
-  content: { paddingHorizontal: spacing.gutter, paddingTop: spacing.lg, maxWidth: layout.maxContentWidth, width: '100%', alignSelf: 'center' },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xs, flexWrap: 'wrap' },
+  content: {
+    paddingHorizontal: spacing.gutter,
+    paddingTop: spacing.lg,
+    maxWidth: layout.maxContentWidth,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginTop: spacing.xs,
+    flexWrap: 'wrap',
+  },
   owner: {
     flexDirection: 'row',
     alignItems: 'center',

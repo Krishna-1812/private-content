@@ -35,7 +35,9 @@ export function QuickActions() {
                 ? router.push('/photos/camera')
                 : a.key === 'actionScanDocument'
                   ? router.push('/docs/new?scan=1')
-                  : router.push({ pathname: '/category/[id]', params: { id: a.category } })
+                  : a.key === 'actionNewNote'
+                    ? router.push('/notes/edit')
+                    : router.push({ pathname: '/category/[id]', params: { id: a.category } })
           }
           scaleTo={0.9}
           accessibilityLabel={t(`home.${a.key}`)}

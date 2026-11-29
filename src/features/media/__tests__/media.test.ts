@@ -100,15 +100,26 @@ describe('encrypted media files', () => {
   it('never stores plaintext', async () => {
     const store = createMemoryMediaStore();
     const secret = utf8.encode('PRIVATE-PHOTO-BYTES '.repeat(200));
-    await encryptToStore({ store, name: 'p', fileId: 'p', key: key(), source: bytesReader(secret), chunkSize: 512 });
+    await encryptToStore({
+      store,
+      name: 'p',
+      fileId: 'p',
+      key: key(),
+      source: bytesReader(secret),
+      chunkSize: 512,
+    });
     const needle = 'PRIVATE-PHOTO';
     for (const raw of store.rawDump!()) expect(Buffer.from(raw).toString('latin1')).not.toContain(needle);
   });
 
   it('rejects the wrong key and the wrong file id', async () => {
     const { store, k } = await roundTrip(300, 100);
-    await expect(decryptFromStore({ store, name: 'f1', fileId: 'f1', key: key() })).rejects.toThrow(DecryptionError);
-    await expect(decryptFromStore({ store, name: 'f1', fileId: 'other', key: k })).rejects.toThrow(DecryptionError);
+    await expect(decryptFromStore({ store, name: 'f1', fileId: 'f1', key: key() })).rejects.toThrow(
+      DecryptionError,
+    );
+    await expect(decryptFromStore({ store, name: 'f1', fileId: 'other', key: k })).rejects.toThrow(
+      DecryptionError,
+    );
   });
 
   it('detects tampering, truncation, reordering and appended chunks', async () => {

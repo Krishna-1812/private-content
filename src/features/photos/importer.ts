@@ -98,7 +98,13 @@ export async function importOne(
     image = await DecodedImage.load(source);
     const width = picked.width || posterSize.width || image.width;
     const height = picked.height || posterSize.height || image.height;
-    const originalRef: MediaRef = { file: original.file, size: original.size, width, height, mime: picked.mime };
+    const originalRef: MediaRef = {
+      file: original.file,
+      size: original.size,
+      width,
+      height,
+      mime: picked.mime,
+    };
 
     let display = originalRef;
     if (isVideo || needsDisplayCopy(width, height, picked.mime)) {
@@ -113,7 +119,9 @@ export async function importOne(
 
     const t = await image.render(fitThumb(image.width, image.height), 0.72, true);
     temps.push(t.uri);
-    const thumbBytes = t.base64 ? b64.decode(t.base64) : new Uint8Array(await (await fetch(t.uri)).arrayBuffer());
+    const thumbBytes = t.base64
+      ? b64.decode(t.base64)
+      : new Uint8Array(await (await fetch(t.uri)).arrayBuffer());
     const thumbFile = await encryptBytes(store, key, thumbBytes);
     written.push(thumbFile);
     deletePlaintext(t.uri);
@@ -125,7 +133,13 @@ export async function importOne(
       key: b64.encode(key),
       original: originalRef,
       display,
-      thumb: { file: thumbFile, size: thumbBytes.length, width: t.width, height: t.height, mime: 'image/jpeg' },
+      thumb: {
+        file: thumbFile,
+        size: thumbBytes.length,
+        width: t.width,
+        height: t.height,
+        mime: 'image/jpeg',
+      },
       takenAt: takenAtFromExif(picked.exif, now),
       name: picked.name,
       albumIds: albumId ? [albumId] : [],

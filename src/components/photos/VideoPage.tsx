@@ -67,15 +67,7 @@ export const VideoPage = memo(function VideoPage(props: VideoPageProps) {
   return <VideoInner key={props.active ? 'active' : 'idle'} {...props} />;
 });
 
-function VideoInner({
-  photo,
-  width,
-  height,
-  active,
-  dismiss,
-  onTap,
-  onDismiss,
-}: VideoPageProps) {
+function VideoInner({ photo, width, height, active, dismiss, onTap, onDismiss }: VideoPageProps) {
   const { t } = useTranslation();
   const poster = usePhotoUri(photo, 'display');
   const thumb = usePhotoUri(photo, 'thumb');

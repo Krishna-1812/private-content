@@ -3,7 +3,13 @@ import { KeyRound, ScrollText, Sprout, Wifi, type LucideIcon } from 'lucide-reac
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui';
-import { hostOf, monogramHue, secretTitle, type SecretData, type SecretKind } from '@/features/passwords/model';
+import {
+  hostOf,
+  monogramHue,
+  secretTitle,
+  type SecretData,
+  type SecretKind,
+} from '@/features/passwords/model';
 import { fonts } from '@/theme';
 
 const KIND_ICONS: Record<Exclude<SecretKind, 'login'>, LucideIcon> = {
@@ -29,13 +35,24 @@ function KindGlyph({ kind, size }: { kind: Exclude<SecretKind, 'login'>; size: n
 }
 
 /** A login's monogram in a colour of its own; other kinds show their icon. */
-export function SecretBadge({ data, size = 44 }: { data: Pick<SecretData, 'kind' | 'title' | 'url' | 'username'>; size?: number }) {
+export function SecretBadge({
+  data,
+  size = 44,
+}: {
+  data: Pick<SecretData, 'kind' | 'title' | 'url' | 'username'>;
+  size?: number;
+}) {
   const r = size * 0.3;
   if (data.kind !== 'login') {
     const c = KIND_COLORS[data.kind];
     return (
       <View style={[styles.wrap, { width: size, height: size, borderRadius: r }]}>
-        <LinearGradient colors={c} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: r }]} />
+        <LinearGradient
+          colors={c}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[StyleSheet.absoluteFill, { borderRadius: r }]}
+        />
         <View>
           <KindGlyph kind={data.kind} size={size * 0.46} />
         </View>
@@ -52,7 +69,9 @@ export function SecretBadge({ data, size = 44 }: { data: Pick<SecretData, 'kind'
         end={{ x: 1, y: 1 }}
         style={[StyleSheet.absoluteFill, { borderRadius: r }]}
       />
-      <Text style={[styles.letter, { fontSize: size * 0.44, lineHeight: size * 0.56 }]}>{name[0]!.toUpperCase()}</Text>
+      <Text style={[styles.letter, { fontSize: size * 0.44, lineHeight: size * 0.56 }]}>
+        {name[0]!.toUpperCase()}
+      </Text>
     </View>
   );
 }

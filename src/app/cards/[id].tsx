@@ -2,6 +2,8 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, Copy, Hand, Pencil, Phone, RotateCw, Star, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { useRecordRecent } from '@/features/vault/useRecordRecent';
 import { Linking, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -45,6 +47,7 @@ export default function CardDetail() {
   const [deleting, setDeleting] = useState(false);
 
   const item = findItem(items, id);
+  useRecordRecent(id, !!item);
   if (!item || !isCardItem(item)) {
     if (status !== 'ready' || deleting) return <View style={styles.root} />;
     return <Redirect href="/cards" />;
@@ -247,7 +250,10 @@ export default function CardDetail() {
               <DetailRow label={t('cards.fieldLimit')} value={card.creditLimit} />
             ) : null}
             {card.kind === 'credit' && card.billDueDay ? (
-              <DetailRow label={t('cards.fieldDueDay')} value={t('cards.billDue', { day: card.billDueDay })} />
+              <DetailRow
+                label={t('cards.fieldDueDay')}
+                value={t('cards.billDue', { day: card.billDueDay })}
+              />
             ) : null}
             {card.supportPhone ? (
               <DetailRow

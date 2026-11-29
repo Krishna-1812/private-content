@@ -16,7 +16,11 @@ export function needsDisplayCopy(width: number, height: number, mime: string): b
 
 /** Target size that fits `width × height` inside the limits (never upscales). */
 export function fitThumb(width: number, height: number): { width: number; height: number } {
-  const scale = Math.min(1, THUMB_SHORT_EDGE / Math.min(width, height), THUMB_LONG_CAP / Math.max(width, height));
+  const scale = Math.min(
+    1,
+    THUMB_SHORT_EDGE / Math.min(width, height),
+    THUMB_LONG_CAP / Math.max(width, height),
+  );
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
 }
 
@@ -53,7 +57,11 @@ export class DecodedImage {
     return this.ref.height;
   }
 
-  async render(size: { width: number; height: number }, compress: number, base64 = false): Promise<Rendition> {
+  async render(
+    size: { width: number; height: number },
+    compress: number,
+    base64 = false,
+  ): Promise<Rendition> {
     const ctx = ImageManipulator.manipulate(this.ref).resize(size);
     try {
       const out = await ctx.renderAsync();

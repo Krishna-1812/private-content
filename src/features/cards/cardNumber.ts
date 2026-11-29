@@ -4,15 +4,7 @@
  */
 
 export type NetworkId =
-  | 'visa'
-  | 'mastercard'
-  | 'amex'
-  | 'rupay'
-  | 'discover'
-  | 'diners'
-  | 'jcb'
-  | 'maestro'
-  | 'unionpay';
+  'visa' | 'mastercard' | 'amex' | 'rupay' | 'discover' | 'diners' | 'jcb' | 'maestro' | 'unionpay';
 
 export interface NetworkInfo {
   id: NetworkId;
@@ -32,16 +24,32 @@ export const NETWORKS: Record<NetworkId, NetworkInfo> = {
   mastercard: {
     id: 'mastercard',
     label: 'Mastercard',
-    ranges: [[51, 55], [2221, 2720]],
+    ranges: [
+      [51, 55],
+      [2221, 2720],
+    ],
     lengths: [16],
     cvvLength: 3,
     gaps: STD_GAPS,
   },
-  amex: { id: 'amex', label: 'American Express', ranges: [34, 37], lengths: [15], cvvLength: 4, gaps: [4, 10] },
+  amex: {
+    id: 'amex',
+    label: 'American Express',
+    ranges: [34, 37],
+    lengths: [15],
+    cvvLength: 4,
+    gaps: [4, 10],
+  },
   rupay: {
     id: 'rupay',
     label: 'RuPay',
-    ranges: [[508500, 508999], [606985, 607984], [608001, 608500], [652150, 653149], [817200, 820199]],
+    ranges: [
+      [508500, 508999],
+      [606985, 607984],
+      [608001, 608500],
+      [652150, 653149],
+      [817200, 820199],
+    ],
     lengths: [16],
     cvvLength: 3,
     gaps: STD_GAPS,
@@ -62,7 +70,14 @@ export const NETWORKS: Record<NetworkId, NetworkInfo> = {
     cvvLength: 3,
     gaps: [4, 10],
   },
-  jcb: { id: 'jcb', label: 'JCB', ranges: [[3528, 3589]], lengths: [16, 17, 18, 19], cvvLength: 3, gaps: STD_GAPS },
+  jcb: {
+    id: 'jcb',
+    label: 'JCB',
+    ranges: [[3528, 3589]],
+    lengths: [16, 17, 18, 19],
+    cvvLength: 3,
+    gaps: STD_GAPS,
+  },
   maestro: {
     id: 'maestro',
     label: 'Maestro',

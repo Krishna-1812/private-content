@@ -67,7 +67,9 @@ export default function ImportScreen() {
 
   const running = s.phase === 'running';
   const items = useItems((st) => st.items);
-  const hasVideo = items.some((i) => s.imported.includes(i.id) && (i.data as { kind?: string }).kind === 'video');
+  const hasVideo = items.some(
+    (i) => s.imported.includes(i.id) && (i.data as { kind?: string }).kind === 'video',
+  );
   const imported = s.imported.length;
   const progress = s.total ? (s.done + s.failed + s.current) / s.total : 0;
   const offerOriginals = !running && imported > 0 && s.originals.length > 0 && canDeleteOriginals();
@@ -169,7 +171,9 @@ export default function ImportScreen() {
                 <GradientIcon icon={Check} gradient="mint" size={96} radius={48} glow />
               </View>
               <Text variant="title" align="center" style={styles.heading}>
-                {t(hasVideo ? 'photos.import_flow.doneTitleMixed' : 'photos.import_flow.doneTitle', { count: imported })}
+                {t(hasVideo ? 'photos.import_flow.doneTitleMixed' : 'photos.import_flow.doneTitle', {
+                  count: imported,
+                })}
               </Text>
               <Text variant="callout" tone="secondary" align="center" style={styles.body}>
                 {t('photos.import_flow.doneBody')}

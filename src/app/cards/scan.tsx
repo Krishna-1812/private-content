@@ -2,7 +2,16 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { File } from 'expo-file-system';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Camera, Check, Flashlight, FlashlightOff, Keyboard, ScanLine, ShieldCheck, X } from 'lucide-react-native';
+import {
+  Camera,
+  Check,
+  Flashlight,
+  FlashlightOff,
+  Keyboard,
+  ScanLine,
+  ShieldCheck,
+  X,
+} from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -61,7 +70,12 @@ function Unavailable() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.fallback, { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.xl }]}>
+    <View
+      style={[
+        styles.fallback,
+        { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.xl },
+      ]}
+    >
       <AuroraBackground />
       <IconButton icon={X} accessibilityLabel={t('common.close')} onPress={() => router.back()} />
       <View style={styles.fallbackBody}>
@@ -82,7 +96,12 @@ function PermissionAsk({ canAsk, onAsk }: { canAsk: boolean; onAsk: () => void }
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.fallback, { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.xl }]}>
+    <View
+      style={[
+        styles.fallback,
+        { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.xl },
+      ]}
+    >
       <AuroraBackground />
       <IconButton icon={X} accessibilityLabel={t('common.close')} onPress={() => router.back()} />
       <View style={styles.fallbackBody}>
@@ -269,7 +288,12 @@ function LiveScanner() {
 
       <View style={[styles.bottom, { paddingBottom: insets.bottom + spacing.lg }]}>
         {found.number && !finished ? (
-          <Button label={t('cards.scanUse')} icon={Check} onPress={() => finish(foundRef.current)} fullWidth />
+          <Button
+            label={t('cards.scanUse')}
+            icon={Check}
+            onPress={() => finish(foundRef.current)}
+            fullWidth
+          />
         ) : (
           <Button
             label={t('cards.scanManual')}
@@ -301,7 +325,15 @@ const styles = StyleSheet.create({
   tr: { top: -2, right: -2, borderTopWidth: T, borderRightWidth: T, borderTopRightRadius: 22 },
   bl: { bottom: -2, left: -2, borderBottomWidth: T, borderLeftWidth: T, borderBottomLeftRadius: 22 },
   br: { bottom: -2, right: -2, borderBottomWidth: T, borderRightWidth: T, borderBottomRightRadius: 22 },
-  scanLine: { position: 'absolute', left: 12, right: 12, top: 0, height: 3, borderRadius: 2, overflow: 'hidden' },
+  scanLine: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    top: 0,
+    height: 3,
+    borderRadius: 2,
+    overflow: 'hidden',
+  },
   successBadge: {
     position: 'absolute',
     alignSelf: 'center',

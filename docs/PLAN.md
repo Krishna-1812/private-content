@@ -195,7 +195,7 @@ Each phase ends with: working code on the branch, tests/typecheck/lint passing, 
 - Generator, strength meter, weak/reused insights, opt-in breach check.
 - Bank accounts with IFSC/SWIFT/UPI, "share bank details" composer.
 
-### Phase 8 — Notes, Medical & Emergency + smart Home
+### Phase 8 — Notes, Medical & Emergency + smart Home ✅
 - Secure notes & checklists, Medical profile, emergency contacts.
 - Global search, favourites, recents, tags, "Expiring soon", home quick actions.
 

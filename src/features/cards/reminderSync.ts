@@ -113,7 +113,9 @@ async function doSync(plan: PlannedReminder[]) {
 let wired = false;
 
 /** Re-plans reminders whenever the decrypted items change. Call once at startup. */
-export function wireReminders(subscribe: (listener: (plan: (() => PlannedReminder[]) | null) => void) => void) {
+export function wireReminders(
+  subscribe: (listener: (plan: (() => PlannedReminder[]) | null) => void) => void,
+) {
   if (wired) return;
   wired = true;
   let timer: ReturnType<typeof setTimeout> | null = null;

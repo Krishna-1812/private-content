@@ -79,9 +79,7 @@ export function isCardItem(item: VaultItem): item is CardItem {
 
 /** Favourites first, then most recently added. */
 export function sortCards(cards: CardItem[]): CardItem[] {
-  return [...cards].sort(
-    (a, b) => Number(!!b.favorite) - Number(!!a.favorite) || b.createdAt - a.createdAt,
-  );
+  return [...cards].sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite) || b.createdAt - a.createdAt);
 }
 
 export function selectCards(items: VaultItem[]): CardItem[] {

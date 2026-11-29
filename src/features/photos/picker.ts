@@ -63,7 +63,8 @@ export async function pickPhotos(): Promise<PickedPhoto[] | null> {
     .map((a) => ({
       kind: a.type === 'video' ? ('video' as const) : ('image' as const),
       // The web picker reports seconds; iOS and Android report milliseconds.
-      durationMs: a.type === 'video' && a.duration ? (Platform.OS === 'web' ? a.duration * 1000 : a.duration) : null,
+      durationMs:
+        a.type === 'video' && a.duration ? (Platform.OS === 'web' ? a.duration * 1000 : a.duration) : null,
       source: 'library' as const,
       uri: a.uri,
       width: a.width,

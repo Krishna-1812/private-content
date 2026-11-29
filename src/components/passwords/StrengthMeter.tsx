@@ -8,7 +8,13 @@ import { colors, spacing } from '@/theme';
 export const STRENGTH_COLORS = ['#EF5F6C', '#F2843B', '#F2C23B', '#3DC7A0', '#12B088'];
 
 /** Four segments that fill and change colour as the password gets stronger. */
-export function StrengthMeter({ password, detail = 'warning' }: { password: string; detail?: 'warning' | 'none' }) {
+export function StrengthMeter({
+  password,
+  detail = 'warning',
+}: {
+  password: string;
+  detail?: 'warning' | 'none';
+}) {
   const { t } = useTranslation();
   if (!password) return null;
   const s = estimateStrength(password);
@@ -17,7 +23,13 @@ export function StrengthMeter({ password, detail = 'warning' }: { password: stri
     <View style={styles.wrap}>
       <View style={styles.bars}>
         {[0, 1, 2, 3].map((i) => (
-          <View key={i} style={[styles.bar, { backgroundColor: i < Math.max(1, s.score) ? color : colors.hairlineStrong }]} />
+          <View
+            key={i}
+            style={[
+              styles.bar,
+              { backgroundColor: i < Math.max(1, s.score) ? color : colors.hairlineStrong },
+            ]}
+          />
         ))}
       </View>
       <View style={styles.row}>
@@ -26,7 +38,9 @@ export function StrengthMeter({ password, detail = 'warning' }: { password: stri
         </Text>
         {detail === 'warning' && (
           <Text variant="caption" tone="muted">
-            {s.warnings[0] ? t(`passwords.strength.${s.warnings[0]}` as 'passwords.strength.short') : t('passwords.strength.bits', { bits: s.bits })}
+            {s.warnings[0]
+              ? t(`passwords.strength.${s.warnings[0]}` as 'passwords.strength.short')
+              : t('passwords.strength.bits', { bits: s.bits })}
           </Text>
         )}
       </View>

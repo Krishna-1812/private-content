@@ -12,7 +12,9 @@ interface ItemsState {
   status: 'idle' | 'loading' | 'ready';
   items: VaultItem[];
   load(): Promise<void>;
-  put<T>(input: Omit<VaultItem<T>, 'id' | 'createdAt' | 'updatedAt'> & Partial<VaultItem<T>>): Promise<VaultItem<T>>;
+  put<T>(
+    input: Omit<VaultItem<T>, 'id' | 'createdAt' | 'updatedAt'> & Partial<VaultItem<T>>,
+  ): Promise<VaultItem<T>>;
   remove(id: string): Promise<void>;
   clear(): void;
 }
@@ -64,7 +66,11 @@ export function wireItemsToSession() {
   wired = true;
   const sync = (status: string) => {
     if (status === 'unlocked') {
-      if (useItems.getState().status === 'idle') void useItems.getState().load().catch(() => useItems.getState().clear());
+      if (useItems.getState().status === 'idle')
+        void useItems
+          .getState()
+          .load()
+          .catch(() => useItems.getState().clear());
     } else {
       useItems.getState().clear();
     }

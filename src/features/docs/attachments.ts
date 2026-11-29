@@ -26,7 +26,10 @@ async function encrypt(store: MediaStore, key: Uint8Array, source: SequentialRea
 }
 
 /** Encrypts an attachment (original + viewer copy + thumbnail for images). */
-export async function encryptAttachment(src: AttachmentSource, side: DocAttachment['side']): Promise<DocAttachment> {
+export async function encryptAttachment(
+  src: AttachmentSource,
+  side: DocAttachment['side'],
+): Promise<DocAttachment> {
   const vaultId = currentVaultId();
   const store = await getMediaStore(vaultId);
   const key = newFileKey();
@@ -57,7 +60,13 @@ export async function encryptAttachment(src: AttachmentSource, side: DocAttachme
     written.push(original.file);
 
     image = await DecodedImage.load(fromScan ? `data:${mime};base64,${src.base64}` : src.uri);
-    const originalRef: MediaRef = { file: original.file, size: original.size, width: image.width, height: image.height, mime };
+    const originalRef: MediaRef = {
+      file: original.file,
+      size: original.size,
+      width: image.width,
+      height: image.height,
+      mime,
+    };
     let display = originalRef;
     if (needsDisplayCopy(image.width, image.height, mime)) {
       const r = await image.render(fitDisplay(image.width, image.height), 0.88);
@@ -68,7 +77,9 @@ export async function encryptAttachment(src: AttachmentSource, side: DocAttachme
     }
     const t = await image.render(fitThumb(image.width, image.height), 0.75, true);
     temps.push(t.uri);
-    const thumbBytes = t.base64 ? b64.decode(t.base64) : new Uint8Array(await (await fetch(t.uri)).arrayBuffer());
+    const thumbBytes = t.base64
+      ? b64.decode(t.base64)
+      : new Uint8Array(await (await fetch(t.uri)).arrayBuffer());
     const thumb = await encrypt(store, key, bytesReader(thumbBytes));
     written.push(thumb.file);
 
@@ -79,7 +90,13 @@ export async function encryptAttachment(src: AttachmentSource, side: DocAttachme
       key: b64.encode(key),
       original: originalRef,
       display,
-      thumb: { file: thumb.file, size: thumbBytes.length, width: t.width, height: t.height, mime: 'image/jpeg' },
+      thumb: {
+        file: thumb.file,
+        size: thumbBytes.length,
+        width: t.width,
+        height: t.height,
+        mime: 'image/jpeg',
+      },
       name: src.name ?? null,
       addedAt: Date.now(),
     };
@@ -94,8 +111,9 @@ export async function encryptAttachment(src: AttachmentSource, side: DocAttachme
   }
 }
 
-export const attachmentFiles = (a: DocAttachment) =>
-  [...new Set([a.original.file, a.display?.file, a.thumb?.file].filter((f): f is string => !!f))];
+export const attachmentFiles = (a: DocAttachment) => [
+  ...new Set([a.original.file, a.display?.file, a.thumb?.file].filter((f): f is string => !!f)),
+];
 
 export async function removeAttachmentFiles(attachments: DocAttachment[]) {
   if (!attachments.length) return;

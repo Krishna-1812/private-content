@@ -48,7 +48,12 @@ function Tile({
         </View>
       </PressableScale>
       {onRemove && (
-        <PressableScale onPress={onRemove} scaleTo={0.85} accessibilityLabel={`${t('docs.editor.remove')} ${label}`} style={styles.remove}>
+        <PressableScale
+          onPress={onRemove}
+          scaleTo={0.85}
+          accessibilityLabel={`${t('docs.editor.remove')} ${label}`}
+          style={styles.remove}
+        >
           <X size={13} color="#FFFFFF" strokeWidth={3} />
         </PressableScale>
       )}
@@ -56,9 +61,24 @@ function Tile({
   );
 }
 
-function AddButton({ icon: Icon, label, onPress, primary }: { icon: LucideIcon; label: string; onPress: () => void; primary?: boolean }) {
+function AddButton({
+  icon: Icon,
+  label,
+  onPress,
+  primary,
+}: {
+  icon: LucideIcon;
+  label: string;
+  onPress: () => void;
+  primary?: boolean;
+}) {
   return (
-    <PressableScale onPress={onPress} scaleTo={0.94} accessibilityLabel={label} style={[styles.add, primary && styles.addPrimary]}>
+    <PressableScale
+      onPress={onPress}
+      scaleTo={0.94}
+      accessibilityLabel={label}
+      style={[styles.add, primary && styles.addPrimary]}
+    >
       <Icon size={20} color={primary ? '#FFFFFF' : colors.accentDeep} strokeWidth={2.2} />
       <Text style={[styles.addText, primary && styles.addTextPrimary]} numberOfLines={1}>
         {label}
@@ -67,7 +87,11 @@ function AddButton({ icon: Icon, label, onPress, primary }: { icon: LucideIcon; 
   );
 }
 
-export function attachmentLabel(t: (k: string, o?: object) => string, a: DocAttachment, all: DocAttachment[]) {
+export function attachmentLabel(
+  t: (k: string, o?: object) => string,
+  a: DocAttachment,
+  all: DocAttachment[],
+) {
   if (a.kind === 'pdf') return t('docs.detail.pdfPages');
   if (a.side === 'front') return t('docs.editor.front');
   if (a.side === 'back') return t('docs.editor.back');
@@ -113,7 +137,12 @@ export function AttachmentStrip({
       )}
       {onAdd && !busy && (
         <View style={styles.adds}>
-          <AddButton icon={ScanLine} label={nextScanLabel ?? t('docs.editor.scan')} onPress={() => onAdd('scan')} primary />
+          <AddButton
+            icon={ScanLine}
+            label={nextScanLabel ?? t('docs.editor.scan')}
+            onPress={() => onAdd('scan')}
+            primary
+          />
           <View style={styles.addRow}>
             <AddButton icon={ImagePlus} label={t('docs.editor.photo')} onPress={() => onAdd('photo')} />
             <AddButton icon={Paperclip} label={t('docs.editor.pdf')} onPress={() => onAdd('pdf')} />
@@ -135,7 +164,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#FFFFFF',
   },
-  pdf: { alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: spacing.sm, backgroundColor: colors.accentSoft },
+  pdf: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingHorizontal: spacing.sm,
+    backgroundColor: colors.accentSoft,
+  },
   pdfName: { maxWidth: TILE_W - 16 },
   label: {
     position: 'absolute',

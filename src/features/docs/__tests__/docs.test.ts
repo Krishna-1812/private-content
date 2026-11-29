@@ -1,7 +1,15 @@
 import type { VaultItem } from '@/features/vault/repository';
 
 import { daysUntil, formatDateInput, isoToInput, parseDateInput, dateOrderForRegion } from '../dates';
-import { docExpiry, docNumber, emptyDoc, normalizeDoc, selectDocs, type DocData, type DocItem } from '../model';
+import {
+  docExpiry,
+  docNumber,
+  emptyDoc,
+  normalizeDoc,
+  selectDocs,
+  type DocData,
+  type DocItem,
+} from '../model';
 import { planDocReminders } from '../reminders';
 import { DOC_TEMPLATES, getTemplate, primaryField, templatesIn } from '../templates';
 import { CHECKS, FORMATS, maskAadhaar, maskTail, verhoeffValid } from '../validators';
@@ -70,7 +78,8 @@ describe('dates', () => {
 describe('templates', () => {
   it('has unique ids and one ID-like field on identity documents', () => {
     expect(new Set(DOC_TEMPLATES.map((t) => t.id)).size).toBe(DOC_TEMPLATES.length);
-    for (const t of DOC_TEMPLATES.filter((t) => t.group === 'identity')) expect(primaryField(t)).not.toBeNull();
+    for (const t of DOC_TEMPLATES.filter((t) => t.group === 'identity'))
+      expect(primaryField(t)).not.toBeNull();
     expect(getTemplate('nope').id).toBe('custom');
   });
 
@@ -84,7 +93,10 @@ describe('documents', () => {
   const now = new Date(2026, 10, 28, 12);
 
   it('normalises fields and masks numbers', () => {
-    const d = normalizeDoc({ ...emptyDoc('pan'), fields: { number: ' abcpe1234f ', name: ' Anaya ', dob: '' } });
+    const d = normalizeDoc({
+      ...emptyDoc('pan'),
+      fields: { number: ' abcpe1234f ', name: ' Anaya ', dob: '' },
+    });
     expect(d.fields).toEqual({ number: 'ABCPE1234F', name: 'Anaya' });
     expect(docNumber(d, { masked: true })).toBe('••••••234F');
     const a = normalizeDoc({ ...emptyDoc('aadhaar'), fields: { number: '234567890124' } });
@@ -94,7 +106,9 @@ describe('documents', () => {
 
   it('knows when a document expires', () => {
     expect(docExpiry(doc('a', { fields: { expiryDate: '2027-03-01' } }).data, now).state).toBe('soon'); // passports warn early
-    expect(docExpiry(doc('b', { template: 'puc', fields: { expiryDate: '2027-03-01' } }).data, now).state).toBe('ok');
+    expect(
+      docExpiry(doc('b', { template: 'puc', fields: { expiryDate: '2027-03-01' } }).data, now).state,
+    ).toBe('ok');
     expect(docExpiry(doc('c', { fields: { expiryDate: '2026-01-01' } }).data, now).state).toBe('expired');
     expect(docExpiry(doc('d', {}).data, now).state).toBe('none');
   });
@@ -113,7 +127,11 @@ describe('documents', () => {
   it('plans reminders without revealing what is in the document', () => {
     const plan = planDocReminders(
       [
-        doc('p', { title: 'Secret title', owner: 'Mum', fields: { number: 'K1234567', expiryDate: '2027-12-01' } }),
+        doc('p', {
+          title: 'Secret title',
+          owner: 'Mum',
+          fields: { number: 'K1234567', expiryDate: '2027-12-01' },
+        }),
         doc('off', { remindExpiry: false, fields: { expiryDate: '2027-12-01' } }),
         doc('puc', { template: 'puc', fields: { expiryDate: '2026-12-10' } }),
       ],

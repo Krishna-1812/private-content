@@ -1,8 +1,18 @@
-import { composeShareText, defaultShareFields, emptyBank, normalizeBank, upiPayUri, type ShareField } from '../model';
+import {
+  composeShareText,
+  defaultShareFields,
+  emptyBank,
+  normalizeBank,
+  upiPayUri,
+  type ShareField,
+} from '../model';
 import { bankFromIfsc, ibanValid, ifscValid, maskAccount, swiftValid, upiValid } from '../validators';
 
 const labels = Object.fromEntries(
-  ['holder', 'bank', 'accountNumber', 'ifsc', 'accountType', 'branch', 'swift', 'iban', 'upi'].map((k) => [k, k.toUpperCase()]),
+  ['holder', 'bank', 'accountNumber', 'ifsc', 'accountType', 'branch', 'swift', 'iban', 'upi'].map((k) => [
+    k,
+    k.toUpperCase(),
+  ]),
 ) as Record<ShareField, string>;
 
 describe('bank validators', () => {
@@ -40,18 +50,28 @@ describe('bank accounts', () => {
   });
 
   it('normalises and fills the bank name', () => {
-    expect(acct).toMatchObject({ bank: 'HDFC Bank', holder: 'Anaya Sharma', accountNumber: '50100234567891', ifsc: 'HDFC0001234', upiIds: ['anaya@okhdfcbank'] });
+    expect(acct).toMatchObject({
+      bank: 'HDFC Bank',
+      holder: 'Anaya Sharma',
+      accountNumber: '50100234567891',
+      ifsc: 'HDFC0001234',
+      upiIds: ['anaya@okhdfcbank'],
+    });
   });
 
   it('composes share text with only what you chose, never logins or notes', () => {
     const fields = defaultShareFields(acct);
     expect(fields).toEqual(['holder', 'bank', 'accountNumber', 'ifsc', 'upi']);
     const text = composeShareText(acct, fields, labels, 'Savings');
-    expect(text).toBe('HOLDER: Anaya Sharma\nBANK: HDFC Bank\nACCOUNTNUMBER: 50100234567891\nIFSC: HDFC0001234\nUPI: anaya@okhdfcbank');
+    expect(text).toBe(
+      'HOLDER: Anaya Sharma\nBANK: HDFC Bank\nACCOUNTNUMBER: 50100234567891\nIFSC: HDFC0001234\nUPI: anaya@okhdfcbank',
+    );
     for (const secret of ['anaya_s', 'secret', 'private']) expect(text).not.toContain(secret);
   });
 
   it('builds a UPI pay link', () => {
-    expect(upiPayUri('anaya@okhdfcbank', 'Anaya Sharma')).toBe('upi://pay?pa=anaya%40okhdfcbank&pn=Anaya%20Sharma&cu=INR');
+    expect(upiPayUri('anaya@okhdfcbank', 'Anaya Sharma')).toBe(
+      'upi://pay?pa=anaya%40okhdfcbank&pn=Anaya%20Sharma&cu=INR',
+    );
   });
 });

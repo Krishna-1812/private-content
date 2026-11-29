@@ -2,13 +2,13 @@ import { router } from 'expo-router';
 import { CalendarClock, ChevronRight, Lock, Sparkles } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { HushMark } from '@/components/brand/HushLogo';
-import { CardSurface } from '@/components/cards/PaymentCardArt';
 import { CategoryTile } from '@/components/home/CategoryTile';
 import { QuickActions } from '@/components/home/QuickActions';
 import { VaultStatusHero } from '@/components/home/VaultStatusHero';
+import { EntryIcon } from '@/components/search/EntryIcon';
 import {
   FadeIn,
   GlassCard,
@@ -20,67 +20,91 @@ import {
   SectionHeader,
   Text,
 } from '@/components/ui';
-import { expiryStatus, lastFour } from '@/features/cards/cardNumber';
-import { cardTitle, selectCards } from '@/features/cards/model';
-import { useExpiryLabel } from '@/features/cards/useExpiryLabel';
-import { TemplateBadge } from '@/components/docs/TemplateBadge';
-import { useDocExpiryLabel } from '@/components/docs/useDocExpiry';
-import { docExpiry, selectDocs } from '@/features/docs/model';
 import { isBankItem } from '@/features/bank/model';
+import { isCardItem } from '@/features/cards/model';
+import { isDocItem } from '@/features/docs/model';
+import { isContactItem, isMedicalItem } from '@/features/medical/model';
+import { isNoteItem } from '@/features/notes/model';
 import { isSecretItem } from '@/features/passwords/model';
-import { isPhotoItem } from '@/features/photos/model';
-import { CATEGORY_LIST, type CategoryId } from '@/features/vault/categories';
-import { useItems } from '@/features/vault/items';
+import { isPhotoItem, isTrashed } from '@/features/photos/model';
 import { useSession } from '@/features/security/session';
+import { CATEGORY_LIST, type CategoryId } from '@/features/vault/categories';
+import { expiringSoon, type ExpiringEntry } from '@/features/vault/expiring';
+import { useItems } from '@/features/vault/items';
+import { useRecents } from '@/features/vault/recents';
+import type { SearchEntry } from '@/features/vault/search';
+import { useSearchIndex } from '@/features/vault/useSearchIndex';
 import { greetingKeyForHour } from '@/lib/greeting';
-import { colors, spacing } from '@/theme';
+import { colors, fonts, radii, shadows, spacing } from '@/theme';
+
+function FavoriteTile({ e }: { e: SearchEntry }) {
+  return (
+    <PressableScale
+      onPress={() => {
+        useRecents.getState().record(e.id);
+        router.push(e.href as never);
+      }}
+      scaleTo={0.94}
+      accessibilityLabel={e.title}
+      style={styles.fav}
+    >
+      <EntryIcon entry={e} size={44} />
+      <Text variant="label" numberOfLines={1} style={styles.favTitle}>
+        {e.title}
+      </Text>
+      <Text variant="caption" tone="muted" numberOfLines={1}>
+        {e.subtitle}
+      </Text>
+    </PressableScale>
+  );
+}
 
 export default function HomeScreen() {
   const { t } = useTranslation();
   const lock = useSession((s) => s.lock);
   const greetingKey = useMemo(() => greetingKeyForHour(new Date().getHours()), []);
   const items = useItems((s) => s.items);
-  const expiryLabel = useExpiryLabel();
-  const cards = useMemo(() => selectCards(items), [items]);
-  const photoCount = useMemo(() => items.filter(isPhotoItem).length, [items]);
-  const docs = useMemo(() => selectDocs(items), [items]);
-  const docLabel = useDocExpiryLabel();
-  const secretCount = useMemo(() => items.filter(isSecretItem).length, [items]);
-  const bankCount = useMemo(() => items.filter(isBankItem).length, [items]);
-  const counts: Partial<Record<CategoryId, number>> = {
-    cards: cards.length,
-    photos: photoCount,
-    ids: docs.length,
-    passwords: secretCount,
-    bank: bankCount,
-  };
-  const expiring = useMemo(
-    () =>
-      cards
-        .filter((c) => {
-          const s = expiryStatus(c.data.expiry);
-          return s === 'soon' || s === 'expired';
-        })
-        .slice(0, 3),
-    [cards],
-  );
-  const expiringDocs = useMemo(
-    () =>
-      docs
-        .filter((d) => {
-          const s = docExpiry(d.data).state;
-          return s === 'soon' || s === 'expired';
-        })
-        .slice(0, 3),
-    [docs],
-  );
+  const entries = useSearchIndex();
+  const recentIds = useRecents((s) => s.ids);
 
-  // Pair categories into rows of two for the grid.
+  const counts = useMemo(() => {
+    const c: Partial<Record<CategoryId, number>> = {};
+    const bump = (k: CategoryId) => (c[k] = (c[k] ?? 0) + 1);
+    for (const i of items) {
+      if (isCardItem(i)) bump('cards');
+      else if (isPhotoItem(i)) !isTrashed(i) && bump('photos');
+      else if (isDocItem(i)) bump('ids');
+      else if (isSecretItem(i)) bump('passwords');
+      else if (isBankItem(i)) bump('bank');
+      else if (isNoteItem(i)) bump('notes');
+      else if (isMedicalItem(i) || isContactItem(i)) bump('medical');
+    }
+    return c;
+  }, [items]);
+
+  const byId = useMemo(() => new Map(entries.map((e) => [e.id, e])), [entries]);
+  const favorites = useMemo(
+    () => entries.filter((e) => e.favorite && e.meta.kind !== 'note').slice(0, 10),
+    [entries],
+  );
+  const recents = recentIds
+    .map((id) => byId.get(id))
+    .filter((e): e is SearchEntry => !!e)
+    .slice(0, 4);
+  const expiring = useMemo(() => expiringSoon(items, (k) => t(k as never) as string).slice(0, 5), [items, t]);
+
   const rows = useMemo(() => {
     const out: (typeof CATEGORY_LIST)[] = [];
     for (let i = 0; i < CATEGORY_LIST.length; i += 2) out.push(CATEGORY_LIST.slice(i, i + 2));
     return out;
   }, []);
+
+  const expiryText = (e: ExpiringEntry) =>
+    e.days < 0
+      ? t('home.expiredAgo', { count: -e.days })
+      : e.days === 0
+        ? t('home.expiresToday')
+        : t('home.expiresIn', { count: e.days });
 
   return (
     <Screen withTabBar>
@@ -104,7 +128,15 @@ export default function HomeScreen() {
       </FadeIn>
 
       <FadeIn index={2} style={styles.block}>
-        <SearchBar placeholder={t('home.searchPlaceholder')} />
+        <Pressable
+          onPress={() => router.push('/search')}
+          accessibilityRole="search"
+          accessibilityLabel={t('search.placeholder')}
+        >
+          <View pointerEvents="none">
+            <SearchBar placeholder={t('home.searchPlaceholder')} editable={false} />
+          </View>
+        </Pressable>
       </FadeIn>
 
       <FadeIn index={3} style={styles.block}>
@@ -112,7 +144,58 @@ export default function HomeScreen() {
         <QuickActions />
       </FadeIn>
 
-      <FadeIn index={4} style={styles.block}>
+      {favorites.length > 0 && (
+        <FadeIn index={4} style={styles.block}>
+          <SectionHeader title={t('home.favorites')} />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.favs}
+            style={styles.favScroll}
+          >
+            {favorites.map((e) => (
+              <FavoriteTile key={e.id} e={e} />
+            ))}
+          </ScrollView>
+        </FadeIn>
+      )}
+
+      {recents.length > 0 && (
+        <FadeIn index={5} style={styles.block}>
+          <SectionHeader
+            title={t('home.recents')}
+            actionLabel={t('common.seeAll')}
+            onAction={() => router.push('/search')}
+          />
+          <GlassCard padding={0} style={styles.listCard}>
+            {recents.map((e, i) => (
+              <PressableScale
+                key={e.id}
+                onPress={() => {
+                  useRecents.getState().record(e.id);
+                  router.push(e.href as never);
+                }}
+                scaleTo={0.98}
+                accessibilityLabel={e.title}
+                style={[styles.listRow, i > 0 && styles.rowDivider]}
+              >
+                <EntryIcon entry={e} size={38} />
+                <View style={styles.flex}>
+                  <Text variant="bodyStrong" numberOfLines={1}>
+                    {e.title}
+                  </Text>
+                  <Text variant="caption" tone="muted" numberOfLines={1}>
+                    {e.subtitle}
+                  </Text>
+                </View>
+                <ChevronRight size={18} color={colors.textFaint} strokeWidth={2.2} />
+              </PressableScale>
+            ))}
+          </GlassCard>
+        </FadeIn>
+      )}
+
+      <FadeIn index={6} style={styles.block}>
         <SectionHeader title={t('home.yourVault')} />
         <View style={styles.grid}>
           {rows.map((row, i) => (
@@ -125,9 +208,9 @@ export default function HomeScreen() {
         </View>
       </FadeIn>
 
-      <FadeIn index={5} style={styles.block}>
+      <FadeIn index={7} style={styles.block}>
         <SectionHeader title={t('home.expiringSoon')} />
-        {expiring.length === 0 && expiringDocs.length === 0 ? (
+        {expiring.length === 0 ? (
           <GlassCard style={styles.expiring}>
             <GradientIcon icon={CalendarClock} gradient="mint" size={44} />
             <View style={styles.flex}>
@@ -138,59 +221,44 @@ export default function HomeScreen() {
             </View>
           </GlassCard>
         ) : (
-          <GlassCard padding={0} style={styles.expiringList}>
-            {expiring.map((c, i) => {
-              const info = expiryLabel(c.data);
-              return (
-                <PressableScale
-                  key={c.id}
-                  onPress={() => router.push({ pathname: '/cards/[id]', params: { id: c.id } })}
-                  scaleTo={0.98}
-                  accessibilityLabel={cardTitle(c.data, t('cards.title'))}
-                  style={[styles.expiringRow, i > 0 && styles.rowDivider]}
-                >
-                  <CardSurface width={52} theme={c.data.theme} />
-                  <View style={styles.flex}>
-                    <Text variant="bodyStrong" numberOfLines={1}>
-                      {cardTitle(c.data, t('cards.title'))} •• {lastFour(c.data.number)}
-                    </Text>
-                    <Text variant="caption" tone={info?.status === 'expired' ? 'danger' : 'muted'}>
-                      {info?.label}
-                    </Text>
-                  </View>
-                  <ChevronRight size={18} color={colors.textFaint} strokeWidth={2.2} />
-                </PressableScale>
-              );
-            })}
-            {expiringDocs.map((d, i) => {
-              const info = docLabel(d.data);
-              const name = d.data.title || t(`docs.templates.${d.data.template}.name` as 'docs.templates.custom.name');
-              return (
-                <PressableScale
-                  key={d.id}
-                  onPress={() => router.push({ pathname: '/docs/[id]', params: { id: d.id } })}
-                  scaleTo={0.98}
-                  accessibilityLabel={name}
-                  style={[styles.expiringRow, (i > 0 || expiring.length > 0) && styles.rowDivider]}
-                >
-                  <TemplateBadge template={d.data.template} size={40} />
-                  <View style={styles.flex}>
-                    <Text variant="bodyStrong" numberOfLines={1}>
-                      {name}
-                    </Text>
-                    <Text variant="caption" tone={info?.state === 'expired' ? 'danger' : 'muted'}>
-                      {info?.label}
-                    </Text>
-                  </View>
-                  <ChevronRight size={18} color={colors.textFaint} strokeWidth={2.2} />
-                </PressableScale>
-              );
-            })}
+          <GlassCard padding={0} style={styles.listCard}>
+            {expiring.map((e, i) => (
+              <PressableScale
+                key={e.id}
+                onPress={() => router.push(e.href as never)}
+                scaleTo={0.98}
+                accessibilityLabel={`${e.title}, ${expiryText(e)}`}
+                style={[styles.listRow, i > 0 && styles.rowDivider]}
+              >
+                <EntryIcon
+                  entry={{
+                    title: e.title,
+                    meta: { kind: e.kind === 'licence' ? 'secret' : e.kind, extra: e.extra },
+                  }}
+                  size={38}
+                />
+                <View style={styles.flex}>
+                  <Text variant="bodyStrong" numberOfLines={1}>
+                    {e.title}
+                  </Text>
+                  <Text variant="caption" tone={e.state === 'expired' ? 'danger' : 'muted'}>
+                    {expiryText(e)}
+                  </Text>
+                </View>
+                <View style={[styles.daysPill, e.state === 'expired' ? styles.pillRed : styles.pillAmber]}>
+                  <Text
+                    style={[styles.daysText, { color: e.state === 'expired' ? colors.danger : '#B8741A' }]}
+                  >
+                    {e.days < 0 ? '!' : `${e.days}d`}
+                  </Text>
+                </View>
+              </PressableScale>
+            ))}
           </GlassCard>
         )}
       </FadeIn>
 
-      <FadeIn index={6} style={styles.block}>
+      <FadeIn index={8} style={styles.block}>
         <GlassCard variant="subtle" elevated={false} style={styles.tip}>
           <Sparkles size={18} color="#1D84D4" strokeWidth={2.2} />
           <Text variant="caption" tone="secondary" style={styles.flex}>
@@ -217,11 +285,34 @@ const styles = StyleSheet.create({
   block: { marginBottom: spacing.xxl },
   grid: { gap: spacing.md },
   gridRow: { flexDirection: 'row', gap: spacing.md },
+  favScroll: { marginHorizontal: -spacing.gutter },
+  favs: { paddingHorizontal: spacing.gutter, gap: spacing.md, paddingVertical: spacing.xs },
+  fav: {
+    width: 128,
+    padding: spacing.md,
+    gap: 4,
+    borderRadius: radii.lg,
+    backgroundColor: colors.glassStrong,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
+    boxShadow: shadows.xs,
+  },
+  favTitle: { marginTop: spacing.xs },
   expiring: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  expiringList: { overflow: 'hidden' },
-  expiringRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.lg },
+  listCard: { overflow: 'hidden' },
+  listRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+  },
   rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairlineStrong },
+  daysPill: { paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999 },
+  pillAmber: { backgroundColor: 'rgba(242,169,59,0.16)' },
+  pillRed: { backgroundColor: colors.dangerSoft },
+  daysText: { fontFamily: fonts.bold, fontSize: 12 },
   flex: { flex: 1 },
   tip: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, padding: spacing.lg },
-  tipLabel: { fontFamily: 'PlusJakartaSans_700Bold' },
+  tipLabel: { fontFamily: fonts.bold },
 });

@@ -12,7 +12,9 @@ export async function checkBreaches(
   onProgress?: (done: number, total: number) => void,
   fetchImpl?: typeof fetch,
 ): Promise<{ checked: number; breached: number }> {
-  const withPw = secrets.filter((s) => (s.data.kind === 'login' || s.data.kind === 'wifi') && s.data.password);
+  const withPw = secrets.filter(
+    (s) => (s.data.kind === 'login' || s.data.kind === 'wifi') && s.data.password,
+  );
   const unique = [...new Set(withPw.map((s) => s.data.password))];
   const counts = new Map<string, number>();
   for (let i = 0; i < unique.length; i++) {
@@ -24,7 +26,9 @@ export async function checkBreaches(
   for (const s of withPw) {
     const count = counts.get(s.data.password) ?? 0;
     if (count > 0) breached++;
-    await useItems.getState().put<SecretData>({ ...s, data: { ...s.data, breach: { checkedAt: now, count } } });
+    await useItems
+      .getState()
+      .put<SecretData>({ ...s, data: { ...s.data, breach: { checkedAt: now, count } } });
   }
   return { checked: unique.length, breached };
 }

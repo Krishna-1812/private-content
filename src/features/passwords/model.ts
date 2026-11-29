@@ -77,7 +77,9 @@ const nameOf = (s: SecretItem) => (s.data.title || hostOf(s.data.url) || s.data.
 
 /** Favourites first, then A–Z. */
 export function sortSecrets(list: SecretItem[]): SecretItem[] {
-  return [...list].sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite) || nameOf(a).localeCompare(nameOf(b)));
+  return [...list].sort(
+    (a, b) => Number(!!b.favorite) - Number(!!a.favorite) || nameOf(a).localeCompare(nameOf(b)),
+  );
 }
 
 export const selectSecrets = (items: VaultItem[]) => sortSecrets(items.filter(isSecretItem));
@@ -119,7 +121,11 @@ export function parseCodes(text: string): RecoveryCode[] {
 }
 
 /** "Abandon  ability\nable…" → lower-case words. */
-export const parseWords = (text: string) => text.toLowerCase().split(/[\s,]+/).filter(Boolean);
+export const parseWords = (text: string) =>
+  text
+    .toLowerCase()
+    .split(/[\s,]+/)
+    .filter(Boolean);
 
 export type SeedCheck = 'ok' | 'checksum' | 'length' | 'unknownWord' | 'empty';
 
@@ -161,7 +167,10 @@ export function normalizeSecret(draft: SecretData, previous?: SecretData, now = 
     d.passwordChangedAt = d.password ? now : null;
     d.breach = null;
     if (previous.password) {
-      d.history = [{ password: previous.password, changedAt: previous.passwordChangedAt ?? now }, ...previous.history].slice(0, 5);
+      d.history = [
+        { password: previous.password, changedAt: previous.passwordChangedAt ?? now },
+        ...previous.history,
+      ].slice(0, 5);
     }
   }
   return d;
@@ -176,7 +185,8 @@ export interface Insights {
 }
 
 const YEAR = 365 * 24 * 3600 * 1000;
-const hasPassword = (s: SecretItem) => (s.data.kind === 'login' || s.data.kind === 'wifi') && !!s.data.password;
+const hasPassword = (s: SecretItem) =>
+  (s.data.kind === 'login' || s.data.kind === 'wifi') && !!s.data.password;
 
 /** Weak, reused, old and breached passwords across logins and Wi-Fi. */
 export function passwordInsights(secrets: SecretItem[], now = Date.now()): Insights {
@@ -190,7 +200,9 @@ export function passwordInsights(secrets: SecretItem[], now = Date.now()): Insig
   return {
     weak: withPw.filter((s) => estimateStrength(s.data.password).score <= 1),
     reused: [...groups.values()].filter((g) => g.length > 1),
-    old: withPw.filter((s) => s.data.kind === 'login' && s.data.passwordChangedAt && now - s.data.passwordChangedAt > YEAR),
+    old: withPw.filter(
+      (s) => s.data.kind === 'login' && s.data.passwordChangedAt && now - s.data.passwordChangedAt > YEAR,
+    ),
     breached: withPw.filter((s) => (s.data.breach?.count ?? 0) > 0),
     checked: withPw.filter((s) => s.data.breach).length,
   };

@@ -170,12 +170,18 @@ describe('reminders', () => {
     expect(planCardReminders([card({ expiry: '12/26', remindExpiry: true })], now)).toHaveLength(1);
     expect(planCardReminders([card({ expiry: '03/27', remindExpiry: false })], now)).toEqual([]);
     expect(
-      planCardReminders([card({ kind: 'debit', billDueDay: 10, remindBill: true, remindExpiry: false })], now),
+      planCardReminders(
+        [card({ kind: 'debit', billDueDay: 10, remindBill: true, remindExpiry: false })],
+        now,
+      ),
     ).toEqual([]);
   });
 
   it('keeps reminder text free of names', () => {
-    const plan = planCardReminders([card({ expiry: '03/27', issuer: 'Secret Bank', nickname: 'Travel' })], now);
+    const plan = planCardReminders(
+      [card({ expiry: '03/27', issuer: 'Secret Bank', nickname: 'Travel' })],
+      now,
+    );
     for (const p of plan) expect(JSON.stringify(p.params)).not.toMatch(/Secret|Travel|424242424242/);
   });
 
@@ -191,8 +197,20 @@ describe('scan parser', () => {
   const now = new Date(2026, 10, 28);
 
   it('reads a typical card', () => {
-    const lines = ['HDFC BANK', 'Millennia', '4242 4242 4242 4242', 'VALID FROM 01/22', 'VALID THRU 01/29', 'ANAYA SHARMA', 'VISA'];
-    expect(parseCardText(lines, now)).toEqual({ number: '4242424242424242', expiry: '01/29', holder: 'ANAYA SHARMA' });
+    const lines = [
+      'HDFC BANK',
+      'Millennia',
+      '4242 4242 4242 4242',
+      'VALID FROM 01/22',
+      'VALID THRU 01/29',
+      'ANAYA SHARMA',
+      'VISA',
+    ];
+    expect(parseCardText(lines, now)).toEqual({
+      number: '4242424242424242',
+      expiry: '01/29',
+      holder: 'ANAYA SHARMA',
+    });
   });
 
   it('fixes OCR look-alikes but only accepts Luhn-valid numbers', () => {

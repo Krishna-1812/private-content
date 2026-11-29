@@ -7,7 +7,15 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TemplateBadge } from '@/components/docs/TemplateBadge';
-import { AuroraBackground, FadeIn, GlassCard, IconButton, PressableScale, Text, toast } from '@/components/ui';
+import {
+  AuroraBackground,
+  FadeIn,
+  GlassCard,
+  IconButton,
+  PressableScale,
+  Text,
+  toast,
+} from '@/components/ui';
 import { useDocDraft } from '@/features/docs/draftStore';
 import { prefersIndia } from '@/features/docs/locale';
 import { scanPages } from '@/features/docs/pickers';
@@ -58,7 +66,10 @@ export default function NewDocScreen() {
       <View style={[styles.bar, { paddingTop: insets.top + spacing.md }]}>
         <IconButton icon={X} accessibilityLabel={t('common.close')} onPress={close} />
       </View>
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxxl }]} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxxl }]}
+        showsVerticalScrollIndicator={false}
+      >
         <FadeIn index={0}>
           <Text variant="display">{t('docs.add')}</Text>
           <Text variant="callout" tone="secondary" style={styles.sub}>
@@ -77,19 +88,27 @@ export default function NewDocScreen() {
                 </Text>
               </View>
               <View style={styles.thumbs}>
-                {pending.slice(0, 3).map((p, i) =>
-                  'base64' in p ? (
-                    <Image
-                      key={i}
-                      source={{ uri: `data:image/jpeg;base64,${p.base64}` }}
-                      style={[styles.thumb, { marginLeft: i ? -18 : 0 }]}
-                      contentFit="cover"
-                      cachePolicy="none"
-                    />
-                  ) : 'uri' in p && p.kind === 'image' ? (
-                    <Image key={i} source={{ uri: p.uri }} style={[styles.thumb, { marginLeft: i ? -18 : 0 }]} contentFit="cover" cachePolicy="none" />
-                  ) : null,
-                )}
+                {pending
+                  .slice(0, 3)
+                  .map((p, i) =>
+                    'base64' in p ? (
+                      <Image
+                        key={i}
+                        source={{ uri: `data:image/jpeg;base64,${p.base64}` }}
+                        style={[styles.thumb, { marginLeft: i ? -18 : 0 }]}
+                        contentFit="cover"
+                        cachePolicy="none"
+                      />
+                    ) : 'uri' in p && p.kind === 'image' ? (
+                      <Image
+                        key={i}
+                        source={{ uri: p.uri }}
+                        style={[styles.thumb, { marginLeft: i ? -18 : 0 }]}
+                        contentFit="cover"
+                        cachePolicy="none"
+                      />
+                    ) : null,
+                  )}
               </View>
             </GlassCard>
           </FadeIn>
@@ -142,7 +161,14 @@ const styles = StyleSheet.create({
   sub: { marginTop: spacing.xs },
   scanned: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   thumbs: { flexDirection: 'row' },
-  thumb: { width: 44, height: 56, borderRadius: 8, borderWidth: 2, borderColor: '#FFFFFF', backgroundColor: '#E9F1F8' },
+  thumb: {
+    width: 44,
+    height: 56,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    backgroundColor: '#E9F1F8',
+  },
   group: { marginTop: spacing.sm },
   groupTitle: { marginBottom: spacing.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

@@ -34,9 +34,16 @@ export const DocRow = memo(function DocRow({ doc, onPress }: { doc: DocItem; onP
   const templateName = t(`docs.templates.${doc.data.template}.name` as 'docs.templates.custom.name');
   const title = doc.data.title || templateName;
   const number = docNumber(doc.data, { masked: true });
-  const sub = [doc.data.title ? templateName : null, doc.data.owner || doc.data.fields.name, number].filter(Boolean).join(' · ');
+  const sub = [doc.data.title ? templateName : null, doc.data.owner || doc.data.fields.name, number]
+    .filter(Boolean)
+    .join(' · ');
   return (
-    <PressableScale onPress={onPress} scaleTo={0.98} accessibilityLabel={`${title}, ${sub}`} style={styles.row}>
+    <PressableScale
+      onPress={onPress}
+      scaleTo={0.98}
+      accessibilityLabel={`${title}, ${sub}`}
+      style={styles.row}
+    >
       <TemplateBadge template={doc.data.template} size={50} />
       <View style={styles.text}>
         <View style={styles.titleRow}>
@@ -52,7 +59,11 @@ export const DocRow = memo(function DocRow({ doc, onPress }: { doc: DocItem; onP
         ) : null}
         {expiry && expiry.state !== 'ok' && (
           <View style={[styles.chip, expiry.state === 'expired' ? styles.chipRed : styles.chipAmber]}>
-            <Text style={[styles.chipText, { color: expiry.state === 'expired' ? colors.danger : '#B8741A' }]}>{expiry.label}</Text>
+            <Text
+              style={[styles.chipText, { color: expiry.state === 'expired' ? colors.danger : '#B8741A' }]}
+            >
+              {expiry.label}
+            </Text>
           </View>
         )}
       </View>
@@ -80,7 +91,13 @@ const styles = StyleSheet.create({
   mono: { fontFamily: fonts.medium, letterSpacing: 0.2 },
   thumb: { width: 54, height: 40, borderRadius: 8, backgroundColor: '#EAF2F9' },
   pdf: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft },
-  chip: { alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  chip: {
+    alignSelf: 'flex-start',
+    marginTop: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
+  },
   chipAmber: { backgroundColor: 'rgba(242,169,59,0.16)' },
   chipRed: { backgroundColor: colors.dangerSoft },
   chipText: { fontFamily: fonts.semibold, fontSize: 11.5, lineHeight: 16 },

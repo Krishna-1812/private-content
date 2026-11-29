@@ -1,12 +1,10 @@
-import * as Brightness from 'expo-brightness';
-import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Eye, EyeOff, Repeat, RotateCw, Sun, X } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -18,6 +16,7 @@ import { docNumber, isDocItem, type DocAttachment } from '@/features/docs/model'
 import { getTemplate, primaryField } from '@/features/docs/templates';
 import { usePhotoUri } from '@/features/photos/photoCache';
 import { findItem, useItems } from '@/features/vault/items';
+import { useShowMode } from '@/lib/useShowMode';
 import { fonts, spacing } from '@/theme';
 
 function Scan({ a, width, height }: { a: DocAttachment; width: number; height: number }) {
@@ -25,7 +24,15 @@ function Scan({ a, width, height }: { a: DocAttachment; width: number; height: n
   const full = usePhotoUri(photo, 'display');
   const thumb = usePhotoUri(photo, 'thumb');
   const uri = full.uri ?? thumb.uri;
-  return uri ? <Image source={{ uri }} style={{ width, height }} contentFit="contain" transition={160} cachePolicy="none" /> : null;
+  return uri ? (
+    <Image
+      source={{ uri }}
+      style={{ width, height }}
+      contentFit="contain"
+      transition={160}
+      cachePolicy="none"
+    />
+  ) : null;
 }
 
 function Pill({ icon: Icon, label, onPress }: { icon: typeof X; label: string; onPress: () => void }) {
@@ -58,31 +65,7 @@ export default function ShowMode() {
   const [reveal, setReveal] = useState(!masksNumber);
   const rotation = useSharedValue(0);
 
-  // Keep the screen on while it's being shown.
-  useEffect(() => {
-    let active = false;
-    void activateKeepAwakeAsync('hush-show')
-      .then(() => (active = true))
-      .catch(() => {});
-    return () => {
-      if (active) void Promise.resolve(deactivateKeepAwake('hush-show')).catch(() => {});
-    };
-  }, []);
-
-  // Brightness to full while open, then back to how it was.
-  useEffect(() => {
-    if (Platform.OS === 'web') return;
-    let previous: number | null = null;
-    void Brightness.getBrightnessAsync()
-      .then((b) => {
-        previous = b;
-        return Brightness.setBrightnessAsync(1);
-      })
-      .catch(() => {});
-    return () => {
-      if (previous !== null) void Brightness.setBrightnessAsync(previous).catch(() => {});
-    };
-  }, []);
+  useShowMode('hush-show');
 
   useEffect(() => {
     rotation.set(withSpring(rotated ? 90 : 0, { damping: 18, stiffness: 140 }));
@@ -101,16 +84,28 @@ export default function ShowMode() {
   const expiry = data.fields.expiryDate ? formatIsoDate(data.fields.expiryDate) : null;
 
   // Rotated, the card fills the screen's height.
-  const boxW = rotated ? Math.min(height - insets.top - insets.bottom - 220, (width - 40) * DOC_ASPECT) : width - 40;
+  const boxW = rotated
+    ? Math.min(height - insets.top - insets.bottom - 220, (width - 40) * DOC_ASPECT)
+    : width - 40;
   const boxH = boxW / DOC_ASPECT;
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/docs'));
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom + spacing.lg }]}>
+    <View
+      style={[
+        styles.root,
+        { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom + spacing.lg },
+      ]}
+    >
       <StatusBar style="dark" hidden />
       <View style={styles.top}>
-        <PressableScale onPress={close} scaleTo={0.86} accessibilityLabel={t('docs.show.close')} style={styles.close}>
+        <PressableScale
+          onPress={close}
+          scaleTo={0.86}
+          accessibilityLabel={t('docs.show.close')}
+          style={styles.close}
+        >
           <X size={22} color="#0E2A3F" strokeWidth={2.4} />
         </PressableScale>
         <View style={styles.bright}>
@@ -135,9 +130,16 @@ export default function ShowMode() {
 
       {!rotated && (
         <Animated.View entering={FadeIn.delay(150)} style={styles.info}>
-          <Text style={styles.kind}>{t(`docs.templates.${tpl.id}.name` as 'docs.templates.custom.name').toUpperCase()}</Text>
+          <Text style={styles.kind}>
+            {t(`docs.templates.${tpl.id}.name` as 'docs.templates.custom.name').toUpperCase()}
+          </Text>
           {number ? (
-            <Text style={[styles.number, { fontSize: number.length > 14 ? 28 : 34 }]} adjustsFontSizeToFit numberOfLines={1} selectable={reveal}>
+            <Text
+              style={[styles.number, { fontSize: number.length > 14 ? 28 : 34 }]}
+              adjustsFontSizeToFit
+              numberOfLines={1}
+              selectable={reveal}
+            >
               {number}
             </Text>
           ) : null}
@@ -152,8 +154,20 @@ export default function ShowMode() {
 
       <View style={styles.controls}>
         <Pill icon={RotateCw} label={t('docs.show.rotate')} onPress={() => setRotated((r) => !r)} />
-        {back && <Pill icon={Repeat} label={t('docs.show.flip')} onPress={() => setSide((s) => (s === 'front' ? 'back' : 'front'))} />}
-        {masksNumber && <Pill icon={reveal ? EyeOff : Eye} label={reveal ? t('docs.show.hide') : t('docs.show.reveal')} onPress={() => setReveal((r) => !r)} />}
+        {back && (
+          <Pill
+            icon={Repeat}
+            label={t('docs.show.flip')}
+            onPress={() => setSide((s) => (s === 'front' ? 'back' : 'front'))}
+          />
+        )}
+        {masksNumber && (
+          <Pill
+            icon={reveal ? EyeOff : Eye}
+            label={reveal ? t('docs.show.hide') : t('docs.show.reveal')}
+            onPress={() => setReveal((r) => !r)}
+          />
+        )}
       </View>
     </View>
   );
@@ -162,7 +176,14 @@ export default function ShowMode() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#FFFFFF', paddingHorizontal: 20 },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  close: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EEF3F8' },
+  close: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EEF3F8',
+  },
   bright: {
     flex: 1,
     flexDirection: 'row',
