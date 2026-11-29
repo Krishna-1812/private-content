@@ -6,6 +6,7 @@ import {
   Lock,
   ShieldAlert,
   Sparkles,
+  UserRound,
   X,
 } from 'lucide-react-native';
 import { useMemo } from 'react';
@@ -29,6 +30,7 @@ import {
   Text,
 } from '@/components/ui';
 import { useSessionCloud } from '@/features/cloud/sync';
+import { useNeedsAccount } from '@/features/cloud/useNeedsAccount';
 import { daysSince } from '@/features/backup/when';
 import { useSession } from '@/features/security/session';
 import { expiringSoon, type ExpiringEntry } from '@/features/vault/expiring';
@@ -71,7 +73,9 @@ export default function HomeScreen() {
   const items = useItems((s) => s.items);
   const entries = useSearchIndex();
   const recentIds = useRecents((s) => s.ids);
-  const firstName = useSessionCloud()?.name?.trim().split(/\s+/)[0] ?? null;
+  const cloud = useSessionCloud();
+  const cloudOn = !!cloud;
+  const firstName = cloud?.name?.trim().split(/\s+/)[0] ?? null;
 
   const byId = useMemo(() => new Map(entries.map((e) => [e.id, e])), [entries]);
   const favorites = useMemo(
@@ -87,7 +91,10 @@ export default function HomeScreen() {
 
   const backupDays = lastBackupAt ? daysSince(lastBackupAt) : null;
   // Nudge once there's something worth keeping and no backup in the last 30 days.
-  const nudgeBackup = items.length >= 3 && (backupDays === null || backupDays > 30);
+  const needsAccount = useNeedsAccount();
+  // With the vault kept in its Google account, a backup file is optional.
+  const nudgeBackup =
+    !cloudOn && !needsAccount && items.length >= 3 && (backupDays === null || backupDays > 30);
 
   const expiryText = (e: ExpiringEntry) =>
     e.days < 0
@@ -159,6 +166,31 @@ export default function HomeScreen() {
           </View>
         </Pressable>
       </FadeIn>
+
+      {needsAccount && (
+        <FadeIn index={3} style={styles.block}>
+          <PressableScale
+            onPress={() => router.push('/cloud')}
+            scaleTo={0.98}
+            accessibilityRole="button"
+            accessibilityLabel={t('home.connectTitle')}
+            style={styles.nudge}
+          >
+            <GradientIcon icon={UserRound} gradient="cards" size={44} />
+            <View style={styles.flex}>
+              <Text variant="bodyStrong">{t('home.connectTitle')}</Text>
+              <Text variant="caption" tone="secondary">
+                {t('home.connectBody')}
+              </Text>
+            </View>
+            <View style={styles.nudgeCta}>
+              <Text variant="label" style={styles.nudgeCtaText}>
+                {t('home.connectCta')}
+              </Text>
+            </View>
+          </PressableScale>
+        </FadeIn>
+      )}
 
       {nudgeBackup && (
         <FadeIn index={3} style={styles.block}>

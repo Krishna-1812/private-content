@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { AlertTriangle, FileLock2, FolderOpen, History } from 'lucide-react-native';
+import { AlertTriangle, FileLock2, FolderOpen, History, LogIn } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -12,6 +12,8 @@ import { WrongRecoveryKitError, inspectBackup } from '@/features/backup/backup';
 import { pickBackupFile, type PickedBackup } from '@/features/backup/files';
 import { restoreBackup, type RestorePhase } from '@/features/backup/flow';
 import { BackupFormatError, type BackupPreamble } from '@/features/backup/format';
+import { accountWords, signInWithGoogle } from '@/features/cloud/account';
+import { CloudError, cloudAvailable } from '@/features/cloud/api';
 import { formatBytes } from '@/features/photos/model';
 import { isValidPhrase } from '@/features/security/crypto/recovery';
 import { useSession } from '@/features/security/session';
@@ -29,6 +31,8 @@ export default function RestoreScreen() {
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [work, setWork] = useState<{ phase: RestorePhase; fraction: number } | null>(null);
+  // Backups open with the Google account; one from before that needs its 12 words.
+  const [needsWords, setNeedsWords] = useState(!cloudAvailable());
 
   const choose = async () => {
     setError(null);
@@ -49,18 +53,33 @@ export default function RestoreScreen() {
   const run = async () => {
     setConfirm(false);
     if (!file) return;
-    if (!isValidPhrase(words)) {
+    if (needsWords && !isValidPhrase(words)) {
       setError(t('recover.invalid'));
       return;
     }
     setError(null);
+    let key = words;
+    if (!needsWords) {
+      try {
+        key = await accountWords((await signInWithGoogle()).token);
+      } catch (e) {
+        setError(e instanceof CloudError || e instanceof Error ? e.message : t('backup.restoreFailed'));
+        return;
+      }
+    }
     setWork({ phase: 'checking', fraction: 0 });
     try {
-      await restoreBackup(file.source, words, (phase, fraction) => setWork({ phase, fraction }));
+      await restoreBackup(file.source, key, (phase, fraction) => setWork({ phase, fraction }));
       // The lock screen sends the restored vault on to "choose a new PIN".
       router.replace('/recover-pin');
     } catch (e) {
       setWork(null);
+      if (e instanceof WrongRecoveryKitError && !needsWords) {
+        // Another Google account, or a backup made before sign-in with Google.
+        setNeedsWords(true);
+        setError(t('backup.wrongAccount'));
+        return;
+      }
       setError(
         e instanceof WrongRecoveryKitError
           ? t('backup.wrongKit')
@@ -145,31 +164,35 @@ export default function RestoreScreen() {
               </View>
             </GlassCard>
           </FadeIn>
-          <FadeIn index={2}>
-            <Text variant="headline" style={styles.wordsTitle}>
-              {t('backup.wordsTitle')}
-            </Text>
-          </FadeIn>
-          <PhraseInput
-            text={text}
-            words={words}
-            onChangeText={(v) => {
-              setText(v);
-              setError(null);
-            }}
-            accessibilityLabel={t('backup.wordsTitle')}
-            startIndex={3}
-          />
+          {needsWords ? (
+            <>
+              <FadeIn index={2}>
+                <Text variant="headline" style={styles.wordsTitle}>
+                  {t('backup.wordsTitle')}
+                </Text>
+              </FadeIn>
+              <PhraseInput
+                text={text}
+                words={words}
+                onChangeText={(v) => {
+                  setText(v);
+                  setError(null);
+                }}
+                accessibilityLabel={t('backup.wordsTitle')}
+                startIndex={3}
+              />
+            </>
+          ) : null}
           <FadeIn index={5} style={styles.actions}>
             <Text variant="caption" tone="danger" align="center" style={styles.error}>
               {error ?? ' '}
             </Text>
             <Button
-              label={t('backup.restore')}
-              icon={History}
+              label={needsWords ? t('backup.restore') : t('backup.restoreGoogle')}
+              icon={needsWords ? History : LogIn}
               size="lg"
               fullWidth
-              disabled={!complete}
+              disabled={needsWords && !complete}
               onPress={() => (replacing ? setConfirm(true) : void run())}
             />
             <Button

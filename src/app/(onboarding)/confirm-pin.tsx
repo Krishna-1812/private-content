@@ -3,14 +3,14 @@ import { useTranslation } from 'react-i18next';
 
 import { FlowShell } from '@/components/security/FlowShell';
 import { PinEntry } from '@/components/security/PinEntry';
-import { ONBOARDING_STEPS, useOnboarding } from '@/features/security/onboarding';
+import { onboardingStep, onboardingTotal, useOnboarding } from '@/features/security/onboarding';
 
 export default function ConfirmPin() {
   const { t } = useTranslation();
   const pin = useOnboarding((s) => s.pin);
 
   return (
-    <FlowShell step={2} total={ONBOARDING_STEPS}>
+    <FlowShell step={onboardingStep(2)} total={onboardingTotal()}>
       <PinEntry
         title={t('onboarding.confirmPinTitle')}
         subtitle={t('onboarding.confirmPinBody')}

@@ -10,6 +10,15 @@ import { randomBytes } from './random';
 export const RECOVERY_ENTROPY_BYTES = 16;
 export const RECOVERY_WORD_COUNT = 12;
 
+/**
+ * The recovery secret held for a Google account (see server/src/accountKeys.ts),
+ * in the same 12-word form, so every recovery path works unchanged. It's never shown.
+ */
+export function secretToPhrase(secret: Uint8Array): string[] {
+  if (secret.length !== RECOVERY_ENTROPY_BYTES) throw new Error('Bad account secret');
+  return entropyToMnemonic(secret, wordlist).split(' ');
+}
+
 export function generateRecoveryPhrase(): string[] {
   return entropyToMnemonic(randomBytes(RECOVERY_ENTROPY_BYTES), wordlist).split(' ');
 }

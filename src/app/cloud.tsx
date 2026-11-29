@@ -1,4 +1,4 @@
-import { Cloud, CloudOff, LogIn, LogOut, RefreshCw, Trash2 } from 'lucide-react-native';
+import { Cloud, CloudOff, LogIn, RefreshCw, Trash2 } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -6,9 +6,9 @@ import { StyleSheet, View } from 'react-native';
 import { Avatar } from '@/components/cloud/Avatar';
 import { Button, ConfirmDialog, FadeIn, GlassCard, GradientIcon, Screen, Text, toast } from '@/components/ui';
 import {
+  connectAccount,
   disableCloud,
   fetchMe,
-  linkVault,
   reconnectCloud,
   signInWithGoogle,
   type CloudProfile,
@@ -37,7 +37,7 @@ function TurnOn() {
   const link = async (account: GoogleAccount) => {
     setBusy(true);
     try {
-      await linkVault(account);
+      await connectAccount(account);
       toast(t('cloud.on'));
     } catch (e) {
       setError(message(e, t('cloud.errorGeneric')));
@@ -109,7 +109,6 @@ function Status() {
   const [me, setMe] = useState<CloudProfile | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [confirmOff, setConfirmOff] = useState(false);
 
   const refresh = useCallback(() => {
     void fetchMe()
@@ -215,13 +214,6 @@ function Status() {
 
       <FadeIn index={3} style={styles.actions}>
         <Button
-          label={t('cloud.signOut')}
-          icon={LogOut}
-          variant="ghost"
-          fullWidth
-          onPress={() => setConfirmOff(true)}
-        />
-        <Button
           label={t('cloud.delete')}
           icon={Trash2}
           variant="danger"
@@ -230,20 +222,6 @@ function Status() {
         />
       </FadeIn>
 
-      <ConfirmDialog
-        visible={confirmOff}
-        icon={LogOut}
-        gradient="notes"
-        title={t('cloud.signOut')}
-        body={t('cloud.signOutBody')}
-        confirmLabel={t('cloud.signOut')}
-        cancelLabel={t('common.cancel')}
-        onCancel={() => setConfirmOff(false)}
-        onConfirm={() => {
-          setConfirmOff(false);
-          void disableCloud(false);
-        }}
-      />
       <ConfirmDialog
         visible={confirmDelete}
         icon={Trash2}

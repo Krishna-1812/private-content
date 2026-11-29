@@ -4,7 +4,7 @@ export type SecurityCheckId =
   | 'pin'
   | 'biometrics'
   | 'autoLock'
-  | 'recoveryKit'
+  | 'account'
   | 'passwords'
   | 'expired'
   | 'intruder'
@@ -19,6 +19,8 @@ export interface SecurityCheck {
 }
 
 export interface SecurityInputs {
+  /** The vault is tied to a Google account and kept in the cloud. */
+  accountLinked: boolean;
   biometricsEnabled: boolean;
   /** Biometrics can't be turned on (no hardware / not enrolled / web). */
   biometricsUnavailable: boolean;
@@ -36,7 +38,7 @@ export interface SecurityInputs {
 
 const WEIGHTS: Record<SecurityCheckId, number> = {
   pin: 10,
-  recoveryKit: 10,
+  account: 10,
   biometrics: 15,
   autoLock: 15,
   passwords: 15,
@@ -55,9 +57,9 @@ export const TIGHT_AUTO_LOCK_MS = 60_000;
 
 export function securityChecks(input: SecurityInputs): SecurityCheck[] {
   const done: Record<SecurityCheckId, boolean> = {
-    // Both are required to create a vault (the kit is verified during setup).
+    // A PIN is required to create a vault.
     pin: true,
-    recoveryKit: true,
+    account: input.accountLinked,
     biometrics: input.biometricsEnabled,
     autoLock: input.autoLockMs <= TIGHT_AUTO_LOCK_MS,
     passwords: input.passwordScore === null || input.passwordScore >= 80,

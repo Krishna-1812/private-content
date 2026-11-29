@@ -154,5 +154,8 @@ export async function migrate(sql: Sql) {
     )`;
   await sql`CREATE INDEX IF NOT EXISTS ai_usage_at ON ai_usage (at)`;
 
+  // Account recovery secret (sealed with ACCOUNT_KEY_SECRET); replaces the Recovery Kit.
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS account_secret bytea`;
+
   await sql`DELETE FROM sessions WHERE expires_at < now()`;
 }

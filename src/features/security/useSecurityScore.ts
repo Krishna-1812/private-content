@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 
+import { useSessionCloud } from '@/features/cloud/sync';
+
 import { healthScore, selectSecrets } from '@/features/passwords/model';
 import { expiringSoon } from '@/features/vault/expiring';
 import { useItems } from '@/features/vault/items';
@@ -15,6 +17,7 @@ export function useSecurityScore() {
   const biometric = useSession((s) => s.biometric);
   const hasDecoy = useSession((s) => s.hasDecoy);
   const items = useItems((s) => s.items);
+  const accountLinked = !!useSessionCloud();
 
   const passwordScore = useMemo(() => healthScore(selectSecrets(items)), [items]);
   const expiredCount = useMemo(
@@ -25,6 +28,7 @@ export function useSecurityScore() {
   return useMemo(() => {
     const checks = sortChecks(
       securityChecks({
+        accountLinked,
         biometricsEnabled: prefs.biometricsEnabled,
         biometricsUnavailable: !biometric.available,
         autoLockMs: prefs.autoLockMs,
@@ -37,5 +41,5 @@ export function useSecurityScore() {
       }),
     );
     return { checks, score: securityScore(checks), done: checks.filter((c) => c.done).length };
-  }, [prefs, biometric.available, hasDecoy, passwordScore, expiredCount]);
+  }, [prefs, biometric.available, hasDecoy, passwordScore, expiredCount, accountLinked]);
 }

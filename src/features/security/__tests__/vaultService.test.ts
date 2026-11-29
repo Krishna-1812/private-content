@@ -4,7 +4,7 @@ import { KV_KEYS, createMemorySecureKV } from '../adapters/secureKV';
 import { createMemoryVaultDb } from '../adapters/vaultDb';
 import { b64, bytesEqual, utf8 } from '../crypto/bytes';
 import type { ScryptParams } from '../crypto/kdf';
-import { generateRecoveryPhrase } from '../crypto/recovery';
+import { generateRecoveryPhrase, secretToPhrase } from '../crypto/recovery';
 import { VaultService } from '../vaultService';
 
 const FAST: ScryptParams = { alg: 'scrypt', logN: 8, r: 8, p: 1 };
@@ -167,5 +167,37 @@ describe('Encrypted repository', () => {
     await db.putItem(session.vaultId, row!);
     expect(await repo.list()).toEqual([]);
     expect(item.id).toBeTruthy();
+  });
+});
+
+describe('Google account recovery (no Recovery Kit)', () => {
+  it('a vault made at sign-up opens with its account key', async () => {
+    const ctx = makeService();
+    const account = secretToPhrase(new Uint8Array(16).fill(7));
+    const session = await ctx.service.createVault({
+      pin: '482916',
+      recoveryWords: account,
+      enableBiometrics: false,
+      fromAccount: true,
+    });
+    expect(await ctx.service.recoversWithAccount(session)).toBe(true);
+    expect(session.header.recoveryVia).toBe('account');
+    const opened = await ctx.service.unlockWithRecovery(account);
+    expect(opened && bytesEqual(opened.vaultKey, session.vaultKey)).toBe(true);
+  });
+
+  it('an older vault switches from its 12 words to the account, and the words stop working', async () => {
+    const { service, session, words } = await setupVault();
+    expect(await service.recoversWithAccount(session)).toBe(false);
+    const account = secretToPhrase(new Uint8Array(16).fill(9));
+    const next = await service.useAccountRecovery(session, account);
+    expect(await service.recoversWithAccount(next)).toBe(true);
+    expect((await service.getPrimaryHeader())?.recoveryVia).toBe('account');
+    expect(await service.unlockWithRecovery(words)).toBeNull();
+    const opened = await service.unlockWithRecovery(account);
+    expect(opened && bytesEqual(opened.vaultKey, session.vaultKey)).toBe(true);
+    // The PIN still works too.
+    const pin = await service.unlockWithPin('482916');
+    expect(pin.ok).toBe(true);
   });
 });

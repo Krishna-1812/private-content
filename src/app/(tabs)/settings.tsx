@@ -6,7 +6,6 @@ import {
   FileText,
   HardDriveDownload,
   Info,
-  KeyRound,
   Languages,
   Palette,
   Sparkles,
@@ -69,12 +68,6 @@ export default function SettingsScreen() {
           title={t('settings.autoLock')}
           value={t(`security.autoLock_${prefs.autoLockMs}`)}
           onPress={() => router.push('/security')}
-        />
-        <ListRow
-          icon={KeyRound}
-          gradient="ids"
-          title={t('settings.recoveryKit')}
-          onPress={() => router.push('/security/recovery-kit')}
           last
         />
       </Group>

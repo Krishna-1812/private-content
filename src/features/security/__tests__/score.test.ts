@@ -1,6 +1,7 @@
 import { scoreBand, securityChecks, securityScore, sortChecks, type SecurityInputs } from '../score';
 
 const base: SecurityInputs = {
+  accountLinked: true,
   biometricsEnabled: false,
   biometricsUnavailable: false,
   autoLockMs: 300_000,
@@ -14,9 +15,10 @@ const base: SecurityInputs = {
 };
 
 describe('security score', () => {
-  it('starts with the PIN and Recovery Kit done', () => {
+  it('starts with the PIN and the Google account done', () => {
     const checks = securityChecks(base);
-    expect(checks.filter((c) => c.done).map((c) => c.id)).toEqual(['pin', 'recoveryKit']);
+    expect(checks.filter((c) => c.done).map((c) => c.id)).toEqual(['pin', 'account']);
+    expect(securityChecks({ ...base, accountLinked: false }).find((c) => c.id === 'account')!.done).toBe(false);
     expect(securityScore(checks)).toBe(17); // 20 of 115 points
     expect(scoreBand(20)).toBe('weak');
   });

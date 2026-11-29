@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import Anthropic from '@anthropic-ai/sdk';
 
+import { accountSecret, type AccountKeyring } from './accountKeys.ts';
 import { AI_CONSENT_VERSION, askWallet, logUsage, scanDocument } from './ai.ts';
 import { analyticsOverview, ingestEvents, personActivity, type IncomingDevice, type IncomingEvent } from './analytics.ts';
 import { hashAuthKey, newToken, rateLimiter, safeEqualString, tokenHash, verifyAuthKey } from './auth.ts';
@@ -19,6 +20,8 @@ export interface ApiConfig {
   adminSetupToken: string;
   /** Claude, for Smart scan and Ask My Wallet. Without it, AI is off. */
   ai?: Anthropic | null;
+  /** Seals each account's recovery secret (ACCOUNT_KEY_SECRET). Without it, sign-up is off. */
+  accountKeys?: AccountKeyring | null;
 }
 
 /** Bumped when the consent wording changes; friends agree again. */
@@ -134,6 +137,7 @@ export function createApi(cfg: ApiConfig) {
         adminPublicKey: admin?.public_key ?? null,
         google: !!cfg.google,
         consentVersion: CONSENT_VERSION,
+        accounts: !!cfg.accountKeys,
         ai: !!cfg.ai,
         aiConsentVersion: AI_CONSENT_VERSION,
       });
@@ -236,6 +240,12 @@ export function createApi(cfg: ApiConfig) {
       return send(res, 200, { ok: true });
     }
     if (a === 'me' && m === 'GET') return send(res, 200, await profileOf(userId));
+    if (a === 'account' && b === 'secret' && m === 'GET') {
+      if (!exchangeLimit(`secret|${userId}`)) throw new HttpError(429, 'Too many attempts. Try later.');
+      const secret = await accountSecret(sql, cfg.accountKeys ?? null, userId);
+      res.setHeader('cache-control', 'no-store');
+      return send(res, 200, { secret: secret.toString('base64') });
+    }
     if (a === 'me' && m === 'DELETE') {
       await sql`DELETE FROM users WHERE id = ${userId}`;
       return send(res, 200, { ok: true });

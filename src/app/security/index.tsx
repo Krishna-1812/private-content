@@ -1,14 +1,5 @@
 import { router } from 'expo-router';
-import {
-  Check,
-  EyeOff,
-  KeyRound,
-  Lock,
-  LockKeyhole,
-  ShieldBan,
-  ShieldCheck,
-  Smartphone,
-} from 'lucide-react-native';
+import { Check, EyeOff, Lock, LockKeyhole, ShieldBan, ShieldCheck, Smartphone } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -98,13 +89,6 @@ export default function SecuritySettings() {
           gradient="passwords"
           title={t('security.changePin')}
           onPress={() => router.push('/security/change-pin')}
-        />
-        <ListRow
-          icon={KeyRound}
-          gradient="ids"
-          title={t('security.kitTitle')}
-          subtitle={t('security.kitSubtitle')}
-          onPress={() => router.push('/security/recovery-kit')}
         />
         <ListRow
           icon={ShieldCheck}

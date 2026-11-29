@@ -7,7 +7,7 @@ import { BiometricHero } from '@/components/security/BiometricHero';
 import { FlowShell } from '@/components/security/FlowShell';
 import { Button, FadeIn, GlassCard, Text } from '@/components/ui';
 import { confirmWithBiometrics } from '@/features/security/adapters/biometrics';
-import { ONBOARDING_STEPS, useOnboarding } from '@/features/security/onboarding';
+import { onboardingStep, onboardingTotal, useOnboarding } from '@/features/security/onboarding';
 import { useSession, withAutoLockSuspended } from '@/features/security/session';
 import { useBiometricLabel } from '@/features/security/useBiometricLabel';
 import { spacing } from '@/theme';
@@ -19,7 +19,7 @@ export default function BiometricsStep() {
   const { label, icon } = useBiometricLabel();
   const [busy, setBusy] = useState(false);
 
-  const next = () => router.push('/recovery-kit');
+  const next = () => router.push('/ready');
 
   const enable = async () => {
     setBusy(true);
@@ -37,7 +37,7 @@ export default function BiometricsStep() {
   };
 
   return (
-    <FlowShell step={3} total={ONBOARDING_STEPS}>
+    <FlowShell step={onboardingStep(3)} total={onboardingTotal()}>
       <View style={styles.body}>
         <FadeIn index={0} style={styles.center}>
           <BiometricHero icon={icon} />

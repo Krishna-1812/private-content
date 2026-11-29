@@ -14,7 +14,7 @@ Cards, IDs and documents, passwords, bank details, notes, medical information, p
 
 ## Encrypted backups
 
-You can create a backup file (`.mywallet`). It is encrypted on your phone and can only be opened with your 12-word Recovery Kit. You choose where to keep it — for example the Files app, iCloud Drive, Google Drive or your computer. If you store it with a cloud provider, that provider's privacy policy applies to the (encrypted) file. The developer of My Wallet never receives your backups.
+You can create a backup file (`.mywallet`). It is encrypted on your phone and can only be opened by signing in with your Google account. You choose where to keep it — for example the Files app, iCloud Drive, Google Drive or your computer. If you store it with a cloud provider, that provider's privacy policy applies to the (encrypted) file. The developer of My Wallet never receives your backups.
 
 ## Optional online features
 
@@ -22,7 +22,7 @@ My Wallet works fully offline. One feature can use the internet, and only if you
 
 - **Password breach check.** My Wallet checks whether your passwords appear in known data breaches using the Have I Been Pwned "Pwned Passwords" service (api.pwnedpasswords.com). Only the first 5 characters of a SHA-1 hash of each password are sent; your passwords themselves never leave your phone and the service cannot work out what they are. This is off by default. The service's own privacy policy is at haveibeenpwned.com/Privacy.
 
-- **Cloud copy (friends test version only).** In the test version shared with friends, you can choose to keep a copy of your vault on the developer's server, signing in with Google. It is off unless you turn it on and agree that the developer (the admin) can see everything you store, and how you use the app. Your vault is encrypted on your phone before upload. Only your Recovery Kit and the admin's password can open it, not the server, its host or Google. With the cloud copy on, the developer also receives your Google name, email and profile photo, and usage information: when you open the app and for how long, which screens and features you use, your device, system and app version, errors, and sync statistics. You can delete your cloud copy and this information at any time from Settings → Cloud copy.
+- **Your account and cloud copy (friends test version).** You sign in with Google to create your vault, and a copy of your vault is kept on the developer's server from then on, so you can get back in on a new phone or after forgetting your PIN. Your vault is encrypted on your phone before upload. The server keeps a recovery key for your Google account (itself stored encrypted); signing in with that account is what lets your phone open the vault again. The developer (the admin) can see everything you store and how you use the app. The developer also receives your Google name, email and profile photo, and usage information: when you open the app and for how long, which screens and features you use, your device, system and app version, errors, and sync statistics. You can delete your account, your cloud copy and this information at any time from Settings → Cloud copy.
 
 - **AI assistant (friends test version only).** Smart scan and Ask My Wallet are off unless you turn them on in Settings → AI assistant and sign in with Google. AI only runs when you use one of them. Smart scan sends the photo you choose; Ask My Wallet sends your question and the details your phone looks up to answer it, such as item names, dates and notes. Passwords, PINs, CVVs, card numbers, account numbers and ID numbers are never sent: when an answer needs one, your phone shows it. This goes to Claude, Anthropic's AI, through the developer's server, which does not keep it; the server records only how much AI each person uses, which the developer can see. Anthropic's handling of what it receives is described in its privacy policy at anthropic.com/legal/privacy. You can turn AI off at any time from Settings → AI assistant.
 
@@ -49,7 +49,7 @@ My Wallet is not directed at children under 13 and does not knowingly collect in
 
 ## Deleting your data
 
-If you turned on the cloud copy, delete it from Settings → Cloud copy → Delete my cloud copy. That erases your account and everything stored on the server.
+Delete your account from Settings → Cloud copy → Delete my cloud copy. That erases your account, its recovery key and everything stored on the server.
 
 
 Because nothing is stored anywhere except your phone, deleting My Wallet (or using "erase after wrong PINs") permanently deletes your data. Backup files you saved elsewhere remain where you put them until you delete them.

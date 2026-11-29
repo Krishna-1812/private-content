@@ -32,6 +32,8 @@ export interface VaultHeader {
   recovery: WrappedKey;
   /** A decoy vault opened by a second PIN. Absent on the real vault. */
   role?: 'decoy';
+  /** The recovery slot opens with the Google account's key (no Recovery Kit to keep). */
+  recoveryVia?: 'account';
 }
 
 const aad = (vaultId: string, slot: 'pin' | 'recovery') => `hush/vault-key/${slot}/v1|${vaultId}`;

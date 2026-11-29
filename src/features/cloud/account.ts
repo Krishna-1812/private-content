@@ -1,5 +1,6 @@
 import { getMediaStore } from '@/features/media/mediaStore';
 import { b64 } from '@/features/security/crypto/bytes';
+import { secretToPhrase } from '@/features/security/crypto/recovery';
 import { unwrapWithRecovery, type VaultHeader } from '@/features/security/crypto/vaultKeys';
 import { getVault, useSession } from '@/features/security/session';
 import type { VaultSession } from '@/features/security/vaultService';
@@ -36,6 +37,25 @@ export async function signInWithGoogle(): Promise<GoogleAccount> {
   return cloudJson<GoogleAccount>('POST', 'auth/exchange', { json: { code } });
 }
 
+/**
+ * The account's recovery key, held by the server for this Google account and
+ * used in place of a Recovery Kit: it opens this person's vault on a new
+ * phone, after a forgotten PIN, and from a backup file.
+ */
+export async function accountWords(token: string): Promise<string[]> {
+  const { secret } = await cloudJson<{ secret: string }>('GET', 'account/secret', { token });
+  return secretToPhrase(b64.decode(secret));
+}
+
+/** Whether this server can create accounts (it has ACCOUNT_KEY_SECRET). */
+export async function accountsReady(): Promise<boolean> {
+  try {
+    return !!(await cloudJson<{ accounts?: boolean }>('GET', 'config')).accounts;
+  } catch {
+    return false;
+  }
+}
+
 /** The admin's public key, from the server. Without it the cloud copy can't start. */
 export async function fetchAdminKey(): Promise<{ publicKey: string; fingerprint: string }> {
   const { adminPublicKey } = await cloudJson<{ adminPublicKey: string | null }>('GET', 'config');
@@ -69,6 +89,22 @@ export async function linkVault(account: GoogleAccount): Promise<void> {
   });
   await markEverything();
   await flush();
+}
+
+/**
+ * Ties the open vault to a Google account: its way back in becomes the
+ * account (replacing a Recovery Kit from before sign-in with Google), and its
+ * copy is kept in the cloud from now on.
+ */
+export async function connectAccount(account: GoogleAccount): Promise<void> {
+  const session = useSession.getState().session;
+  if (!session || session.decoy) throw new Error('Unlock My Wallet first');
+  const words = await accountWords(account.token);
+  const { service } = await getVault();
+  if (!(await service.recoversWithAccount(session))) {
+    useSession.getState().replaceSession(await service.useAccountRecovery(session, words));
+  }
+  await linkVault(account);
 }
 
 /** Signs back in with Google after the session expired, keeping everything else. */

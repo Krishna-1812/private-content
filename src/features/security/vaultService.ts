@@ -109,6 +109,8 @@ export type PinUnlockResult =
   | { ok: false; reason: 'deviceChanged' };
 
 const META_RECOVERY = 'recovery-phrase';
+/** Set when the recovery key is the Google account's (no Recovery Kit to keep). */
+const META_RECOVERY_SOURCE = 'recovery-source';
 
 export function endSession(session: VaultSession | null) {
   if (!session) return;
@@ -221,6 +223,8 @@ export class VaultService {
     pin: string;
     recoveryWords: string[];
     enableBiometrics: boolean;
+    /** The recovery words are the Google account's recovery key. */
+    fromAccount?: boolean;
   }): Promise<VaultSession> {
     // Fresh device secret for a fresh vault.
     await this.kv.remove(KV_KEYS.deviceSecret);
@@ -237,9 +241,11 @@ export class VaultService {
       now: this.now(),
     });
     wipe(deviceSecret);
+    if (input.fromAccount) header.recoveryVia = 'account';
     await this.db.saveVault(vaultId, JSON.stringify(header));
     const session = this.open(header, vaultKey);
     await this.storeRecoveryPhrase(session, input.recoveryWords);
+    if (input.fromAccount) await this.markAccountRecovery(session);
     await this.setLockout(initialLockout);
     await this.setPrefs({ ...DEFAULT_PREFS, biometricsEnabled: false });
     if (input.enableBiometrics) await this.setBiometrics(session, true);
@@ -394,6 +400,38 @@ export class VaultService {
     const sealed = await this.db.getMeta(session.vaultId, META_RECOVERY);
     if (!sealed) return null;
     return openString(session.keys.meta, sealed, `meta:${META_RECOVERY}|${session.vaultId}`).split(' ');
+  }
+
+  private async markAccountRecovery(session: VaultSession) {
+    const sealed = sealString(
+      session.keys.meta,
+      'account',
+      `meta:${META_RECOVERY_SOURCE}|${session.vaultId}`,
+    );
+    await this.db.setMeta(session.vaultId, META_RECOVERY_SOURCE, sealed);
+  }
+
+  /** Whether this vault's recovery key is its Google account's. */
+  async recoversWithAccount(session: VaultSession): Promise<boolean> {
+    const sealed = await this.db.getMeta(session.vaultId, META_RECOVERY_SOURCE);
+    if (!sealed) return false;
+    return (
+      openString(session.keys.meta, sealed, `meta:${META_RECOVERY_SOURCE}|${session.vaultId}`) === 'account'
+    );
+  }
+
+  /**
+   * Makes the Google account's recovery key the way back into this vault
+   * (replacing a Recovery Kit from before sign-in with Google).
+   */
+  async useAccountRecovery(session: VaultSession, words: string[]): Promise<VaultSession> {
+    const recovery = wrapWithRecovery(session.vaultKey, session.vaultId, words);
+    const header: VaultHeader = { ...session.header, recovery, recoveryVia: 'account' };
+    await this.db.saveVault(session.vaultId, JSON.stringify(header));
+    const next = { ...session, header };
+    await this.storeRecoveryPhrase(next, words);
+    await this.markAccountRecovery(next);
+    return next;
   }
 
   /** Issues a brand-new Recovery Kit; the old one stops working immediately. */

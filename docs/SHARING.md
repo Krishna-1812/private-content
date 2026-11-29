@@ -38,7 +38,7 @@ Friends can turn on **Settings → Cloud copy** in any version of the app.
 1. They're shown, in plain words, that **you can see everything they store and how they use the app**.
 2. They tick "I agree" and **Continue with Google**.
 3. From then on, every change is encrypted on their phone and uploaded, along with usage analytics.
-4. On a new phone or browser, the welcome screen's **Restore from the cloud** (Google, then their 12-word Recovery Kit) brings everything back.
+4. On a new phone or browser, the welcome screen's **Restore from the cloud** (sign in with Google, then a new PIN) brings everything back.
 
 On a computer you open **`/admin`**, then sign in with your Google account and your admin password. It has three tabs:
 - **Overview:** people, daily active people, sessions, time of day, top screens, features, platforms, systems, browsers, app versions, sync health and errors.

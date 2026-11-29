@@ -71,7 +71,7 @@ SHARE WHEN YOU CHOOSE
 ENCRYPTED BACKUP
 • Your whole vault — including photos and videos — in one encrypted file
 • Keep it in Files, iCloud Drive, Google Drive or on your computer
-• Restore on a new phone with your 12-word Recovery Kit
+• Restore on a new phone by signing in with Google
 
 PRIVATE BY DESIGN
 • AES-256 encryption with keys protected by your phone's secure hardware
@@ -95,7 +95,7 @@ In order: Home (the Bento), Cards, Private Photos, Password health, Security Cen
 **Notes for App Review** (paste into "App Review Information → Notes")
 
 ```
-My Wallet is an offline, encrypted personal vault. There is no account or login: on first launch the reviewer creates a 6-digit PIN and is shown a 12-word Recovery Kit (needed only to restore a backup or recover a forgotten PIN).
+My Wallet is an offline, encrypted personal vault. On first launch the reviewer signs in with Google and creates a 6-digit PIN. The Google account is how a forgotten PIN is recovered and how the vault is restored on a new phone.
 
 Optional privacy features, all off by default and clearly explained in Settings → Security Center:
 • Alternate app icons (Calculator, Notes, Weather) let people keep the vault discreet on their home screen. They only change the icon; the app's name and behaviour stay the same.

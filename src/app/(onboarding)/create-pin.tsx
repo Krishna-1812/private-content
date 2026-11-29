@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { FlowShell } from '@/components/security/FlowShell';
 import { PinEntry } from '@/components/security/PinEntry';
-import { ONBOARDING_STEPS, useOnboarding } from '@/features/security/onboarding';
+import { onboardingStep, onboardingTotal, useOnboarding } from '@/features/security/onboarding';
 import { pinProblem } from '@/features/security/pinRules';
 import { useBiometricLabel } from '@/features/security/useBiometricLabel';
 
@@ -13,7 +13,7 @@ export default function CreatePin() {
   const { label } = useBiometricLabel();
 
   return (
-    <FlowShell step={1} total={ONBOARDING_STEPS}>
+    <FlowShell step={onboardingStep(1)} total={onboardingTotal()}>
       <PinEntry
         title={t('onboarding.createPinTitle')}
         subtitle={t('onboarding.createPinBody', { biometric: label })}

@@ -78,7 +78,10 @@ function CardFan() {
     if (reduceMotion) return;
     const landed = FAN_AT + FAN.length * STAGGER + 260;
     drift.set(
-      withDelay(landed, withRepeat(withTiming(1, { duration: 3200, easing: Easing.inOut(Easing.sin) }), -1, true)),
+      withDelay(
+        landed,
+        withRepeat(withTiming(1, { duration: 3200, easing: Easing.inOut(Easing.sin) }), -1, true),
+      ),
     );
     const timer = setTimeout(() => haptics.press(), landed - 160);
     return () => clearTimeout(timer);
@@ -113,7 +116,13 @@ function RestoreOption({
   onPress: () => void;
 }) {
   return (
-    <PressableScale onPress={onPress} scaleTo={0.98} accessibilityRole="button" accessibilityLabel={title} style={styles.option}>
+    <PressableScale
+      onPress={onPress}
+      scaleTo={0.98}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      style={styles.option}
+    >
       <GradientIcon icon={icon} gradient={gradient} size={44} iconSize={20} />
       <View style={styles.flex}>
         <Text variant="bodyStrong">{title}</Text>
@@ -142,7 +151,11 @@ function RestoreSheet({ visible, onClose }: { visible: boolean; onClose: () => v
       {mounted && (
         <View style={styles.flex}>
           <Animated.View style={[styles.backdrop, backdrop]}>
-            <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('common.cancel')} />
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onPress={onClose}
+              accessibilityLabel={t('common.cancel')}
+            />
           </Animated.View>
           <MorphPanel
             open={visible}
@@ -216,7 +229,7 @@ export default function Welcome() {
             fullWidth
             onPress={() => {
               reset();
-              router.push('/create-pin');
+              router.push(cloud ? '/account' : '/create-pin');
             }}
           />
           <Button

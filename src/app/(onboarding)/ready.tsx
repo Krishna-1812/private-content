@@ -14,6 +14,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuroraBackground, Button, FadeIn, Text, Tint } from '@/components/ui';
+import { linkVault } from '@/features/cloud/account';
 import { useOnboarding } from '@/features/security/onboarding';
 import { getVault, useSession } from '@/features/security/session';
 import type { VaultSession } from '@/features/security/vaultService';
@@ -40,7 +41,7 @@ function Ripple({ delay }: { delay: number }) {
 export default function Ready() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { pin, words, enableBiometrics, reset } = useOnboarding();
+  const { pin, account, enableBiometrics, reset } = useOnboarding();
   const unlock = useSession((s) => s.unlock);
   const refreshBiometric = useSession((s) => s.refreshBiometric);
   const [session, setSession] = useState<VaultSession | null>(null);
@@ -48,12 +49,19 @@ export default function Ready() {
   const started = useRef(false);
 
   useEffect(() => {
-    if (started.current || !pin || !words) return;
+    if (started.current || !pin) return;
     started.current = true;
     (async () => {
       try {
+        // The Google account's recovery key (or, with no server, a random one).
+        const words = useOnboarding.getState().ensureWords();
         const { service } = await getVault();
-        const s = await service.createVault({ pin, recoveryWords: words, enableBiometrics });
+        const s = await service.createVault({
+          pin,
+          recoveryWords: words,
+          enableBiometrics,
+          fromAccount: !!account,
+        });
         await refreshBiometric();
         celebrate({ x: 0.5, y: 0.32 });
         setSession(s);
@@ -61,12 +69,15 @@ export default function Ready() {
         setError(true);
       }
     })();
-  }, [pin, words, enableBiometrics, refreshBiometric]);
+  }, [pin, account, enableBiometrics, refreshBiometric]);
 
   const open = () => {
     if (!session) return;
     reset();
     unlock(session);
+    // Every vault lives in its Google account from the start. If the upload
+    // can't start now (offline), Home offers to finish it.
+    if (account) void linkVault(account).catch(() => {});
   };
 
   return (

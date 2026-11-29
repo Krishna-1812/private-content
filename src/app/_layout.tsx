@@ -250,7 +250,6 @@ export default function RootLayout() {
               <Stack.Screen name="design-kit" />
               <Stack.Screen name="security/index" />
               <Stack.Screen name="security/change-pin" />
-              <Stack.Screen name="security/recovery-kit" />
               <Stack.Screen name="security/center" />
               <Stack.Screen name="security/decoy" options={{ gestureEnabled: false }} />
               <Stack.Screen name="security/icon" />

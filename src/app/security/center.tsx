@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Smartphone,
   Timer,
+  UserRound,
   type LucideIcon,
 } from 'lucide-react-native';
 import { useState } from 'react';
@@ -50,7 +51,7 @@ const BAND_COLORS: Record<ReturnType<typeof scoreBand>, [string, string]> = {
 
 const CHECK_ICONS: Record<SecurityCheckId, LucideIcon> = {
   pin: LockKeyhole,
-  recoveryKit: KeyRound,
+  account: UserRound,
   biometrics: ShieldCheck,
   autoLock: Timer,
   passwords: KeyRound,
@@ -62,7 +63,7 @@ const CHECK_ICONS: Record<SecurityCheckId, LucideIcon> = {
 };
 
 const CHECK_ROUTES: Partial<Record<SecurityCheckId, Href>> = {
-  recoveryKit: '/security/recovery-kit',
+  account: '/cloud',
   biometrics: '/security',
   autoLock: '/security',
   passwords: '/passwords/insights',

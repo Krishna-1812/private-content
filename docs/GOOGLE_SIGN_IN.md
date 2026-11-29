@@ -44,6 +44,7 @@ On the app service → **Variables**, set:
 | `GOOGLE_CLIENT_SECRET` | the Client secret |
 | `ADMIN_EMAIL` | the Gmail address you'll use as admin (the only account allowed into `/admin`) |
 | `ADMIN_SETUP_TOKEN` | a long random code, for example 40 random letters and digits (used once) |
+| `ACCOUNT_KEY_SECRET` | **required for sign-up**: a long random secret (40+ letters and digits). It seals each account's recovery key. Never change or lose it: that would lock everyone out of recovery. |
 | `ANTHROPIC_API_KEY` | optional: turns on the AI assistant (see [`docs/AI.md`](AI.md)) |
 
 Railway redeploys by itself.
@@ -58,6 +59,6 @@ From then on, `/admin` asks for your Google account, then your admin password.
 
 ## 6. Friends
 
-- **Website / home-screen app:** send them `https://YOUR-LINK`. In the app: Settings → **Cloud copy** → they read what you can see, tick "I agree" → **Continue with Google**.
+- **Website / home-screen app:** send them `https://YOUR-LINK`. They tap **Create my vault** → **Continue with Google** → choose a PIN. Their vault is kept in the cloud from the start.
 - **Android APK and Expo Go:** set `"cloudUrl": "https://YOUR-LINK"` under `expo.extra` in `app.json`, then build or publish again (see `docs/SHARING.md`).
-- **New phone:** welcome screen → **Restore from the cloud** → Google → their 12-word Recovery Kit → a new PIN.
+- **New phone:** welcome screen → **Restore from the cloud** → Google → a new PIN. Forgot PIN works the same way from the lock screen.

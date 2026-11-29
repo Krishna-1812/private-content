@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 
+import { createKeyring } from './accountKeys.ts';
 import { createAiClient } from './ai.ts';
 import { createApi } from './api.ts';
 import { connect, migrate } from './db.ts';
@@ -16,6 +17,7 @@ import { SECURITY_HEADERS, createStatic } from './static.ts';
  *   GOOGLE_CLIENT_SECRET
  *   ADMIN_EMAIL           the one Google account that may open /admin
  *   ADMIN_SETUP_TOKEN     one-time code for creating the admin key at /admin
+ *   ACCOUNT_KEY_SECRET    long random secret that seals each account's recovery key (keep it forever)
  *   ANTHROPIC_API_KEY     turns on AI (Smart scan, Ask My Wallet); never sent to apps
  *   PORT                  set by Railway
  */
@@ -42,8 +44,18 @@ if (!google) console.warn('Google sign-in is off: set GOOGLE_CLIENT_ID, GOOGLE_C
 const ai = createAiClient(env.ANTHROPIC_API_KEY);
 if (!ai) console.warn('AI is off: set ANTHROPIC_API_KEY to turn on Smart scan and Ask My Wallet.');
 
+const accountKeys = createKeyring(env.ACCOUNT_KEY_SECRET);
+if (!accountKeys) console.warn('Sign-up is off: set ACCOUNT_KEY_SECRET (40+ random characters, never change it).');
+
 const api = sql
-  ? createApi({ sql, google, adminEmail: env.ADMIN_EMAIL ?? '', adminSetupToken: env.ADMIN_SETUP_TOKEN ?? '', ai })
+  ? createApi({
+      sql,
+      google,
+      adminEmail: env.ADMIN_EMAIL ?? '',
+      adminSetupToken: env.ADMIN_SETUP_TOKEN ?? '',
+      ai,
+      accountKeys,
+    })
   : null;
 const serveStatic = createStatic(root);
 

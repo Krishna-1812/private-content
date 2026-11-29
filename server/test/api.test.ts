@@ -4,6 +4,7 @@ import { after, before, test } from 'node:test';
 
 import Anthropic from '@anthropic-ai/sdk';
 
+import { createKeyring } from '../src/accountKeys.ts';
 import { createApi } from '../src/api.ts';
 import { connect, migrate, type Sql } from '../src/db.ts';
 import type { GoogleConfig } from '../src/google.ts';
@@ -115,7 +116,7 @@ before(async () => {
   });
   await new Promise<void>((r) => claude.listen(0, r));
   const ai = new Anthropic({ apiKey: 'test-key', baseURL: `http://127.0.0.1:${(claude.address() as { port: number }).port}`, maxRetries: 0 });
-  const api = createApi({ sql, google: cfg, adminEmail: 'krishna@example.com', adminSetupToken: 'setup-secret', ai });
+  const api = createApi({ sql, google: cfg, adminEmail: 'krishna@example.com', adminSetupToken: 'setup-secret', ai, accountKeys: createKeyring('test-account-key-secret-0123456789') });
   server = createServer((req, res) => {
     const u = new URL(req.url ?? '/', 'http://x');
     void api(req, res, u.pathname.slice(5).split('/').filter(Boolean).map(decodeURIComponent), u.searchParams);
@@ -236,6 +237,26 @@ test('usage events feed the analytics, and only the admin can read them', async 
   assert.equal(p.profile.name, 'Asha Rao');
   assert.equal(p.devices[0].browser, 'Safari');
   assert.equal(p.events.length, 5);
+});
+
+test('each Google account gets one recovery secret, stored sealed', async () => {
+  const h = bearer(friendToken);
+  assert.equal((await call('GET', '/api/account/secret')).status, 401);
+  const first = await call('GET', '/api/account/secret', undefined, h);
+  assert.equal(first.status, 200);
+  assert.equal(Buffer.from(first.data.secret, 'base64').length, 16);
+  // Same account, another sign-in: the same secret.
+  const again = await signIn('asha');
+  assert.equal((await call('GET', '/api/account/secret', undefined, bearer(again.data.token))).data.secret, first.data.secret);
+  // A different person gets a different one.
+  const ravi = await signIn('krishna');
+  const other = await call('GET', '/api/account/secret', undefined, bearer(ravi.data.token));
+  assert.notEqual(other.data.secret, first.data.secret);
+  // The database holds it sealed, not as is.
+  const [row] = await sql`SELECT account_secret FROM users WHERE email = 'asha@example.com'`;
+  assert.ok(!Buffer.from(row!.account_secret).includes(Buffer.from(first.data.secret, 'base64')));
+  assert.equal((await call('GET', '/api/config')).data.accounts, true);
+  assert.equal((await call('DELETE', '/api/me', undefined, bearer(ravi.data.token))).status, 200);
 });
 
 test('AI works only after the friend turns it on, and stores nothing but token counts', async () => {
