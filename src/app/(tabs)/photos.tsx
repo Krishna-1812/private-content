@@ -181,7 +181,7 @@ export default function PhotosScreen() {
     : t('photos.subtitle');
 
   return (
-    <Screen withTabBar title={t('photos.title')} subtitle={subtitle} headerRight={headerRight}>
+    <Screen world="photos" withTabBar title={t('photos.title')} subtitle={subtitle} headerRight={headerRight}>
       <ImportBanner />
       {status !== 'ready' ? null : photos.length === 0 &&
         albums.length === 0 &&
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
-  libDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(26,25,22,0.1)' },
+  libDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairlineStrong },
   how: { marginTop: spacing.xxxl, gap: spacing.lg },
   howRow: { flexDirection: 'row', gap: spacing.sm },
   howStep: { flex: 1, alignItems: 'center', gap: spacing.xs },

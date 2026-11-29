@@ -13,7 +13,7 @@ export default function OnlineExtras() {
   const breachCheck = useSession((s) => s.prefs.breachCheck);
   const setPrefs = useSession((s) => s.setPrefs);
   return (
-    <Screen back title={t('online.title')} subtitle={t('online.subtitle')}>
+    <Screen world="settings" back title={t('online.title')} subtitle={t('online.subtitle')}>
       <FadeIn index={1} style={styles.hero}>
         <GradientIcon
           icon={breachCheck ? ShieldCheck : WifiOff}

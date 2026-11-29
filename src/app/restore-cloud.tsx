@@ -104,7 +104,7 @@ export default function RestoreFromCloud() {
   const pct = progress ? Math.round((progress.done / Math.max(1, progress.total)) * 100) : 0;
 
   return (
-    <Screen back title={t('cloud.restoreTitle')} subtitle={t('cloud.restoreBody')}>
+    <Screen world="settings" back title={t('cloud.restoreTitle')} subtitle={t('cloud.restoreBody')}>
       <GlassCard variant="strong" padding={spacing.xl} style={styles.card}>
         {!account ? (
           <>

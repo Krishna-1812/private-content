@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 
 import { LiquidGlass } from '@/components/glass';
-import { colors, shadows, spacing } from '@/theme';
+import { haptics } from '@/lib/haptics';
+import { colors, isDark, shadows, spacing } from '@/theme';
 
 import { Text } from './Text';
 
@@ -24,6 +25,7 @@ export const useToast = create<ToastState>((set) => ({
   message: null,
   show(message, detail) {
     if (timer) clearTimeout(timer);
+    haptics.success();
     set((s) => ({ id: s.id + 1, message, detail }));
     timer = setTimeout(() => set({ message: null }), 2400);
   },
@@ -52,11 +54,11 @@ export function ToastHost() {
             <Check size={14} color="#FFFFFF" strokeWidth={3} />
           </View>
           <View>
-            <Text variant="label" color="#FFFFFF">
+            <Text variant="label" color={colors.onInk}>
               {message}
             </Text>
             {detail ? (
-              <Text variant="caption" color="rgba(255,255,255,0.72)">
+              <Text variant="caption" color={isDark ? 'rgba(21,20,18,0.62)' : 'rgba(255,255,255,0.72)'}>
                 {detail}
               </Text>
             ) : null}

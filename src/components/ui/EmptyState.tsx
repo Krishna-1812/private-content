@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
@@ -10,7 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { gradients, spacing, type GradientName } from '@/theme';
+import { colors, gradients, spacing, type GradientName } from '@/theme';
 
 import { Button } from './Button';
 import { hexToRgba } from '@/lib/color';
@@ -26,10 +26,20 @@ export interface EmptyStateProps {
   ctaLabel?: string;
   onCta?: () => void;
   footnote?: string;
+  /** A drawn object (see components/illustrations) in place of the icon. */
+  art?: ReactNode;
 }
 
 /** Floating gradient icon inside softly pulsing halo rings. */
-function Illustration({ icon, gradient }: { icon: LucideIcon; gradient: GradientName }) {
+function Illustration({
+  icon,
+  gradient,
+  art,
+}: {
+  icon: LucideIcon;
+  gradient: GradientName;
+  art?: ReactNode;
+}) {
   const reduceMotion = useReducedMotion();
   const float = useSharedValue(0);
   const pulse = useSharedValue(0);
@@ -55,7 +65,7 @@ function Illustration({ icon, gradient }: { icon: LucideIcon; gradient: Gradient
       <View style={[styles.halo, { backgroundColor: hexToRgba(start, 0.1) }]} />
       <View style={styles.haloInner} />
       <Animated.View style={floatStyle}>
-        <GradientIcon icon={icon} gradient={gradient} size={84} radius={28} />
+        {art ?? <GradientIcon icon={icon} gradient={gradient} size={84} radius={28} />}
       </Animated.View>
     </View>
   );
@@ -69,10 +79,11 @@ export function EmptyState({
   ctaLabel,
   onCta,
   footnote,
+  art,
 }: EmptyStateProps) {
   return (
     <View style={styles.wrap}>
-      <Illustration icon={icon} gradient={gradient} />
+      <Illustration icon={icon} gradient={gradient} art={art} />
       <Text variant="title" align="center" style={styles.title}>
         {title}
       </Text>
@@ -104,9 +115,9 @@ const styles = StyleSheet.create({
     width: 140,
     height: 140,
     borderRadius: 70,
-    backgroundColor: 'rgba(255,255,255,0.7)',
+    backgroundColor: colors.glassStrong,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,1)',
+    borderColor: colors.rimLight,
     boxShadow: '0px 16px 40px rgba(40,36,30,0.10)',
   },
   ring: { position: 'absolute', width: 210, height: 210, borderRadius: 105, borderWidth: 1.5 },

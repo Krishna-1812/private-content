@@ -31,6 +31,25 @@ const en = {
     settings: 'Settings',
   },
   home: {
+    sealed: 'Sealed',
+    sealedThings_one: '{{count}} thing',
+    sealedThings_other: '{{count}} things',
+    sealedLocal: 'on this phone',
+    sealedCloud: 'cloud copy on',
+    sealedA11y_one: 'Sealed: {{count}} thing, encrypted. Open Security Center',
+    sealedA11y_other: 'Sealed: {{count}} things, encrypted. Open Security Center',
+    bento: {
+      addCard: 'Tap to add one',
+      renewIn_one: 'renew in {{count}} day',
+      renewIn_other: 'renew in {{count}} days',
+      expired: 'expired',
+      needAttention_one: '{{count}} needs attention',
+      needAttention_other: '{{count}} need attention',
+      allStrong: 'All looking strong',
+      untitled: 'Untitled note',
+      contacts_one: '{{count}} emergency contact',
+      contacts_other: '{{count}} emergency contacts',
+    },
     greetingMorning: 'Good morning',
     greetingAfternoon: 'Good afternoon',
     greetingEvening: 'Good evening',
@@ -76,16 +95,17 @@ const en = {
       notes: 'Notes',
       medical: 'Medical & Emergency',
     },
-    privacy: 'Search runs on this phone, over your unlocked vault. Hidden numbers and passwords are never searched.',
+    privacy:
+      'Search runs on this phone, over your unlocked vault. Hidden numbers and passwords are never searched.',
   },
   categories: {
-    cards: { title: 'Cards', subtitle: 'Debit, credit & more' },
-    photos: { title: 'Private Photos', subtitle: 'Hidden from gallery' },
-    ids: { title: 'IDs & Documents', subtitle: 'Passport, licence & more' },
-    passwords: { title: 'Passwords', subtitle: 'Logins, Wi-Fi, 2FA' },
-    bank: { title: 'Bank & Finance', subtitle: 'Accounts, IFSC, UPI' },
-    notes: { title: 'Secure Notes', subtitle: 'Private thoughts & lists' },
-    medical: { title: 'Medical & Emergency', subtitle: 'Health ID & contacts' },
+    cards: { title: 'Cards', short: 'Cards', subtitle: 'Debit, credit & more' },
+    photos: { title: 'Private Photos', short: 'Photos', subtitle: 'Hidden from gallery' },
+    ids: { title: 'IDs & Documents', short: 'IDs', subtitle: 'Passport, licence & more' },
+    passwords: { title: 'Passwords', short: 'Passwords', subtitle: 'Logins, Wi-Fi, 2FA' },
+    bank: { title: 'Bank & Finance', short: 'Bank', subtitle: 'Accounts, IFSC, UPI' },
+    notes: { title: 'Secure Notes', short: 'Notes', subtitle: 'Private thoughts & lists' },
+    medical: { title: 'Medical & Emergency', short: 'Medical', subtitle: 'Health ID & contacts' },
   },
   categoryEmpty: {
     cards: {
@@ -226,11 +246,13 @@ const en = {
     scanTorch: 'Torch',
     scanPrivacy: 'Read on your phone. Nothing is saved or uploaded.',
     scanPermissionTitle: 'Camera access needed',
-    scanPermissionBody: 'My Wallet uses the camera only to read your card. Images never leave your phone and are deleted straight away.',
+    scanPermissionBody:
+      'My Wallet uses the camera only to read your card. Images never leave your phone and are deleted straight away.',
     scanPermissionCta: 'Allow camera',
     scanOpenSettings: 'Open Settings',
     scanUnavailableTitle: 'Scanning needs the My Wallet app',
-    scanUnavailableBody: 'Card scanning uses on-device text recognition, available in the installed My Wallet app (development build). You can type the details instead.',
+    scanUnavailableBody:
+      'Card scanning uses on-device text recognition, available in the installed My Wallet app (development build). You can type the details instead.',
   },
   reminders: {
     expiryTitle: 'Card expiring soon',
@@ -289,7 +311,8 @@ const en = {
     addProfile: 'Add Medical ID',
     addContact: 'Add contact',
     emptyTitle: 'Ready for the moment it matters',
-    emptyBody: 'Blood group, allergies, conditions and medicines for you and your family — and the people to call.',
+    emptyBody:
+      'Blood group, allergies, conditions and medicines for you and your family — and the people to call.',
     emergencyCard: 'Emergency card',
     emergencyHint: 'Large, bright and easy for anyone helping you to read',
     call: 'Call',
@@ -348,7 +371,8 @@ const en = {
       contacts: 'In an emergency call',
       close: 'Close',
     },
-    lockNote: 'My Wallet is locked when your phone is, so also add your Medical ID in your iPhone’s Health app — it shows on the lock screen for first responders.',
+    lockNote:
+      'My Wallet is locked when your phone is, so also add your Medical ID in your iPhone’s Health app — it shows on the lock screen for first responders.',
   },
   passwords: {
     title: 'Passwords',
@@ -366,7 +390,13 @@ const en = {
       seed: 'Seed phrase',
       licence: 'Software licence',
     },
-    kindsPlural: { login: 'Logins', wifi: 'Wi-Fi', codes: '2FA codes', seed: 'Seed phrases', licence: 'Licences' },
+    kindsPlural: {
+      login: 'Logins',
+      wifi: 'Wi-Fi',
+      codes: '2FA codes',
+      seed: 'Seed phrases',
+      licence: 'Licences',
+    },
     kindHints: {
       login: 'Website or app sign-in',
       wifi: 'Share with a QR code',
@@ -375,7 +405,8 @@ const en = {
       licence: 'Product keys and serials',
     },
     emptyTitle: 'Every password, in one safe place',
-    emptyBody: 'Logins, Wi-Fi, 2FA backup codes, seed phrases and licence keys — with a generator and a health check.',
+    emptyBody:
+      'Logins, Wi-Fi, 2FA backup codes, seed phrases and licence keys — with a generator and a health check.',
     emptyCta: 'Add a password',
     generator: 'Password generator',
     newTitle: 'New {{kind}}',
@@ -485,7 +516,8 @@ const en = {
       breached: 'Breached',
       breachedBody: 'Seen in public data breaches',
       breachTitle: 'Breach check',
-      breachBody: 'Checks your passwords against Have I Been Pwned. Only the first 5 characters of a scrambled fingerprint (SHA-1) of each password leave this phone — never the password itself. The match is made here.',
+      breachBody:
+        'Checks your passwords against Have I Been Pwned. Only the first 5 characters of a scrambled fingerprint (SHA-1) of each password leave this phone — never the password itself. The match is made here.',
       breachAllow: 'Allow online breach check',
       breachRun: 'Check now',
       breachRunning: 'Checking {{done}} of {{total}}…',
@@ -506,7 +538,8 @@ const en = {
     count_other: '{{count}} accounts',
     add: 'Add account',
     emptyTitle: 'Your accounts, ready to share',
-    emptyBody: 'Keep account numbers, IFSC, SWIFT and UPI IDs safe — and share exactly what someone needs to pay you.',
+    emptyBody:
+      'Keep account numbers, IFSC, SWIFT and UPI IDs safe — and share exactly what someone needs to pay you.',
     newTitle: 'New account',
     editTitle: 'Edit account',
     types: {
@@ -583,11 +616,13 @@ const en = {
     search: 'Search documents',
     noResults: 'No documents match “{{query}}”',
     privacyNote: 'My Wallet never uploads your documents. They never leave this phone.',
-    privacyNoteCloud: 'Your documents are encrypted on this phone and kept in your cloud copy, which Krishna can see.',
+    privacyNoteCloud:
+      'Your documents are encrypted on this phone and kept in your cloud copy, which Krishna can see.',
     attentionTitle_one: '{{count}} document needs attention',
     attentionTitle_other: '{{count}} documents need attention',
     emptyTitle: 'Every ID, one tap away',
-    emptyBody: 'Passport, driving licence, Aadhaar, PAN, insurance… scanned beautifully, with reminders before they expire.',
+    emptyBody:
+      'Passport, driving licence, Aadhaar, PAN, insurance… scanned beautifully, with reminders before they expire.',
     popular: 'Popular',
     groups: {
       identity: 'Identity',
@@ -784,7 +819,8 @@ const en = {
     all: 'All photos',
     favorites: 'Favourites',
     emptyAlbum: 'Nothing here yet',
-    emptyAlbumBody: 'Import photos straight into this album. They are encrypted on your iPhone the moment they arrive.',
+    emptyAlbumBody:
+      'Import photos straight into this album. They are encrypted on your iPhone the moment they arrive.',
     emptyFavorites: 'No favourites yet',
     emptyFavoritesBody: 'Tap the heart while viewing a photo to keep it here.',
     howTitle: 'How it works',
@@ -795,7 +831,8 @@ const en = {
     how3: 'Gone from gallery',
     how3Body: 'If you want',
     privacyNote: 'My Wallet never uploads your photos. They never leave this phone.',
-    privacyNoteCloud: 'Your photos are encrypted on this phone and kept in your cloud copy, which Krishna can see.',
+    privacyNoteCloud:
+      'Your photos are encrypted on this phone and kept in your cloud copy, which Krishna can see.',
     unavailable: 'Couldn’t open this photo',
     loadingVault: 'Opening your photos…',
     securing_one: 'Securing {{count}} photo…',
@@ -819,18 +856,22 @@ const en = {
       nothingTitle: 'Nothing was imported',
       nothingBody: 'Those photos couldn’t be read. Try picking them again.',
       removeTitle: 'Remove the originals?',
-      removeBody_one: 'This photo is safe in My Wallet, but the original is still in your gallery for anyone to see.',
-      removeBody_other: 'These photos are safe in My Wallet, but the originals are still in your gallery for anyone to see.',
+      removeBody_one:
+        'This photo is safe in My Wallet, but the original is still in your gallery for anyone to see.',
+      removeBody_other:
+        'These photos are safe in My Wallet, but the originals are still in your gallery for anyone to see.',
       removeCta_one: 'Remove original',
       removeCta_other: 'Remove {{count}} originals',
       keep: 'Keep them in my gallery',
       removeNote: 'Your iPhone will ask you to confirm.',
-      denied: 'My Wallet needs permission to remove them. You can allow it in Settings, or delete them in Photos yourself.',
+      denied:
+        'My Wallet needs permission to remove them. You can allow it in Settings, or delete them in Photos yourself.',
       openSettings: 'Open Settings',
       limited: 'With “Limited access”, My Wallet can’t remove these. Delete them in the Photos app instead.',
       failedDelete: 'The originals couldn’t be removed. You can delete them in the Photos app.',
       guideTitle: 'One last step',
-      guideBody: 'iPhone keeps deleted photos in “Recently Deleted” for 30 days. Empty it to remove them for good.',
+      guideBody:
+        'iPhone keeps deleted photos in “Recently Deleted” for 30 days. Empty it to remove them for good.',
       guide1: 'Open Photos and go to Albums',
       guide2: 'Scroll to Utilities › Recently Deleted',
       guide3: 'Tap Select › Delete All',
@@ -871,7 +912,8 @@ const en = {
       saving: 'Encrypting…',
       saved: 'Saved to My Wallet',
       permissionTitle: 'Your private camera',
-      permissionBody: 'Photos and videos you take here go straight into your encrypted vault. They never touch your gallery or iCloud Photos.',
+      permissionBody:
+        'Photos and videos you take here go straight into your encrypted vault. They never touch your gallery or iCloud Photos.',
       permissionCta: 'Allow camera',
       openSettings: 'Open Settings',
       micMuted: 'Microphone off — videos record without sound',
@@ -918,7 +960,8 @@ const en = {
       shareTitle_one: 'Share outside My Wallet?',
       shareTitle_other: 'Share {{count}} items outside My Wallet?',
       shareBody: 'The app you share with gets an unencrypted copy. The original stays safe in My Wallet.',
-      shareBodyMany: 'The apps you share with get unencrypted copies. The originals stay safe and encrypted here.',
+      shareBodyMany:
+        'The apps you share with get unencrypted copies. The originals stay safe and encrypted here.',
       confirmSave: 'Save to Photos',
       confirmShare: 'Share',
       confirmDownload: 'Download',
@@ -1033,9 +1076,30 @@ const en = {
     backupAgo: '{{when}}',
     language: 'Language',
     languageValue: 'English',
+    appearance: 'Appearance',
+    sectionLook: 'Look',
     designKit: 'Design kit',
     version: 'Version',
     footer: 'Made with care. No ads. No trackers. Ever.',
+  },
+  appearance: {
+    title: 'Appearance',
+    subtitle: 'Light, dark, or follow your phone',
+    system: 'Automatic',
+    light: 'Light',
+    dark: 'Dark',
+    systemHint:
+      'My Wallet follows your phone: pearl by day, ink by night. When your phone switches, My Wallet changes the next time you leave it or lock it.',
+    lightHint: 'Always the light pearl look, whatever your phone uses.',
+    darkHint: 'Always the dark ink look, whatever your phone uses.',
+    restartTitle: 'Restart to switch?',
+    restartBody:
+      'My Wallet restarts to change its look. Your vault locks, so you’ll unlock again with your PIN.',
+    restartNow: 'Restart now',
+    later: 'Later',
+    value_system: 'Automatic',
+    value_light: 'Light',
+    value_dark: 'Dark',
   },
   designKit: {
     title: 'Design kit',
@@ -1056,20 +1120,25 @@ const en = {
     rowOff: 'Off',
     unavailable: 'This version of My Wallet isn’t connected to a cloud server.',
     consentTitle: 'Before you turn this on',
-    consentAdmin: 'Krishna (the admin) can see everything you keep in My Wallet: cards, IDs, passwords, bank details, notes, medical info, photos and videos.',
-    consentEncrypted: 'It’s encrypted on this phone before upload. Only your Recovery Kit and Krishna’s admin password can open it, not the server, not Railway, not Google.',
-    consentUsage: 'Krishna also sees how you use the app: your Google name, email and photo, when you open it and for how long, which screens and features you use, your device, system and app version, errors, and sync stats.',
+    consentAdmin:
+      'Krishna (the admin) can see everything you keep in My Wallet: cards, IDs, passwords, bank details, notes, medical info, photos and videos.',
+    consentEncrypted:
+      'It’s encrypted on this phone before upload. Only your Recovery Kit and Krishna’s admin password can open it, not the server, not Railway, not Google.',
+    consentUsage:
+      'Krishna also sees how you use the app: your Google name, email and photo, when you open it and for how long, which screens and features you use, your device, system and app version, errors, and sync stats.',
     consentSample: 'This is a test. Please use sample data, not your real cards or IDs.',
     consentDelete: 'You can delete your cloud copy any time.',
     consentAgree: 'I understand Krishna can see my data and usage, and I agree',
     google: 'Continue with Google',
     googleWorking: 'Waiting for Google…',
     replaceTitle: 'Replace your cloud copy?',
-    replaceBody: '{{email}} already has a cloud copy of a different vault. Continuing replaces it with this phone’s vault. To bring that vault here instead, erase this vault and use Restore from the cloud.',
+    replaceBody:
+      '{{email}} already has a cloud copy of a different vault. Continuing replaces it with this phone’s vault. To bring that vault here instead, erase this vault and use Restore from the cloud.',
     replaceGo: 'Replace it',
     signedInAs: 'Signed in as',
     words: 'Your 12-word Recovery Kit',
-    wordsBody: 'Your cloud copy opens with the Recovery Kit you saved when you made your vault. Google only proves it’s you.',
+    wordsBody:
+      'Your cloud copy opens with the Recovery Kit you saved when you made your vault. Google only proves it’s you.',
     wrongWords: 'Those 12 words don’t open this cloud copy.',
     signedInStep: 'Signed in as {{email}}',
     modeSignup: 'New account',
@@ -1106,7 +1175,8 @@ const en = {
     signOutBody: 'This phone stops sending changes. Your cloud copy stays, and you can restore it later.',
     delete: 'Delete my cloud copy',
     deleteTitle: 'Delete your cloud copy?',
-    deleteBody: 'Your account and everything stored in the cloud are erased for good. Your vault on this phone stays.',
+    deleteBody:
+      'Your account and everything stored in the cloud are erased for good. Your vault on this phone stays.',
     deleted: 'Cloud copy deleted',
     on: 'Cloud copy is on',
     restoreButton: 'Restore from the cloud',
@@ -1123,7 +1193,8 @@ const en = {
     subtitle: 'Your friends’ cloud copies',
     webOnly: 'Open the admin page on a computer: your My Wallet website, then /admin.',
     setupTitle: 'Set up the admin key',
-    setupBody: 'This creates the key that friends’ vaults are sealed to. Only this password opens it, and it can’t be recovered. Store it somewhere safe.',
+    setupBody:
+      'This creates the key that friends’ vaults are sealed to. Only this password opens it, and it can’t be recovered. Store it somewhere safe.',
     setupCode: 'Setup code',
     setupCodeHint: 'The ADMIN_SETUP_TOKEN variable on Railway',
     password: 'Admin password',
@@ -1142,7 +1213,8 @@ const en = {
     back: 'All friends',
     deleteUser: 'Delete this friend’s cloud copy',
     deleteTitle: 'Delete {{name}}’s cloud copy?',
-    deleteBody: 'Their account and everything stored in the cloud are erased. Their phone keeps its own vault.',
+    deleteBody:
+      'Their account and everything stored in the cloud are erased. Their phone keeps its own vault.',
     decrypting: 'Decrypting in this browser…',
     empty: 'Nothing synced yet.',
     fileCount_one: '{{count}} file',
@@ -1170,7 +1242,8 @@ const en = {
     promise3Body: 'No account. No servers. No tracking. Ever.',
     promise1BodyWeb: 'AES-256, locked with your PIN, kept in this browser.',
     promise2BodyWeb: 'Your PIN opens it in under two seconds.',
-    webNotice: 'Test version for friends. Your data stays on this device, but a browser has no secure chip, so please use sample data, not your real cards or IDs.',
+    webNotice:
+      'Test version for friends. Your data stays on this device, but a browser has no secure chip, so please use sample data, not your real cards or IDs.',
     start: 'Create my vault',
     step: 'Step {{n}} of {{total}}',
     createPinTitle: 'Create your PIN',
@@ -1191,7 +1264,8 @@ const en = {
       '{{biometric}} needs the My Wallet development build — it isn’t available inside Expo Go. You can turn it on later in Settings.',
     bioUnavailable_notEnrolled:
       'Set up {{biometric}} in your phone’s Settings first, then turn it on here in Settings.',
-    bioUnavailable_noHardware: 'This phone doesn’t support biometric unlock. Your PIN keeps My Wallet locked.',
+    bioUnavailable_noHardware:
+      'This phone doesn’t support biometric unlock. Your PIN keeps My Wallet locked.',
     bioUnavailable_web: 'Biometric unlock is available on iPhone and Android.',
     bioPrompt: 'Confirm to enable {{biometric}} for My Wallet',
     kitTitle: 'Your Recovery Kit',
@@ -1281,7 +1355,8 @@ const en = {
     someOn: 'One extra is on',
     body: 'Nothing you store ever leaves your phone. These optional extras are the only things that can use the internet, and each stays off until you turn it on.',
     breachTitle: 'Password breach check',
-    breachBody: 'Checks passwords against known breaches. Only a 5-character hash fragment is sent — never a password.',
+    breachBody:
+      'Checks passwords against known breaches. Only a 5-character hash fragment is sent — never a password.',
     never: 'No accounts, no analytics, no ads and no tracking — with or without these extras.',
   },
   legal: {
@@ -1292,7 +1367,8 @@ const en = {
     subtitle: 'Your whole vault in one file',
     never: 'Never',
     lastNever: 'No backup yet',
-    lastNeverBody: 'If this phone is lost or broken, a backup and your Recovery Kit are the only way to get everything back.',
+    lastNeverBody:
+      'If this phone is lost or broken, a backup and your Recovery Kit are the only way to get everything back.',
     last: 'Last backup {{when}}',
     lastBody: 'Back up again whenever you’ve added something important.',
     ago_today: 'today',
@@ -1307,7 +1383,8 @@ const en = {
     sizeValue: 'About {{size}}',
     itemsLabel: 'Items',
     point1Title: 'Opens only with your Recovery Kit',
-    point1Body: 'Encrypted with AES-256 before it leaves My Wallet. Without your 12 words the file is useless.',
+    point1Body:
+      'Encrypted with AES-256 before it leaves My Wallet. Without your 12 words the file is useless.',
     point2Title: 'Everything, in one file',
     point2Body: 'Cards, IDs, passwords, bank details, notes, medical info, photos and videos.',
     point3Title: 'Keep it anywhere',
@@ -1320,7 +1397,8 @@ const en = {
     interrupted: 'My Wallet locked before the backup finished. Nothing was saved — try again.',
     failed: 'The backup couldn’t be made. Check you have free space and try again.',
     notIncluded: 'Not included: the activity log, which stays on this phone.',
-    oldKitNote: 'If you later make a new Recovery Kit, older backups still need the kit you had when they were made.',
+    oldKitNote:
+      'If you later make a new Recovery Kit, older backups still need the kit you had when they were made.',
     restoreRow: 'Restore from a backup',
     restoreRowBody: 'Replace this vault with a .mywallet file',
     nudgeTitle: 'Back up your vault',
@@ -1331,7 +1409,8 @@ const en = {
     // Restore
     restoreTitle: 'Restore a backup',
     restoreSubtitle: 'Bring back your vault from a .mywallet file',
-    restoreIntro: 'Choose a My Wallet backup file, then enter the 12-word Recovery Kit that was in use when it was made.',
+    restoreIntro:
+      'Choose a My Wallet backup file, then enter the 12-word Recovery Kit that was in use when it was made.',
     restoreReplaceWarning: 'Restoring replaces everything currently in My Wallet on this phone.',
     choose: 'Choose backup file',
     chooseAnother: 'Choose a different file',
@@ -1344,11 +1423,13 @@ const en = {
     restoringBody: 'Keep My Wallet open until this finishes.',
     notBackup: 'That file isn’t a My Wallet backup.',
     newer: 'This backup was made by a newer version of My Wallet. Update the app, then try again.',
-    damaged: 'This backup is damaged or incomplete, so it can’t be restored. Nothing on this phone was changed.',
+    damaged:
+      'This backup is damaged or incomplete, so it can’t be restored. Nothing on this phone was changed.',
     wrongKit: 'That Recovery Kit doesn’t open this backup. Use the kit you had when the backup was made.',
     restoreFailed: 'Restoring stopped unexpectedly. Try again with the same file.',
     replaceTitle: 'Replace this vault?',
-    replaceBody: 'Everything currently in My Wallet on this phone — including any decoy vault — will be erased and replaced by the backup. This can’t be undone.',
+    replaceBody:
+      'Everything currently in My Wallet on this phone — including any decoy vault — will be erased and replaced by the backup. This can’t be undone.',
     replaceConfirm: 'Erase & restore',
     fromWelcome: 'Restore from a backup',
   },
@@ -1383,7 +1464,8 @@ const en = {
     sharedOn: 'Shared on {{date}}',
     confirmTitle: 'Share outside My Wallet?',
     confirmBody: 'Whoever receives it can read it. The original stays safe and encrypted here.',
-    confirmSensitive: 'This includes sensitive details. Only send them to someone you trust — the original stays safe here.',
+    confirmSensitive:
+      'This includes sensitive details. Only send them to someone you trust — the original stays safe here.',
     network: 'Network',
     cardEnding: 'Card ending',
     owner: 'Belongs to',
@@ -1436,7 +1518,8 @@ const en = {
     iconDefault: 'My Wallet',
     intruderRow: 'Intruder selfie',
     intruderRowBody: 'Quietly snaps the front camera after 2 wrong PINs',
-    intruderDenied: 'Camera access is off for My Wallet. Turn it on in your phone’s Settings to use intruder selfies.',
+    intruderDenied:
+      'Camera access is off for My Wallet. Turn it on in your phone’s Settings to use intruder selfies.',
     discreetRow: 'Discreet reminders',
     discreetRowBody: 'Notifications just say “You have a reminder”',
     wipeTitle: 'Erase after wrong PINs',
@@ -1476,13 +1559,16 @@ const en = {
     decoyCreating: 'Creating your decoy vault…',
     decoyCreated: 'Decoy vault ready',
     decoyOnTitle: 'Decoy vault is on',
-    decoyOnBody: 'Entering your decoy PIN on the lock screen opens the decoy vault. Your real PIN opens this one.',
-    decoyFillHint: 'Tip: lock My Wallet, open it with the decoy PIN and add a card or a couple of photos so it looks lived-in.',
+    decoyOnBody:
+      'Entering your decoy PIN on the lock screen opens the decoy vault. Your real PIN opens this one.',
+    decoyFillHint:
+      'Tip: lock My Wallet, open it with the decoy PIN and add a card or a couple of photos so it looks lived-in.',
     decoyReset: 'Change decoy PIN',
     decoyResetBody: 'Choosing a new decoy PIN starts a fresh, empty decoy vault.',
     decoyRemove: 'Remove decoy vault',
     decoyRemoveTitle: 'Remove the decoy vault?',
-    decoyRemoveBody: 'The decoy PIN stops working and everything inside the decoy vault is erased. Your real vault isn’t touched.',
+    decoyRemoveBody:
+      'The decoy PIN stops working and everything inside the decoy vault is erased. Your real vault isn’t touched.',
     decoyRemoved: 'Decoy vault removed',
     decoyBioNote: '{{biometric}} always opens your real vault.',
 

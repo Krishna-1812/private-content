@@ -13,9 +13,9 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { BrandMark } from '@/components/brand/BrandLogo';
-import { CategoryTile } from '@/components/home/CategoryTile';
+import { Bento } from '@/components/home/Bento';
+import { SealedPill } from '@/components/home/SealedPill';
 import { QuickActions } from '@/components/home/QuickActions';
-import { VaultStatusHero } from '@/components/home/VaultStatusHero';
 import { EntryIcon } from '@/components/search/EntryIcon';
 import {
   FadeIn,
@@ -28,23 +28,16 @@ import {
   SectionHeader,
   Text,
 } from '@/components/ui';
-import { isBankItem } from '@/features/bank/model';
-import { isCardItem } from '@/features/cards/model';
-import { isDocItem } from '@/features/docs/model';
-import { isContactItem, isMedicalItem } from '@/features/medical/model';
-import { isNoteItem } from '@/features/notes/model';
-import { isSecretItem } from '@/features/passwords/model';
-import { isPhotoItem, isTrashed } from '@/features/photos/model';
+import { useCloud } from '@/features/cloud/sync';
 import { daysSince } from '@/features/backup/when';
 import { useSession } from '@/features/security/session';
-import { CATEGORY_LIST, type CategoryId } from '@/features/vault/categories';
 import { expiringSoon, type ExpiringEntry } from '@/features/vault/expiring';
 import { useItems } from '@/features/vault/items';
 import { useRecents } from '@/features/vault/recents';
 import type { SearchEntry } from '@/features/vault/search';
 import { useSearchIndex } from '@/features/vault/useSearchIndex';
 import { greetingKeyForHour } from '@/lib/greeting';
-import { colors, fonts, radii, shadows, spacing } from '@/theme';
+import { colors, fonts, isDark, radii, shadows, spacing } from '@/theme';
 
 function FavoriteTile({ e }: { e: SearchEntry }) {
   return (
@@ -78,21 +71,7 @@ export default function HomeScreen() {
   const items = useItems((s) => s.items);
   const entries = useSearchIndex();
   const recentIds = useRecents((s) => s.ids);
-
-  const counts = useMemo(() => {
-    const c: Partial<Record<CategoryId, number>> = {};
-    const bump = (k: CategoryId) => (c[k] = (c[k] ?? 0) + 1);
-    for (const i of items) {
-      if (isCardItem(i)) bump('cards');
-      else if (isPhotoItem(i)) !isTrashed(i) && bump('photos');
-      else if (isDocItem(i)) bump('ids');
-      else if (isSecretItem(i)) bump('passwords');
-      else if (isBankItem(i)) bump('bank');
-      else if (isNoteItem(i)) bump('notes');
-      else if (isMedicalItem(i) || isContactItem(i)) bump('medical');
-    }
-    return c;
-  }, [items]);
+  const firstName = useCloud((s) => s.config?.name?.trim().split(/\s+/)[0] ?? null);
 
   const byId = useMemo(() => new Map(entries.map((e) => [e.id, e])), [entries]);
   const favorites = useMemo(
@@ -103,13 +82,8 @@ export default function HomeScreen() {
     .map((id) => byId.get(id))
     .filter((e): e is SearchEntry => !!e)
     .slice(0, 4);
-  const expiring = useMemo(() => expiringSoon(items, (k) => t(k as never) as string).slice(0, 5), [items, t]);
-
-  const rows = useMemo(() => {
-    const out: (typeof CATEGORY_LIST)[] = [];
-    for (let i = 0; i < CATEGORY_LIST.length; i += 2) out.push(CATEGORY_LIST.slice(i, i + 2));
-    return out;
-  }, []);
+  const expiring = useMemo(() => expiringSoon(items, (k) => t(k as never) as string), [items, t]);
+  const expiringTop = expiring.slice(0, 5);
 
   const backupDays = lastBackupAt ? daysSince(lastBackupAt) : null;
   // Nudge once there's something worth keeping and no backup in the last 30 days.
@@ -123,22 +97,21 @@ export default function HomeScreen() {
         : t('home.expiresIn', { count: e.days });
 
   return (
-    <Screen withTabBar>
+    <Screen withTabBar world="home">
       <FadeIn index={0}>
         <View style={styles.topBar}>
           <View style={styles.brand}>
-            <BrandMark size={38} />
-            <View>
-              <Text variant="caption" tone="muted">
-                {t(greetingKey)}
-              </Text>
-              <Text variant="headline" style={styles.brandName}>
-                {t('common.appName')}
-              </Text>
-            </View>
+            <BrandMark size={34} />
+            <Text variant="overline" tone="muted">
+              {t('common.appName')}
+            </Text>
           </View>
           <IconButton icon={Lock} accessibilityLabel={t('security.lockNow')} onPress={lock} />
         </View>
+        <Text style={styles.hello} accessibilityRole="header">
+          {firstName ? `${t(greetingKey)},\n${firstName}` : t(greetingKey)}
+        </Text>
+        <SealedPill count={items.length} />
       </FadeIn>
 
       {alert && (
@@ -174,10 +147,6 @@ export default function HomeScreen() {
           </View>
         </FadeIn>
       )}
-
-      <FadeIn index={1} style={styles.block}>
-        <VaultStatusHero />
-      </FadeIn>
 
       <FadeIn index={2} style={styles.block}>
         <Pressable
@@ -218,7 +187,11 @@ export default function HomeScreen() {
         </FadeIn>
       )}
 
-      <FadeIn index={3} style={styles.block}>
+      <View style={styles.block}>
+        <Bento items={items} expiring={expiring} />
+      </View>
+
+      <FadeIn index={4} style={styles.block}>
         <SectionHeader title={t('home.quickActions')} />
         <QuickActions />
       </FadeIn>
@@ -274,22 +247,9 @@ export default function HomeScreen() {
         </FadeIn>
       )}
 
-      <FadeIn index={6} style={styles.block}>
-        <SectionHeader title={t('home.yourVault')} />
-        <View style={styles.grid}>
-          {rows.map((row, i) => (
-            <View key={i} style={styles.gridRow}>
-              {row.map((c) => (
-                <CategoryTile key={c.id} category={c} count={counts[c.id] ?? 0} wide={row.length === 1} />
-              ))}
-            </View>
-          ))}
-        </View>
-      </FadeIn>
-
       <FadeIn index={7} style={styles.block}>
         <SectionHeader title={t('home.expiringSoon')} />
-        {expiring.length === 0 ? (
+        {expiringTop.length === 0 ? (
           <GlassCard style={styles.expiring}>
             <GradientIcon icon={CalendarClock} gradient="mint" size={44} />
             <View style={styles.flex}>
@@ -301,7 +261,7 @@ export default function HomeScreen() {
           </GlassCard>
         ) : (
           <GlassCard padding={0} style={styles.listCard}>
-            {expiring.map((e, i) => (
+            {expiringTop.map((e, i) => (
               <PressableScale
                 key={e.id}
                 onPress={() => router.push(e.href as never)}
@@ -326,7 +286,10 @@ export default function HomeScreen() {
                 </View>
                 <View style={[styles.daysPill, e.state === 'expired' ? styles.pillRed : styles.pillAmber]}>
                   <Text
-                    style={[styles.daysText, { color: e.state === 'expired' ? colors.danger : '#94672C' }]}
+                    style={[
+                      styles.daysText,
+                      { color: e.state === 'expired' ? colors.danger : colors.warning },
+                    ]}
                   >
                     {e.days < 0 ? '!' : `${e.days}d`}
                   </Text>
@@ -339,7 +302,7 @@ export default function HomeScreen() {
 
       <FadeIn index={8} style={styles.block}>
         <GlassCard variant="subtle" elevated={false} style={styles.tip}>
-          <Sparkles size={18} color="#2F5143" strokeWidth={2.2} />
+          <Sparkles size={18} color={colors.accentDeep} strokeWidth={2.2} />
           <Text variant="caption" tone="secondary" style={styles.flex}>
             <Text variant="caption" tone="accent" style={styles.tipLabel}>
               {t('home.tipTitle')}
@@ -354,17 +317,22 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  brandName: { fontFamily: fonts.displayHeavy, fontSize: 21, lineHeight: 25, letterSpacing: -0.5 },
+  hello: {
+    fontFamily: fonts.displayHeavy,
+    fontSize: 40,
+    lineHeight: 42,
+    letterSpacing: -1.5,
+    color: colors.text,
+    marginBottom: spacing.md,
+  },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.xl,
+    marginBottom: spacing.xxl,
   },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   block: { marginBottom: spacing.xxl },
-  grid: { gap: spacing.md },
-  gridRow: { flexDirection: 'row', gap: spacing.md },
   favScroll: { marginHorizontal: -spacing.gutter },
   favs: { paddingHorizontal: spacing.gutter, gap: spacing.md, paddingVertical: spacing.xs },
   fav: {
@@ -401,7 +369,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.lg,
     borderRadius: radii.lg,
-    backgroundColor: '#FFF4F5',
+    backgroundColor: isDark ? '#2C1D1B' : '#FFF4F5',
     borderWidth: 1,
     borderColor: 'rgba(181,82,74,0.28)',
     boxShadow: '0px 10px 26px rgba(181,82,74, 0.16)',
@@ -430,7 +398,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: 7,
     borderRadius: radii.pill,
-    backgroundColor: '#D6F7EC',
+    backgroundColor: colors.accentSoft,
   },
-  nudgeCtaText: { color: '#0E8C6C', fontFamily: fonts.bold },
+  nudgeCtaText: { color: colors.accentDeep, fontFamily: fonts.bold },
 });

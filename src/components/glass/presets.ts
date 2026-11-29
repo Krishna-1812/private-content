@@ -6,6 +6,8 @@
  * 0.035, lit from the top), warmed to our pearl and slightly strengthened so
  * the rim still reads on Android and web, where there's no native glass.
  */
+import { isDark } from '@/theme/scheme';
+
 export type GlassVariant = 'regular' | 'thick' | 'clear' | 'tinted';
 
 export interface GlassMaterial {
@@ -29,8 +31,8 @@ export interface GlassMaterial {
 export const MATERIALS: Record<GlassVariant, GlassMaterial> = {
   // Floating controls and bars — `glassEffect(.regular)`.
   regular: {
-    fill: 'rgba(252,251,248,0.52)',
-    fillOpaque: 'rgba(250,249,245,0.9)',
+    fill: isDark ? 'rgba(46,43,38,0.5)' : 'rgba(252,251,248,0.52)',
+    fillOpaque: isDark ? 'rgba(36,34,30,0.94)' : 'rgba(250,249,245,0.9)',
     blur: 42,
     rimLight: 1,
     rimShade: 1,
@@ -42,8 +44,8 @@ export const MATERIALS: Record<GlassVariant, GlassMaterial> = {
   },
   // Dialogs and sheets — denser frost so their text stays crisp over anything.
   thick: {
-    fill: 'rgba(250,249,245,0.82)',
-    fillOpaque: 'rgba(250,249,245,0.97)',
+    fill: isDark ? 'rgba(38,36,32,0.84)' : 'rgba(250,249,245,0.82)',
+    fillOpaque: isDark ? 'rgba(34,32,28,0.98)' : 'rgba(250,249,245,0.97)',
     blur: 60,
     rimLight: 1,
     rimShade: 0.8,
@@ -55,8 +57,8 @@ export const MATERIALS: Record<GlassVariant, GlassMaterial> = {
   },
   // Lenses (lifted indicators, switch thumbs) — clear, barely frosted.
   clear: {
-    fill: 'rgba(255,255,255,0.14)',
-    fillOpaque: 'rgba(255,255,255,0.32)',
+    fill: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.14)',
+    fillOpaque: isDark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.32)',
     blur: 8,
     rimLight: 1.5,
     rimShade: 0.9,

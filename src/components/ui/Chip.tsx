@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, palette, radii, spacing } from '@/theme';
+import { colors, isDark, palette, radii, spacing } from '@/theme';
 
 import { Text } from './Text';
 
@@ -10,8 +10,8 @@ type Tone = 'accent' | 'positive' | 'neutral' | 'warning' | 'glass';
 const toneStyles: Record<Tone, { bg: string; fg: string; border?: string }> = {
   accent: { bg: palette.skySoft, fg: palette.skyDeep },
   positive: { bg: palette.mintSoft, fg: palette.mintDeep },
-  neutral: { bg: 'rgba(26,25,22,0.06)', fg: palette.inkSoft },
-  warning: { bg: '#FFF1DA', fg: '#B9771A' },
+  neutral: { bg: colors.hairline, fg: palette.inkSoft },
+  warning: { bg: isDark ? '#3A2D18' : '#FFF1DA', fg: isDark ? '#E2B064' : '#B9771A' },
   glass: { bg: colors.glassStrong, fg: palette.ink, border: colors.glassBorder },
 };
 

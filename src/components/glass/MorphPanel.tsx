@@ -14,6 +14,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import type { Anchor } from './anchor';
 import { LiquidGlass, GLASS_SHADOW } from './LiquidGlass';
 import type { GlassVariant } from './presets';
+import { colors } from '@/theme';
 
 /** Underdamped, so the glass overshoots a touch and settles like a drop. */
 const MORPH_IN = { damping: 17, stiffness: 170, mass: 0.9 } as const;
@@ -153,6 +154,6 @@ export function MorphPanel({
 const styles = StyleSheet.create({
   hidden: { opacity: 0 },
   abs: { position: 'absolute' },
-  clip: { overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.7)' },
+  clip: { overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.glassBorder },
   shadow: { boxShadow: GLASS_SHADOW },
 });

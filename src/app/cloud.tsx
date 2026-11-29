@@ -276,7 +276,7 @@ export default function CloudScreen() {
   const decoy = useSession((s) => !!s.session?.decoy);
 
   return (
-    <Screen back title={t('cloud.title')} subtitle={t('cloud.subtitle')}>
+    <Screen world="settings" back title={t('cloud.title')} subtitle={t('cloud.subtitle')}>
       {!cloudAvailable() || decoy ? (
         <GlassCard padding={spacing.xl}>
           <Text variant="callout" tone="secondary">

@@ -12,11 +12,12 @@ import Animated, {
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { useRegisterScreenBackdrop } from '@/components/glass/backdrop';
-import { palette } from '@/theme';
+import { isDark, palette, worlds, type World } from '@/theme';
 
 interface BlobSpec {
   id: string;
-  color: string;
+  /** Which of the world's three pools (3 = the faint sand light). */
+  pool: 0 | 1 | 2 | 3;
   opacity: number;
   size: number;
   /** Position as a fraction of screen width / height. */
@@ -31,7 +32,7 @@ interface BlobSpec {
 const BLOBS: BlobSpec[] = [
   {
     id: 'sage',
-    color: '#BFD0BE',
+    pool: 0,
     opacity: 0.75,
     size: 1.15,
     x: -0.45,
@@ -42,7 +43,7 @@ const BLOBS: BlobSpec[] = [
   },
   {
     id: 'clay',
-    color: '#E6C8B0',
+    pool: 1,
     opacity: 0.7,
     size: 1.05,
     x: 0.42,
@@ -53,7 +54,7 @@ const BLOBS: BlobSpec[] = [
   },
   {
     id: 'slate',
-    color: '#C3CCDB',
+    pool: 2,
     opacity: 0.7,
     size: 1.0,
     x: 0.0,
@@ -64,7 +65,7 @@ const BLOBS: BlobSpec[] = [
   },
   {
     id: 'sand',
-    color: '#EADFCB',
+    pool: 3,
     opacity: 0.6,
     size: 0.9,
     x: 0.35,
@@ -75,13 +76,17 @@ const BLOBS: BlobSpec[] = [
   },
 ];
 
+const SAND = isDark ? '#2A2620' : '#EADFCB';
+
 function Blob({
   spec,
+  color,
   width,
   height,
   animate,
 }: {
   spec: BlobSpec;
+  color: string;
   width: number;
   height: number;
   animate: boolean;
@@ -109,13 +114,13 @@ function Blob({
     >
       <Svg width={size} height={size}>
         <Defs>
-          <RadialGradient id={`blob-${spec.id}`} cx="50%" cy="50%" r="50%">
-            <Stop offset="0%" stopColor={spec.color} stopOpacity={spec.opacity} />
-            <Stop offset="55%" stopColor={spec.color} stopOpacity={spec.opacity * 0.45} />
-            <Stop offset="100%" stopColor={spec.color} stopOpacity={0} />
+          <RadialGradient id={`blob-${spec.id}-${color.slice(1)}`} cx="50%" cy="50%" r="50%">
+            <Stop offset="0%" stopColor={color} stopOpacity={spec.opacity} />
+            <Stop offset="55%" stopColor={color} stopOpacity={spec.opacity * 0.45} />
+            <Stop offset="100%" stopColor={color} stopOpacity={0} />
           </RadialGradient>
         </Defs>
-        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#blob-${spec.id})`} />
+        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#blob-${spec.id}-${color.slice(1)})`} />
       </Svg>
     </Animated.View>
   );
@@ -128,8 +133,11 @@ function Blob({
  *
  * It is also the screen's blur target on Android: glass on the screen blurs
  * this light for real (see `components/glass/backdrop.tsx`).
+ *
+ * `world` tints the light for a section: Passwords glows teal, Notes ochre.
  */
-export function AuroraBackground() {
+export function AuroraBackground({ world = 'home' }: { world?: World }) {
+  const pools = worlds[world];
   const { width, height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const target = useRef<ComponentRef<typeof View>>(null);
@@ -143,7 +151,14 @@ export function AuroraBackground() {
     >
       <View style={[StyleSheet.absoluteFill, { backgroundColor: palette.canvas }]} />
       {BLOBS.map((b) => (
-        <Blob key={b.id} spec={b} width={width} height={height} animate={!reduceMotion} />
+        <Blob
+          key={b.id}
+          spec={b}
+          color={b.pool === 3 ? SAND : pools[b.pool]}
+          width={width}
+          height={height}
+          animate={!reduceMotion}
+        />
       ))}
       {/* Soft white veil keeps text crisp over the colour. */}
       <View style={[StyleSheet.absoluteFill, styles.veil]} />
@@ -153,5 +168,5 @@ export function AuroraBackground() {
 
 const styles = StyleSheet.create({
   blob: { position: 'absolute' },
-  veil: { backgroundColor: 'rgba(251,250,247,0.12)' },
+  veil: { backgroundColor: isDark ? 'rgba(19,18,16,0.12)' : 'rgba(251,250,247,0.12)' },
 });

@@ -11,7 +11,7 @@ export default function PrivacyScreen() {
   const { t } = useTranslation();
   const [summary, ...rest] = PRIVACY_POLICY.sections;
   return (
-    <Screen back title={t('legal.privacyTitle')} subtitle={PRIVACY_POLICY.intro.join(' · ')}>
+    <Screen world="settings" back title={t('legal.privacyTitle')} subtitle={PRIVACY_POLICY.intro.join(' · ')}>
       {summary && (
         <FadeIn index={1}>
           <GlassCard variant="strong" style={styles.summary}>

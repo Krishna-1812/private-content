@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
     <title>%WEB_TITLE%</title>
     <meta name="description" content="My Wallet: a private, encrypted vault for your cards, IDs, photos and notes." />
-    <meta name="theme-color" content="#F2EFE9" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#F2EFE9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131210" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
     <!-- Installable home-screen app -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/icon-180.png" />
@@ -22,6 +23,12 @@
       body {
         height: 100%;
         background: #f2efe9;
+      }
+      @media (prefers-color-scheme: dark) {
+        html,
+        body {
+          background: #131210;
+        }
       }
       body {
         overflow: hidden;

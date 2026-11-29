@@ -152,6 +152,7 @@ export default function CardsScreen() {
 
   return (
     <Screen
+      world="cards"
       withTabBar
       title={t('cards.title')}
       subtitle={cards.length ? t('cards.count', { count: cards.length }) : t('cards.subtitle')}

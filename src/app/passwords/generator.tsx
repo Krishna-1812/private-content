@@ -10,7 +10,7 @@ export default function GeneratorScreen() {
   const { t } = useTranslation();
   const { pick } = useLocalSearchParams<{ pick?: string }>();
   return (
-    <Screen back title={t('passwords.gen.title')}>
+    <Screen world="passwords" back title={t('passwords.gen.title')}>
       <FadeIn index={1}>
         <GeneratorPanel
           onCopy={(pw) => void copySecret(pw).then(() => toast(t('passwords.detail.copied')))}

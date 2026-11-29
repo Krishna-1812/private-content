@@ -42,6 +42,7 @@ import {
 import { startPhotoImport } from '@/features/photos/startImport';
 import { useItems } from '@/features/vault/items';
 import { colors, fonts, spacing } from '@/theme';
+import { PrintsArt } from '@/components/illustrations';
 
 function TextButton({ label, onPress, danger }: { label: string; onPress: () => void; danger?: boolean }) {
   return (
@@ -148,6 +149,7 @@ export default function AlbumScreen() {
       />
     ) : (
       <EmptyState
+        art={<PrintsArt />}
         icon={ImagePlus}
         gradient="photos"
         title={t('photos.emptyAlbum')}
@@ -212,7 +214,7 @@ export default function AlbumScreen() {
 
   return (
     <View style={styles.root}>
-      <AuroraBackground />
+      <AuroraBackground world="photos" />
       <View style={[styles.bar, { paddingTop: insets.top + spacing.md }]}>
         {selection.selecting ? (
           <>
@@ -306,9 +308,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.8)',
+    backgroundColor: colors.glassStrong,
     borderWidth: 1,
-    borderColor: '#FFFFFF',
+    borderColor: colors.surface,
   },
   textBtnLabel: { color: colors.accentDeep, fontFamily: fonts.bold },
   fab: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },

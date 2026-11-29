@@ -24,13 +24,15 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { GlassBackdrop } from '@/components/glass/backdrop';
 import { trackScreen } from '@/features/analytics/track';
+import { ThemeWatcher } from '@/features/appearance/ThemeWatcher';
 import { OverlayHost } from '@/components/glass/GlassModal';
 import { GlassLightProvider } from '@/components/glass/light';
+import { CelebrationHost } from '@/components/ui/Celebration';
 import { ToastHost } from '@/components/ui/Toast';
 import { SecurityGate } from '@/features/security/SecurityGate';
 import { useSession } from '@/features/security/session';
 import { bootstrapVaultData } from '@/features/vault/bootstrap';
-import { colors } from '@/theme';
+import { colors, isDark } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 bootstrapVaultData();
@@ -71,7 +73,8 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
       <GlassLightProvider>
-        <StatusBar style="dark" />
+        <StatusBar style={isDark ? 'light' : 'dark'} />
+        <ThemeWatcher />
         <BlurTargetView ref={appBackdrop} style={{ flex: 1 }}>
           <Stack
             screenOptions={{
@@ -252,12 +255,14 @@ export default function RootLayout() {
               <Stack.Screen name="security/online" />
               <Stack.Screen name="privacy" />
               <Stack.Screen name="cloud" />
+              <Stack.Screen name="appearance" />
             </Stack.Protected>
           </Stack>
         </BlurTargetView>
         <GlassBackdrop target={appBackdrop}>
           <OverlayHost />
           <ToastHost />
+          <CelebrationHost />
         </GlassBackdrop>
         <SecurityGate />
       </GlassLightProvider>

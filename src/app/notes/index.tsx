@@ -11,6 +11,7 @@ import { allTags, notePreview, selectNotes, type NoteItem } from '@/features/not
 import { fold } from '@/features/vault/search';
 import { useItems } from '@/features/vault/items';
 import { spacing } from '@/theme';
+import { NotebookArt } from '@/components/illustrations';
 
 /** Splits notes into two columns, balancing their rough heights. */
 function columns(notes: NoteItem[]): [NoteItem[], NoteItem[]] {
@@ -68,6 +69,7 @@ export default function NotesScreen() {
 
   return (
     <Screen
+      world="notes"
       back
       title={t('notes.title')}
       subtitle={notes.length ? t('notes.count', { count: notes.length }) : t('notes.subtitle')}
@@ -76,6 +78,7 @@ export default function NotesScreen() {
       {status !== 'ready' ? null : notes.length === 0 ? (
         <FadeIn index={1}>
           <EmptyState
+            art={<NotebookArt />}
             icon={NotebookPen}
             gradient="notes"
             title={t('notes.emptyTitle')}

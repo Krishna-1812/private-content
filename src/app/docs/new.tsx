@@ -20,7 +20,7 @@ import { useDocDraft } from '@/features/docs/draftStore';
 import { prefersIndia } from '@/features/docs/locale';
 import { scanPages } from '@/features/docs/pickers';
 import { DOC_GROUPS, templatesIn } from '@/features/docs/templates';
-import { colors, fonts, radii, spacing } from '@/theme';
+import { colors, fonts, palette, radii, spacing } from '@/theme';
 
 /** Pick what kind of document to add (after scanning it, if you came from "Scan a document"). */
 export default function NewDocScreen() {
@@ -62,7 +62,7 @@ export default function NewDocScreen() {
 
   return (
     <View style={styles.root}>
-      <AuroraBackground />
+      <AuroraBackground world="ids" />
       <View style={[styles.bar, { paddingTop: insets.top + spacing.md }]}>
         <IconButton icon={X} accessibilityLabel={t('common.close')} onPress={close} />
       </View>
@@ -166,8 +166,8 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: 8,
     borderWidth: 2,
-    borderColor: '#FFFFFF',
-    backgroundColor: '#ECE8E1',
+    borderColor: colors.surface,
+    backgroundColor: palette.canvasDeep,
   },
   group: { marginTop: spacing.sm },
   groupTitle: { marginBottom: spacing.md },

@@ -16,7 +16,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { GlassRim, LiquidGlass } from '@/components/glass';
 import { haptics } from '@/lib/haptics';
-import { colors, layout, shadows, spacing } from '@/theme';
+import { colors, isDark, layout, shadows, spacing } from '@/theme';
 import { springs } from '@/theme/motion';
 
 import { PressableScale } from './PressableScale';
@@ -264,14 +264,17 @@ const styles = StyleSheet.create({
     height: LENS_H,
     borderRadius: LENS_H / 2,
   },
-  lensFill: { borderRadius: LENS_H / 2, backgroundColor: '#FFFFFF' },
+  lensFill: { borderRadius: LENS_H / 2, backgroundColor: isDark ? '#3A3631' : '#FFFFFF' },
   lensEdge: {
     borderRadius: LENS_H / 2,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.95)',
-    boxShadow: 'inset 0px -2px 6px rgba(40,36,30,0.10)',
+    borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.95)',
+    boxShadow: isDark ? 'inset 0px -2px 6px rgba(0,0,0,0.3)' : 'inset 0px -2px 6px rgba(40,36,30,0.10)',
   },
-  lensShadow: { borderRadius: LENS_H / 2, boxShadow: '0px 8px 18px rgba(40,36,30,0.16)' },
+  lensShadow: {
+    borderRadius: LENS_H / 2,
+    boxShadow: isDark ? '0px 8px 18px rgba(0,0,0,0.45)' : '0px 8px 18px rgba(40,36,30,0.16)',
+  },
   slot: {
     flex: 1,
     height: '100%',

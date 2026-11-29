@@ -1,26 +1,39 @@
 import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withSpring,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AuroraBackground, IconButton, Tint } from '@/components/ui';
-import { gradients, layout, spacing } from '@/theme';
+import { AuroraBackground, IconButton } from '@/components/ui';
+import { colors, layout, spacing } from '@/theme';
+
+function Segment({ filled, current }: { filled: boolean; current: boolean }) {
+  const reduceMotion = useReducedMotion();
+  const fill = useSharedValue(filled && (!current || reduceMotion) ? 1 : 0);
+  useEffect(() => {
+    if (filled && current && !reduceMotion)
+      fill.set(withDelay(180, withSpring(1, { damping: 16, stiffness: 120 })));
+  }, [current, fill, filled, reduceMotion]);
+  const style = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }));
+  return (
+    <View style={styles.segment}>
+      <Animated.View style={[styles.segmentFill, style]} />
+    </View>
+  );
+}
 
 function Progress({ step, total }: { step: number; total: number }) {
   return (
     <View style={styles.progress} accessibilityLabel={`Step ${step} of ${total}`}>
       {Array.from({ length: total }, (_, i) => (
-        <View key={i} style={styles.segment}>
-          {i < step && (
-            <Tint
-              colors={gradients.brand}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={StyleSheet.absoluteFill}
-            />
-          )}
-        </View>
+        <Segment key={i} filled={i < step} current={i === step - 1} />
       ))}
     </View>
   );
@@ -95,8 +108,9 @@ const styles = StyleSheet.create({
     height: 5,
     borderRadius: 3,
     overflow: 'hidden',
-    backgroundColor: 'rgba(26,25,22,0.08)',
+    backgroundColor: colors.hairline,
   },
+  segmentFill: { height: '100%', borderRadius: 3, backgroundColor: colors.ink },
   scroll: { flexGrow: 1 },
   content: {
     flex: 1,

@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     width: W,
     height: H,
     borderRadius: H / 2,
-    backgroundColor: 'rgba(26,25,22,0.12)',
+    backgroundColor: colors.hairlineStrong,
     justifyContent: 'center',
   },
   on: { backgroundColor: colors.accent, borderRadius: H / 2 },

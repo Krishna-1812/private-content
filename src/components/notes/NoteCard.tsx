@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.9)',
+    borderColor: colors.rimLight,
     boxShadow: shadows.sm,
   },
   pin: { position: 'absolute', top: 10, right: 10 },
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 999,
-    backgroundColor: 'rgba(26,25,22,0.07)',
+    backgroundColor: colors.hairline,
   },
   tagText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.textSecondary },
 });

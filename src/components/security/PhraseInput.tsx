@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: spacing.sm,
     borderRadius: radii.sm,
-    backgroundColor: 'rgba(255,255,255,0.6)',
+    backgroundColor: colors.glassStrong,
     borderWidth: 1,
     borderColor: 'transparent',
   },

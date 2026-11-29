@@ -33,6 +33,7 @@ import { getVault, useSession } from '@/features/security/session';
 import { useBiometricLabel } from '@/features/security/useBiometricLabel';
 import type { LogEvent, LogEventType } from '@/features/security/vaultService';
 import { colors, fonts, radii, spacing } from '@/theme';
+import { ShieldLogArt } from '@/components/illustrations';
 
 const DAY = 86_400_000;
 
@@ -175,6 +176,7 @@ export default function ActivityScreen() {
 
   return (
     <Screen
+      world="settings"
       back
       title={t('stealth.activityTitle')}
       subtitle={t('stealth.activitySubtitle')}
@@ -192,6 +194,7 @@ export default function ActivityScreen() {
         <ActivityIndicator color={colors.accentDeep} style={styles.loading} />
       ) : events.length === 0 ? (
         <EmptyState
+          art={<ShieldLogArt />}
           icon={History}
           gradient="ids"
           title={t('stealth.activityEmptyTitle')}

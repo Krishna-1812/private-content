@@ -84,7 +84,7 @@ export default function CardDetail() {
 
   return (
     <View style={styles.root}>
-      <AuroraBackground />
+      <AuroraBackground world="cards" />
       <ScrollView
         contentContainerStyle={[
           styles.content,

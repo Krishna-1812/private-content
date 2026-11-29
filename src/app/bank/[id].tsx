@@ -82,7 +82,7 @@ export default function BankDetail() {
 
   return (
     <View style={styles.root}>
-      <AuroraBackground />
+      <AuroraBackground world="bank" />
       <View style={[styles.bar, { paddingTop: insets.top + spacing.md }]}>
         <IconButton
           icon={ChevronLeft}

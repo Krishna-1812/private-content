@@ -60,6 +60,7 @@ export default function ShareBankDetails() {
 
   return (
     <Screen
+      world="bank"
       back
       title={qr === '1' ? t('bank.share.qrTitle') : t('bank.share.title')}
       subtitle={qr === '1' ? undefined : t('bank.share.subtitle')}

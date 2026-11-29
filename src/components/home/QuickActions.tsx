@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { Camera, FileText, NotebookPen, ScanLine, type LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { GradientIcon, PressableScale, Text } from '@/components/ui';
+import { PressableScale, Text } from '@/components/ui';
 import type { CategoryId } from '@/features/vault/categories';
-import { spacing, type GradientName } from '@/theme';
+import { colors, fonts, radii, shadows, spacing, tints, type GradientName } from '@/theme';
 
 interface Action {
   key: 'actionScanCard' | 'actionPrivateCamera' | 'actionScanDocument' | 'actionNewNote';
@@ -21,50 +21,67 @@ const ACTIONS: Action[] = [
   { key: 'actionNewNote', icon: NotebookPen, gradient: 'notes', category: 'notes' },
 ];
 
+/** Shortcuts as a row of glass pills, each with its section's colour. */
 export function QuickActions() {
   const { t } = useTranslation();
   return (
-    <View style={styles.row}>
-      {ACTIONS.map((a) => (
-        <PressableScale
-          key={a.key}
-          onPress={() =>
-            a.key === 'actionScanCard'
-              ? router.push('/cards/edit?scan=1')
-              : a.key === 'actionPrivateCamera'
-                ? router.push('/photos/camera')
-                : a.key === 'actionScanDocument'
-                  ? router.push('/docs/new?scan=1')
-                  : a.key === 'actionNewNote'
-                    ? router.push('/notes/edit')
-                    : router.push({ pathname: '/category/[id]', params: { id: a.category } })
-          }
-          scaleTo={0.9}
-          accessibilityLabel={t(`home.${a.key}`)}
-          style={styles.action}
-        >
-          <View style={styles.bubble}>
-            <GradientIcon icon={a.icon} gradient={a.gradient} size={50} radius={18} />
-          </View>
-          <Text variant="caption" tone="secondary" align="center" numberOfLines={2} style={styles.label}>
-            {t(`home.${a.key}`)}
-          </Text>
-        </PressableScale>
-      ))}
-    </View>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.scroll}
+      contentContainerStyle={styles.row}
+    >
+      {ACTIONS.map((a) => {
+        const Icon = a.icon;
+        return (
+          <PressableScale
+            key={a.key}
+            onPress={() =>
+              a.key === 'actionScanCard'
+                ? router.push('/cards/edit?scan=1')
+                : a.key === 'actionPrivateCamera'
+                  ? router.push('/photos/camera')
+                  : a.key === 'actionScanDocument'
+                    ? router.push('/docs/new?scan=1')
+                    : a.key === 'actionNewNote'
+                      ? router.push('/notes/edit')
+                      : router.push({ pathname: '/category/[id]', params: { id: a.category } })
+            }
+            scaleTo={1.06}
+            haptic="press"
+            accessibilityRole="button"
+            accessibilityLabel={t(`home.${a.key}`)}
+            style={styles.pill}
+          >
+            <View style={[styles.dot, { backgroundColor: tints[a.gradient as keyof typeof tints] }]}>
+              <Icon size={15} color={colors.onTint} strokeWidth={2.4} />
+            </View>
+            <Text variant="label" numberOfLines={1} style={styles.label}>
+              {t(`home.${a.key}`)}
+            </Text>
+          </PressableScale>
+        );
+      })}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
-  action: { flex: 1, alignItems: 'center', gap: spacing.sm },
-  bubble: {
-    padding: 6,
-    borderRadius: 24,
-    backgroundColor: 'rgba(255,255,255,0.75)',
+  scroll: { marginHorizontal: -spacing.gutter },
+  row: { paddingHorizontal: spacing.gutter, gap: spacing.sm, paddingVertical: spacing.xs },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    height: 46,
+    paddingLeft: 6,
+    paddingRight: spacing.lg,
+    borderRadius: radii.pill,
+    backgroundColor: colors.glassStrong,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,1)',
-    boxShadow: '0px 8px 20px rgba(40,36,30,0.08)',
+    borderColor: colors.glassBorder,
+    boxShadow: shadows.sm,
   },
-  label: { fontFamily: 'Geist_500Medium', fontSize: 12, lineHeight: 15 },
+  dot: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  label: { fontFamily: fonts.semibold },
 });

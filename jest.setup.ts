@@ -6,3 +6,14 @@ jest.mock('expo-crypto', () => {
     getRandomBytes: (n: number) => new Uint8Array(randomBytes(n)),
   };
 });
+
+// The appearance choice is read at launch from a tiny key-value store; in
+// tests an in-memory one stands in.
+jest.mock('expo-sqlite/kv-store', () => {
+  const data = new Map<string, string>();
+  const Storage = {
+    getItemSync: (k: string) => data.get(k) ?? null,
+    setItemSync: (k: string, v: string) => void data.set(k, v),
+  };
+  return { __esModule: true, default: Storage, Storage };
+});

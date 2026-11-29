@@ -18,7 +18,7 @@ import { getMediaStore } from '@/features/media/mediaStore';
 import { formatBytes, libraryStats, selectTrash } from '@/features/photos/model';
 import { useSession } from '@/features/security/session';
 import { useItems } from '@/features/vault/items';
-import { spacing, type GradientName } from '@/theme';
+import { colors, spacing, type GradientName } from '@/theme';
 
 const SEGMENTS: {
   key: 'photos' | 'videos' | 'trash';
@@ -65,7 +65,7 @@ export default function StorageScreen() {
   const total = Math.max(1, stats.total);
 
   return (
-    <Screen back title={t('photos.storage.title')} subtitle={t('photos.storage.subtitle')}>
+    <Screen world="photos" back title={t('photos.storage.title')} subtitle={t('photos.storage.subtitle')}>
       <FadeIn index={1}>
         <GlassCard variant="strong" style={styles.hero}>
           <Text variant="overline" tone="muted">
@@ -168,6 +168,6 @@ const styles = StyleSheet.create({
   },
   list: { marginBottom: spacing.lg },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg },
-  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(26,25,22,0.1)' },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairlineStrong },
   note: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.lg, alignItems: 'flex-start' },
 });

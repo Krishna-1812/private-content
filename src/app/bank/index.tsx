@@ -21,6 +21,7 @@ export default function BankScreen() {
 
   return (
     <Screen
+      world="bank"
       back
       title={t('bank.title')}
       subtitle={banks.length ? t('bank.count', { count: banks.length }) : t('bank.subtitle')}

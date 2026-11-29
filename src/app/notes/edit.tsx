@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
     paddingRight: 14,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.7)',
+    backgroundColor: colors.glassStrong,
   },
   content: {
     paddingHorizontal: spacing.gutter + 4,
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.gutter,
     paddingTop: spacing.md,
     gap: spacing.sm,
-    backgroundColor: 'rgba(255,255,255,0.72)',
+    backgroundColor: colors.glassStrong,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.hairlineStrong,
   },

@@ -10,7 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { gradients } from '@/theme';
+import { colors, gradients } from '@/theme';
 import { Tint } from '@/components/ui/Tint';
 
 const SIZE = 150;
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     height: SIZE + 20,
     borderRadius: 56,
     borderWidth: 2,
-    borderColor: 'rgba(26,25,22,0.45)',
+    borderColor: colors.textMuted,
   },
   tile: {
     width: SIZE,
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     right: 18,
     height: 3,
     borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: colors.glassStrong,
     boxShadow: '0px 0px 12px rgba(255,255,255,0.9)',
   },
 });

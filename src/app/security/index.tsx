@@ -64,7 +64,12 @@ export default function SecuritySettings() {
   };
 
   return (
-    <Screen back title={t('security.title', { biometric: label })} subtitle={t('security.subtitle')}>
+    <Screen
+      world="settings"
+      back
+      title={t('security.title', { biometric: label })}
+      subtitle={t('security.subtitle')}
+    >
       <FadeIn index={1} style={styles.hero}>
         <BiometricHero icon={icon} />
       </FadeIn>

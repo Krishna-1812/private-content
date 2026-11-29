@@ -52,7 +52,7 @@ import {
 import { releaseTempFile } from '@/features/media/tempFiles';
 import { findItem, useItems } from '@/features/vault/items';
 import { copySecret } from '@/lib/secureClipboard';
-import { colors, fonts, gradients, radii, spacing, type GradientName } from '@/theme';
+import { colors, fonts, gradients, palette, radii, spacing, type GradientName } from '@/theme';
 
 type Mode = 'text' | 'pdf' | 'files';
 
@@ -205,7 +205,7 @@ export default function ShareRecord() {
   };
 
   return (
-    <Screen back title={t('share.title')} subtitle={t('share.subtitle')}>
+    <Screen world="home" back title={t('share.title')} subtitle={t('share.subtitle')}>
       <FadeIn index={0}>
         <GlassCard variant="strong" style={styles.hero}>
           <GradientIcon icon={icon} gradient={gradient} size={52} />
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
     height: SCAN_W / 1.4,
     borderRadius: radii.sm,
     overflow: 'hidden',
-    backgroundColor: '#ECE8E1',
+    backgroundColor: palette.canvasDeep,
     borderWidth: 2,
     borderColor: 'transparent',
   },
@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: colors.surface,
   },
   tickOn: { backgroundColor: colors.accent },
   tickOff: { backgroundColor: 'rgba(26,25,22,0.25)' },

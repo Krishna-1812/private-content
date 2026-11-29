@@ -74,7 +74,7 @@ export default function SearchScreen() {
 
   return (
     <View style={styles.root}>
-      <AuroraBackground />
+      <AuroraBackground world="home" />
       <View style={[styles.bar, { paddingTop: insets.top + spacing.md }]}>
         <View style={styles.inputWrap}>
           <Search size={18} color={colors.textMuted} strokeWidth={2.2} />

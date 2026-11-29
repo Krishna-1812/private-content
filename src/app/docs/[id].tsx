@@ -120,7 +120,7 @@ export default function DocDetail() {
 
   return (
     <View style={styles.root}>
-      <AuroraBackground />
+      <AuroraBackground world="ids" />
       <View style={[styles.bar, { paddingTop: insets.top + spacing.md }]}>
         <IconButton
           icon={ChevronLeft}
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: colors.glassStrong,
   },
   actions: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.lg },
   expiry: {

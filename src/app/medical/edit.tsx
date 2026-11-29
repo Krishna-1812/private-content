@@ -89,7 +89,7 @@ export default function MedicalEditor() {
 
   return (
     <View style={styles.root}>
-      <AuroraBackground />
+      <AuroraBackground world="medical" />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={[styles.bar, { paddingTop: insets.top + spacing.md }]}>
           <IconButton icon={X} accessibilityLabel={t('common.close')} onPress={close} />

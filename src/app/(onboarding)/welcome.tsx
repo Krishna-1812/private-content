@@ -1,75 +1,133 @@
 import { router } from 'expo-router';
-import { CloudOff, LockKeyhole, ScanFace, type LucideIcon } from 'lucide-react-native';
+import { CloudOff, LockKeyhole, ScanFace, ShieldCheck, type LucideIcon } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withRepeat,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/brand/BrandLogo';
+import { AuroraBackground, Button, FadeIn, GlassCard, Text } from '@/components/ui';
 import { InstallHint } from '@/components/web/InstallHint';
 import { cloudAvailable } from '@/features/cloud/api';
-import { AuroraBackground, Button, FadeIn, GradientIcon, Text } from '@/components/ui';
-import { CATEGORY_LIST } from '@/features/vault/categories';
 import { useOnboarding } from '@/features/security/onboarding';
-import { layout, spacing, type GradientName } from '@/theme';
+import { CATEGORIES, type CategoryId } from '@/features/vault/categories';
+import { haptics } from '@/lib/haptics';
+import { colors, fonts, layout, radii, spacing, tints } from '@/theme';
 
-const PROMISES: { icon: LucideIcon; gradient: GradientName; n: 1 | 2 | 3 }[] = [
-  { icon: LockKeyhole, gradient: 'sky', n: 1 },
-  { icon: ScanFace, gradient: 'ids', n: 2 },
-  { icon: CloudOff, gradient: 'bank', n: 3 },
+const PROMISES: { icon: LucideIcon; n: 1 | 2 | 3; tint: string }[] = [
+  { icon: LockKeyhole, n: 1, tint: tints.cards },
+  { icon: ScanFace, n: 2, tint: tints.ids },
+  { icon: CloudOff, n: 3, tint: tints.bank },
 ];
 
-/** The My Wallet mark with category icons slowly orbiting around it. */
-function Orbit() {
+/** The intro bento: where each section's tile lands, in a 4×3 grid of 52pt cells. */
+const CELL = 52;
+const GAP = 8;
+const TILES: { id: CategoryId; col: number; row: number; w: number; h: number }[] = [
+  { id: 'cards', col: 0, row: 0, w: 2, h: 2 },
+  { id: 'photos', col: 2, row: 0, w: 1, h: 1 },
+  { id: 'ids', col: 3, row: 0, w: 1, h: 1 },
+  { id: 'passwords', col: 2, row: 1, w: 2, h: 1 },
+  { id: 'bank', col: 0, row: 2, w: 1, h: 1 },
+  { id: 'notes', col: 1, row: 2, w: 2, h: 1 },
+  { id: 'medical', col: 3, row: 2, w: 1, h: 1 },
+];
+const GRID_W = CELL * 4 + GAP * 3;
+const GRID_H = CELL * 3 + GAP * 2;
+const STAGGER = 110;
+const SEAL_AT = 260 + TILES.length * STAGGER + 180;
+
+function IntroTile({ tile, i }: { tile: (typeof TILES)[number]; i: number }) {
   const reduceMotion = useReducedMotion();
-  const spin = useSharedValue(0);
-  const float = useSharedValue(0);
+  const drop = useSharedValue(reduceMotion ? 1 : 0);
+  const bob = useSharedValue(0);
+  const def = CATEGORIES[tile.id];
+  const Icon = def.icon;
+
   useEffect(() => {
     if (reduceMotion) return;
-    spin.set(withRepeat(withTiming(1, { duration: 40000, easing: Easing.linear }), -1, false));
-    float.set(withRepeat(withTiming(1, { duration: 3000, easing: Easing.inOut(Easing.sin) }), -1, true));
-  }, [spin, float, reduceMotion]);
+    drop.set(withDelay(260 + i * STAGGER, withSpring(1, { damping: 12, stiffness: 170, mass: 0.8 })));
+    bob.set(
+      withDelay(
+        SEAL_AT + 600 + i * 240,
+        withRepeat(withTiming(1, { duration: 2600 + i * 180, easing: Easing.inOut(Easing.sin) }), -1, true),
+      ),
+    );
+  }, [bob, drop, i, reduceMotion]);
 
-  const ring = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.get() * 360}deg` }] }));
-  const counter = useAnimatedStyle(() => ({ transform: [{ rotate: `${-spin.get() * 360}deg` }] }));
-  const bob = useAnimatedStyle(() => ({ transform: [{ translateY: -6 * float.get() }] }));
+  const style = useAnimatedStyle(() => ({
+    opacity: Math.min(1, drop.value * 1.6),
+    transform: [
+      { translateY: (1 - drop.value) * -70 + bob.value * -3 },
+      { scale: 0.6 + drop.value * 0.4 },
+      { rotate: `${(1 - drop.value) * (i % 2 ? 14 : -14)}deg` },
+    ],
+  }));
 
-  const R = 104;
-  const items = CATEGORY_LIST.slice(0, 6);
   return (
-    <View style={styles.orbit}>
-      <View style={[styles.ringLine, { width: R * 2, height: R * 2, borderRadius: R }]} />
-      <View style={[styles.ringLine, { width: R * 1.3, height: R * 1.3, borderRadius: R, opacity: 0.6 }]} />
-      <Animated.View style={[styles.ring, { width: R * 2, height: R * 2 }, ring]}>
-        {items.map((c, i) => {
-          const a = (i / items.length) * Math.PI * 2;
-          return (
-            <Animated.View
-              key={c.id}
-              style={[
-                styles.planet,
-                { left: R + Math.cos(a) * R - 20, top: R + Math.sin(a) * R - 20 },
-                counter,
-              ]}
-            >
-              <GradientIcon icon={c.icon} gradient={c.gradient} size={40} radius={13} />
-            </Animated.View>
-          );
-        })}
-      </Animated.View>
-      <Animated.View style={bob}>
-        <View style={styles.markGlow}>
-          <BrandMark size={92} />
-        </View>
-      </Animated.View>
+    <Animated.View
+      style={[
+        styles.tile,
+        {
+          left: tile.col * (CELL + GAP),
+          top: tile.row * (CELL + GAP),
+          width: tile.w * CELL + (tile.w - 1) * GAP,
+          height: tile.h * CELL + (tile.h - 1) * GAP,
+          backgroundColor: tints[tile.id as keyof typeof tints],
+        },
+        style,
+      ]}
+    >
+      <Icon size={tile.w * tile.h > 1 ? 20 : 17} color={colors.onTint} strokeWidth={2.2} />
+      <View pointerEvents="none" style={styles.tileRim} />
+    </Animated.View>
+  );
+}
+
+/** The seal that stamps onto the bento once every tile has landed. */
+function Seal() {
+  const { t } = useTranslation();
+  const reduceMotion = useReducedMotion();
+  const scale = useSharedValue(reduceMotion ? 1 : 2.4);
+  const opacity = useSharedValue(reduceMotion ? 1 : 0);
+  useEffect(() => {
+    if (reduceMotion) return;
+    opacity.set(withDelay(SEAL_AT, withTiming(1, { duration: 120 })));
+    scale.set(withDelay(SEAL_AT, withSpring(1, { damping: 9, stiffness: 260, mass: 0.7 })));
+    const timer = setTimeout(() => haptics.press(), SEAL_AT + 140);
+    return () => clearTimeout(timer);
+  }, [opacity, reduceMotion, scale]);
+  const style = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+    transform: [{ scale: scale.value }, { rotate: '-8deg' }],
+  }));
+  return (
+    <Animated.View style={[styles.seal, style]}>
+      <ShieldCheck size={16} color={colors.onInk} strokeWidth={2.4} />
+      <Text variant="label" style={styles.sealText}>
+        {t('home.sealed')}
+      </Text>
+    </Animated.View>
+  );
+}
+
+function IntroBento() {
+  return (
+    <View style={styles.bento} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {TILES.map((tile, i) => (
+        <IntroTile key={tile.id} tile={tile} i={i} />
+      ))}
+      <Seal />
     </View>
   );
 }
@@ -82,42 +140,58 @@ export default function Welcome() {
   return (
     <View style={styles.root}>
       <AuroraBackground />
-      <View
-        style={[
+      <ScrollView
+        contentContainerStyle={[
           styles.content,
-          { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.lg },
+          { paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.lg },
         ]}
+        showsVerticalScrollIndicator={false}
       >
-        <FadeIn index={0} style={styles.hero}>
-          <Orbit />
-          <Text variant="hero" align="center" style={styles.title}>
-            {t('onboarding.welcomeTitle')}
-          </Text>
-          <Text variant="headline" tone="secondary" align="center" style={styles.tagline}>
-            {t('onboarding.welcomeTagline')}
-          </Text>
-        </FadeIn>
+        <View>
+          <FadeIn index={0} style={styles.brand}>
+            <BrandMark size={34} />
+            <Text variant="overline" tone="muted">
+              {t('onboarding.welcomeTitle')}
+            </Text>
+          </FadeIn>
 
-        <View style={styles.promises}>
-          {PROMISES.map((p, i) => (
-            <FadeIn key={p.n} index={i + 2} style={styles.promise}>
-              <GradientIcon icon={p.icon} gradient={p.gradient} size={42} glow={false} />
-              <View style={styles.flex}>
-                <Text variant="bodyStrong">{t(`onboarding.promise${p.n}Title`)}</Text>
-                <Text variant="caption" tone="muted">
-                  {Platform.OS === 'web' && p.n !== 3
-                    ? t(`onboarding.promise${p.n}BodyWeb` as 'onboarding.promise1BodyWeb')
-                    : t(`onboarding.promise${p.n}Body`)}
-                </Text>
-              </View>
-            </FadeIn>
-          ))}
+          <IntroBento />
+
+          <FadeIn index={9}>
+            <Text style={styles.title} accessibilityRole="header">
+              {t('onboarding.welcomeTagline')}
+            </Text>
+          </FadeIn>
+
+          <FadeIn index={11}>
+            <GlassCard padding={spacing.lg} radius={radii.xl} style={styles.promises}>
+              {PROMISES.map((p) => {
+                const Icon = p.icon;
+                return (
+                  <View key={p.n} style={styles.promise}>
+                    <View style={[styles.promiseIcon, { backgroundColor: p.tint }]}>
+                      <Icon size={17} color={colors.onTint} strokeWidth={2.3} />
+                    </View>
+                    <View style={styles.flex}>
+                      <Text variant="bodyStrong">{t(`onboarding.promise${p.n}Title`)}</Text>
+                      <Text variant="caption" tone="muted">
+                        {Platform.OS === 'web' && p.n !== 3
+                          ? t(`onboarding.promise${p.n}BodyWeb` as 'onboarding.promise1BodyWeb')
+                          : t(`onboarding.promise${p.n}Body`)}
+                      </Text>
+                    </View>
+                  </View>
+                );
+              })}
+            </GlassCard>
+          </FadeIn>
         </View>
 
-        <FadeIn index={6}>
+        <FadeIn index={13} style={styles.actions}>
           <InstallHint />
           <Button
             label={t('onboarding.start')}
+            size="lg"
             fullWidth
             onPress={() => {
               reset();
@@ -144,31 +218,75 @@ export default function Welcome() {
             </Text>
           ) : null}
         </FadeIn>
-      </View>
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  webNotice: { marginTop: spacing.sm, paddingHorizontal: spacing.md },
   flex: { flex: 1 },
   content: {
-    flex: 1,
-    paddingHorizontal: spacing.gutter,
+    flexGrow: 1,
     justifyContent: 'space-between',
+    gap: spacing.xl,
+    paddingHorizontal: spacing.gutter,
     maxWidth: layout.maxContentWidth,
     width: '100%',
     alignSelf: 'center',
   },
-  hero: { alignItems: 'center' },
-  orbit: { width: 260, height: 250, alignItems: 'center', justifyContent: 'center' },
-  ringLine: { position: 'absolute', borderWidth: 1, borderColor: 'rgba(63,102,86,0.18)' },
-  ring: { position: 'absolute' },
-  planet: { position: 'absolute' },
-  markGlow: { borderRadius: 30, boxShadow: '0px 18px 40px rgba(26,25,22,0.35)' },
-  title: { marginTop: spacing.sm },
-  tagline: { marginTop: spacing.xs, fontFamily: 'Geist_500Medium' },
-  promises: { gap: spacing.lg, paddingHorizontal: spacing.xs },
-  promise: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  bento: {
+    width: GRID_W,
+    height: GRID_H,
+    alignSelf: 'center',
+    marginTop: spacing.xxl,
+    marginBottom: spacing.xxl,
+  },
+  tile: {
+    position: 'absolute',
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: '0px 8px 18px rgba(26,25,22,0.18)',
+  },
+  tileRim: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.32)',
+    borderLeftColor: 'rgba(255,255,255,0.12)',
+    borderRightColor: 'rgba(255,255,255,0.12)',
+    borderBottomColor: 'rgba(0,0,0,0.12)',
+  },
+  seal: {
+    position: 'absolute',
+    left: GRID_W / 2 - 58,
+    top: GRID_H / 2 - 20,
+    width: 116,
+    height: 40,
+    borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: colors.ink,
+    borderWidth: 3,
+    borderColor: colors.background,
+    boxShadow: '0px 12px 26px rgba(26,25,22,0.3)',
+  },
+  sealText: { color: colors.onInk, fontFamily: fonts.bold, letterSpacing: 0.3 },
+  title: {
+    fontFamily: fonts.displayHeavy,
+    fontSize: 38,
+    lineHeight: 41,
+    letterSpacing: -1.4,
+    color: colors.text,
+    marginBottom: spacing.xl,
+  },
+  promises: { gap: spacing.lg },
+  promise: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  promiseIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  actions: { gap: spacing.xs },
+  webNotice: { marginTop: spacing.sm, paddingHorizontal: spacing.md },
 });

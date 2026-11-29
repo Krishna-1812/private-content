@@ -14,7 +14,16 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { ProgressRing } from '@/components/photos/ProgressRing';
 import { SecretBadge } from '@/components/passwords/SecretBadge';
-import { Button, FadeIn, GlassCard, PressableScale, Screen, Switch, Text } from '@/components/ui';
+import {
+  Button,
+  FadeIn,
+  GlassCard,
+  PressableScale,
+  Screen,
+  Switch,
+  Text,
+  AnimatedNumber,
+} from '@/components/ui';
 import { checkBreaches } from '@/features/passwords/breachCheck';
 import {
   healthScore,
@@ -117,7 +126,12 @@ export default function InsightsScreen() {
   };
 
   return (
-    <Screen back title={t('passwords.insights.title')} subtitle={t('passwords.insights.subtitle')}>
+    <Screen
+      world="passwords"
+      back
+      title={t('passwords.insights.title')}
+      subtitle={t('passwords.insights.subtitle')}
+    >
       <FadeIn index={1} style={styles.hero}>
         {score === null ? (
           <Text variant="callout" tone="muted">
@@ -137,7 +151,7 @@ export default function InsightsScreen() {
                     : ['#B5524A', '#B5524A']
               }
             >
-              <Text style={styles.score}>{score}</Text>
+              <AnimatedNumber value={score} duration={900} style={styles.score} />
               <Text variant="caption" tone="muted">
                 {t('passwords.insights.score')}
               </Text>

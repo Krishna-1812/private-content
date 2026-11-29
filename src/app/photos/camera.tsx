@@ -51,7 +51,7 @@ function PermissionAsk({ canAsk, onAsk }: { canAsk: boolean; onAsk: () => void }
         { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.xl },
       ]}
     >
-      <AuroraBackground />
+      <AuroraBackground world="photos" />
       <IconButton icon={X} accessibilityLabel={t('common.close')} onPress={() => router.back()} />
       <View style={styles.fallbackBody}>
         <EmptyState

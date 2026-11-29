@@ -234,6 +234,14 @@ Each phase ends with: working code on the branch, tests/typecheck/lint passing, 
 - Renamed to **My Wallet** everywhere (name under the icon, every screen, permissions, store listing, privacy policy, docs). App ID `com.mywallet.vault`; backups are `.mywallet` files (old `.hush` backups still restore).
 - New logo: a frosted-glass wallet holding navy and forest cards with an ink keyhole clasp, on pearl. App icon, Android adaptive + monochrome icons, splash and favicon regenerated.
 - **Pocket logo** (replaces the wallet): a geometric ink pocket with pearl stitching and a champagne keyhole, holding a sage card, on plain pearl. Chosen from five options. App icon, Android adaptive + monochrome, splash, favicon and the web app's home-screen icons all come from `scripts/generate-icons.mjs`.
+- **Bento Pearl redesign** (screenshot: `docs/screens/bento-pearl.png`):
+  - **Home**: a big greeting, a live "Sealed · N things" pill, and a bento of solid section tiles with live glimpses (your real card finishes fanned, password health, the next ID to renew, your latest note, your blood group). Shortcuts are glass pills.
+  - **Dark mode** that follows the phone, with Automatic / Light / Dark in Settings → Appearance. Stylesheets are built once at launch, so when the phone switches, My Wallet restarts quietly the next time it's in the background or locked (choosing in Settings offers "Restart now").
+  - **Colour worlds**: each section's background light takes its tint (Passwords teal, Notes ochre, Medical clay…).
+  - **Playful motion**: tiles pop in, numbers count up, a band of light crosses the tiles, titles drift with parallax, and a burst of sparkles (with a success haptic) celebrates the vault being sealed, the Recovery Kit check, a backup and a new card. Everything respects Reduce Motion.
+  - **Illustrated empty states**: a notebook, a keyring, a first-aid pouch, a stack of prints and a shield log, drawn in solid colours.
+  - **New welcome**: the sections drop into a little bento one by one and a "Sealed" stamp lands on top.
+  - **Haptics** on every press, toast, destructive confirm and celebration (native apps).
 - **Pearl Glass redesign**: see §4. No gradients; Bricolage Grotesque + Geist; muted category tints; rich solid card finishes.
 - Share on everything: photos and videos (one or many), every scan and PDF, IDs & documents (as text, a tidy PDF with the scans, or the original files), cards (no CVV/PIN, ever), notes and Medical IDs.
 - **Liquid Glass**: see §4. Apple's native glass on iOS 26 and a ported glass shader elsewhere, tilt-reactive light, jelly presses, lifted lenses and morphing dialogs.

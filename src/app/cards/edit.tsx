@@ -52,6 +52,7 @@ import { useScanStore } from '@/features/cards/scanStore';
 import { findItem, useItems } from '@/features/vault/items';
 import { haptics } from '@/lib/haptics';
 import { colors, layout, spacing } from '@/theme';
+import { celebrate } from '@/components/ui/Celebration';
 
 type Field = 'number' | 'holder' | 'expiry' | 'cvv' | 'pin' | 'other';
 
@@ -193,7 +194,8 @@ export default function CardEditor() {
         favorite: existing?.favorite,
         createdAt: existing?.createdAt,
       });
-      haptics.success();
+      if (existing) haptics.success();
+      else celebrate({ x: 0.5, y: 0.3 });
       toast(existing ? t('cards.updated') : t('cards.saved'));
       if (existing) router.back();
       else router.replace({ pathname: '/cards/[id]', params: { id: item.id } });
@@ -208,7 +210,7 @@ export default function CardEditor() {
 
   return (
     <View style={styles.root}>
-      <AuroraBackground />
+      <AuroraBackground world="cards" />
       <ScrollView
         contentContainerStyle={[
           styles.content,

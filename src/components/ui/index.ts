@@ -21,3 +21,5 @@ export * from './DetailRow';
 export * from './Toast';
 export * from './Tint';
 export * from './SegmentedControl';
+export * from './AnimatedNumber';
+export * from './Celebration';

@@ -28,7 +28,7 @@ import {
   openPhotosApp,
   type DeleteOriginalsResult,
 } from '@/features/photos/originals';
-import { colors, radii, shadows, spacing } from '@/theme';
+import { colors, palette, radii, shadows, spacing } from '@/theme';
 
 type RemoveState = 'offer' | 'working' | Exclude<DeleteOriginalsResult, 'cancelled'> | 'kept';
 
@@ -96,7 +96,7 @@ export default function ImportScreen() {
 
   return (
     <View style={styles.root}>
-      <AuroraBackground />
+      <AuroraBackground world="photos" />
       <View style={[styles.bar, { paddingTop: insets.top + spacing.md }]}>
         <IconButton icon={ChevronDown} accessibilityLabel={t('common.close')} onPress={close} />
       </View>
@@ -311,9 +311,9 @@ const styles = StyleSheet.create({
     height: 168,
     borderRadius: 84,
     overflow: 'hidden',
-    backgroundColor: '#ECE8E1',
+    backgroundColor: palette.canvasDeep,
     borderWidth: 4,
-    borderColor: '#FFFFFF',
+    borderColor: colors.surface,
     boxShadow: shadows.md,
   },
   previewEmpty: { alignItems: 'center', justifyContent: 'center' },
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: colors.accent,
     borderWidth: 3,
-    borderColor: '#FFFFFF',
+    borderColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     boxShadow: shadows.glow,
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.md,
     borderRadius: radii.md,
-    backgroundColor: 'rgba(255,255,255,0.7)',
+    backgroundColor: colors.glassStrong,
   },
   actions: { marginTop: spacing.sm },
 });

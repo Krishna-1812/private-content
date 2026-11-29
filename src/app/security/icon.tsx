@@ -44,7 +44,7 @@ export default function AppIconScreen() {
   };
 
   return (
-    <Screen back title={t('stealth.iconTitle')} subtitle={t('stealth.iconSubtitle')}>
+    <Screen world="settings" back title={t('stealth.iconTitle')} subtitle={t('stealth.iconSubtitle')}>
       <FadeIn index={1}>
         <Text variant="callout" tone="secondary" style={styles.intro}>
           {t('stealth.iconBody')}
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     borderColor: colors.glassBorder,
     boxShadow: shadows.sm,
   },
-  optionOn: { borderColor: colors.accent, backgroundColor: '#FFFFFF' },
+  optionOn: { borderColor: colors.accent, backgroundColor: colors.surface },
   iconWrap: { width: 84, height: 84 },
   icon: { width: 84, height: 84, borderRadius: 20, boxShadow: shadows.md },
   tick: {
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     backgroundColor: colors.accent,
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

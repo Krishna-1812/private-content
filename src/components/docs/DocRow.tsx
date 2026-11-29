@@ -8,7 +8,7 @@ import { PressableScale, Text } from '@/components/ui';
 import { attachmentAsPhoto } from '@/features/docs/attachments';
 import { docNumber, frontImage, type DocItem } from '@/features/docs/model';
 import { usePhotoUri } from '@/features/photos/photoCache';
-import { colors, fonts, radii, shadows, spacing } from '@/theme';
+import { colors, fonts, palette, radii, shadows, spacing } from '@/theme';
 
 import { TemplateBadge } from './TemplateBadge';
 import { useDocExpiryLabel } from './useDocExpiry';
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   flexShrink: { flexShrink: 1 },
   mono: { fontFamily: fonts.medium, letterSpacing: 0.2 },
-  thumb: { width: 54, height: 40, borderRadius: 8, backgroundColor: '#ECE8E1' },
+  thumb: { width: 54, height: 40, borderRadius: 8, backgroundColor: palette.canvasDeep },
   pdf: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft },
   chip: {
     alignSelf: 'flex-start',

@@ -17,8 +17,8 @@ import { AuroraBackground, Button, FadeIn, Text, Tint } from '@/components/ui';
 import { useOnboarding } from '@/features/security/onboarding';
 import { getVault, useSession } from '@/features/security/session';
 import type { VaultSession } from '@/features/security/vaultService';
-import { haptics } from '@/lib/haptics';
-import { gradients, spacing } from '@/theme';
+import { colors, gradients, spacing } from '@/theme';
+import { celebrate } from '@/components/ui/Celebration';
 
 function Ripple({ delay }: { delay: number }) {
   const t = useSharedValue(0);
@@ -55,7 +55,7 @@ export default function Ready() {
         const { service } = await getVault();
         const s = await service.createVault({ pin, recoveryWords: words, enableBiometrics });
         await refreshBiometric();
-        haptics.success();
+        celebrate({ x: 0.5, y: 0.32 });
         setSession(s);
       } catch {
         setError(true);
@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     boxShadow: '0px 20px 44px rgba(19,174,140,0.4)',
   },
-  badgePending: { backgroundColor: 'rgba(255,255,255,0.8)', boxShadow: '0px 16px 36px rgba(40,36,30,0.12)' },
+  badgePending: { backgroundColor: colors.glassStrong, boxShadow: '0px 16px 36px rgba(40,36,30,0.12)' },
   body: { marginTop: spacing.sm, maxWidth: 320 },
   checkIcon: { alignItems: 'center', justifyContent: 'center' },
 });

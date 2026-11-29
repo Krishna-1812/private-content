@@ -16,9 +16,12 @@ import { useGlassBackdrop, type GlassTarget } from './backdrop';
 import { GlassOptics } from './GlassOptics';
 import { glassPlatform, hasNativeGlass } from './native';
 import { MATERIALS, TINT_ALPHA, withAlpha, type GlassMaterial, type GlassVariant } from './presets';
+import { isDark } from '@/theme';
 
 /** The soft, warm shadow under floating glass. */
-export const GLASS_SHADOW = '0px 10px 26px rgba(40,36,30,0.10), 0px 2px 6px rgba(40,36,30,0.05)';
+export const GLASS_SHADOW = isDark
+  ? '0px 10px 26px rgba(0,0,0,0.38), 0px 2px 6px rgba(0,0,0,0.2)'
+  : '0px 10px 26px rgba(40,36,30,0.10), 0px 2px 6px rgba(40,36,30,0.05)';
 
 export interface LiquidGlassProps extends Omit<ViewProps, 'style'> {
   /** Corner radius in points, or `'pill'` for fully rounded ends. */
@@ -98,7 +101,7 @@ export function LiquidGlass({
         glassEffectStyle={variant === 'clear' ? 'clear' : 'regular'}
         tintColor={variant === 'tinted' ? tint : undefined}
         isInteractive={interactive}
-        colorScheme="light"
+        colorScheme={isDark ? 'dark' : 'light'}
         style={[{ borderRadius: r }, style]}
       >
         {extra ? (
@@ -135,7 +138,7 @@ export function LiquidGlass({
         {realBlur ? (
           <BlurView
             intensity={material.blur}
-            tint="light"
+            tint={isDark ? 'dark' : 'light'}
             style={StyleSheet.absoluteFill}
             {...(Platform.OS === 'android' && target
               ? { blurTarget: target, blurMethod: 'dimezisBlurViewSdk31Plus' as const }

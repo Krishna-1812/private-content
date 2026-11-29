@@ -160,6 +160,7 @@ export default function DocsScreen() {
 
   return (
     <Screen
+      world="ids"
       back
       title={t('docs.title')}
       subtitle={docs.length ? t('docs.count', { count: docs.length }) : t('docs.subtitle')}

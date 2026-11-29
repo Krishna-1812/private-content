@@ -129,7 +129,7 @@ export default function SecretDetail() {
 
   return (
     <View style={styles.root}>
-      <AuroraBackground />
+      <AuroraBackground world="passwords" />
       <View style={[styles.bar, { paddingTop: insets.top + spacing.md }]}>
         <IconButton
           icon={ChevronLeft}
@@ -446,11 +446,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: radii.sm,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.hairlineStrong,
   },
-  codeUsed: { backgroundColor: 'rgba(26,25,22,0.04)' },
+  codeUsed: { backgroundColor: colors.hairline },
   codeText: { fontFamily: fonts.monoMedium, fontSize: 15, color: colors.text },
   codeTextUsed: { color: colors.textFaint, textDecorationLine: 'line-through' },
   seedGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
@@ -462,13 +462,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 9,
     borderRadius: radii.sm,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.hairline,
   },
   seedNum: { fontFamily: fonts.monoMedium, fontSize: 11, color: colors.textFaint },
   seedText: { fontFamily: fonts.monoMedium, fontSize: 14, color: colors.text },
   qrCard: { alignItems: 'center', gap: spacing.md },
-  qr: { padding: spacing.md, borderRadius: radii.lg, backgroundColor: '#FFFFFF' },
+  qr: { padding: spacing.md, borderRadius: radii.lg, backgroundColor: colors.surface },
   delete: { alignSelf: 'center' },
 });

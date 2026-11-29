@@ -36,14 +36,7 @@ export function ProgressRing({
   return (
     <View style={{ width: size, height: size }}>
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-        <Circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          stroke="rgba(26,25,22,0.08)"
-          strokeWidth={stroke}
-          fill="none"
-        />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={theme.hairline} strokeWidth={stroke} fill="none" />
         <AnimatedCircle
           cx={size / 2}
           cy={size / 2}

@@ -4,7 +4,9 @@
  * near-black ink. Colour comes from muted, solid tints — never gradients.
  */
 
-export const palette = {
+import { isDark } from './scheme';
+
+const lightPalette = {
   // Base
   white: '#FFFFFF',
   canvas: '#F2EFE9',
@@ -42,35 +44,119 @@ export const palette = {
   warning: '#B8803A',
   danger: '#B5524A',
   dangerSoft: '#F4E2DE',
-} as const;
+};
 
-export const colors = {
-  background: palette.canvas,
-  text: palette.ink,
-  textSecondary: palette.inkSoft,
-  textMuted: palette.inkMuted,
-  textFaint: palette.inkFaint,
-  textOnAccent: palette.white,
+/** Warm night: ink paper, pearl text, the same muted tints lit a little brighter. */
+const darkPalette: typeof lightPalette = {
+  white: '#FFFFFF',
+  canvas: '#131210',
+  canvasDeep: '#1C1A17',
+  paper: '#211F1B',
+
+  ink: '#F2EFE9',
+  inkSoft: '#CBC5BA',
+  inkMuted: '#958F84',
+  inkFaint: '#5F5A52',
+
+  sky: '#9CC0AC',
+  skyDeep: '#B3D1C0',
+  skySoft: '#22302A',
+  mint: '#8FB3A0',
+  mintDeep: '#9CC5AB',
+  mintSoft: '#20302A',
+  aqua: '#7FA9AD',
+  periwinkle: '#8C9DB4',
+  lilac: '#B095B4',
+
+  slate: '#5E7290',
+  plum: '#8C6E91',
+  sage: '#5F8672',
+  teal: '#4F8388',
+  olive: '#717E50',
+  ochre: '#AD7E44',
+  clay: '#B46862',
+
+  success: '#86B897',
+  warning: '#DDAA62',
+  danger: '#E5847A',
+  dangerSoft: '#3A2320',
+};
+
+export const palette = isDark ? darkPalette : lightPalette;
+
+const lightColors = {
+  background: lightPalette.canvas,
+  text: lightPalette.ink,
+  textSecondary: lightPalette.inkSoft,
+  textMuted: lightPalette.inkMuted,
+  textFaint: lightPalette.inkFaint,
+  textOnAccent: '#FFFFFF',
   /** Primary actions are solid ink. */
-  ink: palette.ink,
+  ink: lightPalette.ink,
   onInk: '#F6F3EE',
-  accent: palette.sky,
-  accentDeep: palette.skyDeep,
-  accentSoft: palette.skySoft,
-  positive: palette.success,
-  warning: palette.warning,
-  danger: palette.danger,
-  dangerSoft: palette.dangerSoft,
+  accent: lightPalette.sky,
+  accentDeep: lightPalette.skyDeep,
+  accentSoft: lightPalette.skySoft,
+  positive: lightPalette.success,
+  warning: lightPalette.warning,
+  danger: lightPalette.danger,
+  dangerSoft: lightPalette.dangerSoft,
 
   // Frosted glass surfaces
   glass: 'rgba(255,255,255,0.52)',
   glassStrong: 'rgba(255,255,255,0.74)',
   glassSubtle: 'rgba(255,255,255,0.34)',
   glassBorder: 'rgba(255,255,255,0.86)',
+  /** The bright rim where light catches a glass edge. */
+  rimLight: 'rgba(255,255,255,1)',
+  rimSide: 'rgba(255,255,255,0.55)',
+  rimShade: 'rgba(26,25,22,0.05)',
+  /** An opaque surface for inputs, chips and sheets. */
+  surface: '#FFFFFF',
   hairline: 'rgba(26,25,22,0.08)',
   hairlineStrong: 'rgba(26,25,22,0.14)',
   overlay: 'rgba(26,25,22,0.32)',
-} as const;
+  /** Text and icons on a solid category tint. */
+  onTint: '#F6F3EE',
+  onTintSoft: 'rgba(246,243,238,0.72)',
+  tintWash: 'rgba(255,255,255,0.16)',
+};
+
+const darkColors: typeof lightColors = {
+  background: darkPalette.canvas,
+  text: darkPalette.ink,
+  textSecondary: darkPalette.inkSoft,
+  textMuted: darkPalette.inkMuted,
+  textFaint: darkPalette.inkFaint,
+  textOnAccent: '#131210',
+  // In the dark, primary actions are solid pearl with ink text.
+  ink: '#F2EFE9',
+  onInk: '#151412',
+  accent: darkPalette.sky,
+  accentDeep: darkPalette.skyDeep,
+  accentSoft: darkPalette.skySoft,
+  positive: darkPalette.success,
+  warning: darkPalette.warning,
+  danger: darkPalette.danger,
+  dangerSoft: darkPalette.dangerSoft,
+
+  glass: 'rgba(255,255,255,0.07)',
+  glassStrong: 'rgba(255,255,255,0.11)',
+  glassSubtle: 'rgba(255,255,255,0.045)',
+  glassBorder: 'rgba(255,255,255,0.16)',
+  rimLight: 'rgba(255,255,255,0.22)',
+  rimSide: 'rgba(255,255,255,0.09)',
+  rimShade: 'rgba(0,0,0,0.25)',
+  surface: '#22201C',
+  hairline: 'rgba(255,255,255,0.08)',
+  hairlineStrong: 'rgba(255,255,255,0.15)',
+  overlay: 'rgba(0,0,0,0.55)',
+  onTint: '#F6F3EE',
+  onTintSoft: 'rgba(246,243,238,0.72)',
+  tintWash: 'rgba(255,255,255,0.14)',
+};
+
+export const colors = isDark ? darkColors : lightColors;
 
 /** Category tints: one muted, solid colour per kind of thing. */
 export const tints = {
@@ -87,6 +173,52 @@ export const tints = {
   notes: palette.ochre,
   medical: palette.clay,
 } as const;
+
+/** The sections of the vault, each with its own colour world. */
+export type World =
+  'home' | 'cards' | 'photos' | 'ids' | 'passwords' | 'bank' | 'notes' | 'medical' | 'settings';
+
+/**
+ * Each section's background light: three soft pools behind its pages, drawn
+ * from its tint, so Passwords feels teal and Notes feels ochre without ever
+ * using a gradient on a surface.
+ */
+const lightWorlds: Record<World, readonly [string, string, string]> = {
+  home: ['#BFD0BE', '#E6C8B0', '#C3CCDB'],
+  settings: ['#D4CFC5', '#C3CCDB', '#BFD0BE'],
+  cards: ['#C3CCDB', '#D9CBA8', '#B7C2D6'],
+  photos: ['#D8C6D8', '#E6C8B0', '#C9BBD6'],
+  ids: ['#BFD0BE', '#D3DDC6', '#C3CCDB'],
+  passwords: ['#B9D0D2', '#C3CCDB', '#BFD0BE'],
+  bank: ['#CFD3B6', '#E2D4B4', '#BFD0BE'],
+  notes: ['#E8D2B2', '#E6C8B0', '#DCD3BE'],
+  medical: ['#E8C4BE', '#E6C8B0', '#D8C6D8'],
+};
+const darkWorlds: Record<World, readonly [string, string, string]> = {
+  home: ['#1E3A2F', '#4A2A22', '#1F2F4A'],
+  settings: ['#2A2722', '#1F2F4A', '#1E3A2F'],
+  cards: ['#1F2F4A', '#3D3320', '#22304F'],
+  photos: ['#3A2440', '#4A2A22', '#2E2448'],
+  ids: ['#1E3A2F', '#2C3A22', '#1F2F4A'],
+  passwords: ['#173A3D', '#1F2F4A', '#1E3A2F'],
+  bank: ['#2F3A1C', '#43361C', '#1E3A2F'],
+  notes: ['#4A3418', '#4A2A22', '#3A3220'],
+  medical: ['#4A2220', '#4A2A22', '#3A2440'],
+};
+export const worlds = isDark ? darkWorlds : lightWorlds;
+
+/** The accent tint of each section's world. */
+export const worldTint: Record<World, string> = {
+  home: palette.sage,
+  settings: palette.slate,
+  cards: tints.cards,
+  photos: tints.photos,
+  ids: tints.ids,
+  passwords: tints.passwords,
+  bank: tints.bank,
+  notes: tints.notes,
+  medical: tints.medical,
+};
 
 export type GradientName = keyof typeof tints;
 
@@ -126,15 +258,25 @@ export const radii = {
  * Soft, warm-neutral shadows (no coloured glows). React Native 0.76+
  * supports the CSS-like `boxShadow` style on iOS, Android and web.
  */
-export const shadows = {
-  none: undefined,
-  xs: '0px 1px 4px rgba(40, 36, 30, 0.06)',
-  sm: '0px 4px 14px rgba(40, 36, 30, 0.07)',
-  md: '0px 10px 28px rgba(40, 36, 30, 0.09)',
-  lg: '0px 18px 44px rgba(40, 36, 30, 0.13)',
-  glow: '0px 8px 20px rgba(26, 25, 22, 0.18)',
-  glowMint: '0px 8px 20px rgba(26, 25, 22, 0.18)',
-} as const;
+export const shadows = isDark
+  ? ({
+      none: undefined,
+      xs: '0px 1px 4px rgba(0, 0, 0, 0.3)',
+      sm: '0px 4px 14px rgba(0, 0, 0, 0.32)',
+      md: '0px 10px 28px rgba(0, 0, 0, 0.36)',
+      lg: '0px 18px 44px rgba(0, 0, 0, 0.45)',
+      glow: '0px 8px 20px rgba(0, 0, 0, 0.4)',
+      glowMint: '0px 8px 20px rgba(0, 0, 0, 0.4)',
+    } as const)
+  : ({
+      none: undefined,
+      xs: '0px 1px 4px rgba(40, 36, 30, 0.06)',
+      sm: '0px 4px 14px rgba(40, 36, 30, 0.07)',
+      md: '0px 10px 28px rgba(40, 36, 30, 0.09)',
+      lg: '0px 18px 44px rgba(40, 36, 30, 0.13)',
+      glow: '0px 8px 20px rgba(26, 25, 22, 0.18)',
+      glowMint: '0px 8px 20px rgba(26, 25, 22, 0.18)',
+    } as const);
 
 export const fonts = {
   // Body: Geist, a clean sans-serif.

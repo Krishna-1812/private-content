@@ -21,6 +21,7 @@ import {
 import { selectContacts, selectMedical } from '@/features/medical/model';
 import { useItems } from '@/features/vault/items';
 import { colors, layout, spacing } from '@/theme';
+import { MedKitArt } from '@/components/illustrations';
 
 export default function MedicalScreen() {
   const { t } = useTranslation();
@@ -34,6 +35,7 @@ export default function MedicalScreen() {
 
   return (
     <Screen
+      world="medical"
       back
       title={t('medical.title')}
       subtitle={t('medical.subtitle')}
@@ -48,6 +50,7 @@ export default function MedicalScreen() {
       {status !== 'ready' ? null : empty ? (
         <FadeIn index={1}>
           <EmptyState
+            art={<MedKitArt />}
             icon={HeartPulse}
             gradient="medical"
             title={t('medical.emptyTitle')}

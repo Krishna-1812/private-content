@@ -69,7 +69,7 @@ export default function MedicalDetail() {
 
   return (
     <View style={styles.root}>
-      <AuroraBackground />
+      <AuroraBackground world="medical" />
       <View style={[styles.bar, { paddingTop: insets.top + spacing.md }]}>
         <IconButton
           icon={ChevronLeft}

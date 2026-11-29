@@ -104,7 +104,7 @@ export default function DecoyScreen() {
   };
 
   return (
-    <Screen back title={t('stealth.decoyTitle')} subtitle={t('stealth.decoySubtitle')}>
+    <Screen world="settings" back title={t('stealth.decoyTitle')} subtitle={t('stealth.decoySubtitle')}>
       <FadeIn index={1} style={styles.hero}>
         <View style={styles.ghosts}>
           <View style={[styles.ghostBack, hasDecoy && styles.ghostBackOn]}>

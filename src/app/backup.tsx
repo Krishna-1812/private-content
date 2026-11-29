@@ -21,6 +21,7 @@ import { formatBytes } from '@/features/photos/model';
 import { useSession } from '@/features/security/session';
 import { useItems } from '@/features/vault/items';
 import { colors, fonts, radii, spacing } from '@/theme';
+import { celebrate } from '@/components/ui/Celebration';
 
 function Point({ icon: Icon, title, body }: { icon: LucideIcon; title: string; body: string }) {
   return (
@@ -60,6 +61,7 @@ export default function BackupScreen() {
     setProgress(0);
     try {
       await makeBackup(setProgress);
+      celebrate();
       toast(t('backup.done'), t('backup.doneBody'));
     } catch (e) {
       setError(e instanceof BackupInterruptedError ? t('backup.interrupted') : t('backup.failed'));
@@ -73,7 +75,7 @@ export default function BackupScreen() {
 
   if (progress !== null) {
     return (
-      <Screen>
+      <Screen world="settings">
         <View style={styles.working}>
           <ProgressRing size={190} stroke={14} progress={progress}>
             <Text style={styles.percent}>{Math.round(progress * 100)}%</Text>
@@ -90,7 +92,7 @@ export default function BackupScreen() {
   }
 
   return (
-    <Screen back title={t('backup.title')} subtitle={t('backup.subtitle')}>
+    <Screen world="settings" back title={t('backup.title')} subtitle={t('backup.subtitle')}>
       <FadeIn index={1}>
         <GlassCard variant="strong" style={[styles.status, stale && styles.statusStale]}>
           <View style={[styles.statusIcon, stale ? styles.statusIconStale : styles.statusIconOk]}>
@@ -190,7 +192,7 @@ const styles = StyleSheet.create({
     gap: 2,
     paddingVertical: spacing.lg,
     borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.86)',
+    backgroundColor: colors.glassStrong,
   },
   statNum: { fontFamily: fonts.extrabold, fontSize: 22, color: colors.text },
   points: { gap: spacing.lg },

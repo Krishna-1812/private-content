@@ -8,7 +8,7 @@ import { PressableScale, Text } from '@/components/ui';
 import { attachmentAsPhoto } from '@/features/docs/attachments';
 import type { DocAttachment } from '@/features/docs/model';
 import { usePhotoUri } from '@/features/photos/photoCache';
-import { colors, fonts, radii, spacing } from '@/theme';
+import { colors, fonts, palette, radii, spacing } from '@/theme';
 
 const TILE_W = 128;
 const TILE_H = TILE_W / 1.586;
@@ -180,9 +180,9 @@ const styles = StyleSheet.create({
     height: TILE_H,
     borderRadius: radii.sm,
     overflow: 'hidden',
-    backgroundColor: '#ECE8E1',
+    backgroundColor: palette.canvasDeep,
     borderWidth: 1,
-    borderColor: '#FFFFFF',
+    borderColor: colors.surface,
   },
   pdf: {
     alignItems: 'center',
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: colors.danger,
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: 'rgba(255,255,255,0.92)',
+    backgroundColor: colors.glassStrong,
     alignItems: 'center',
     justifyContent: 'center',
     boxShadow: '0 4px 10px rgba(26,25,22,0.18)',
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 36,
     borderRadius: 999,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.hairline,
   },

@@ -32,6 +32,7 @@ import {
   Screen,
   Switch,
   Text,
+  AnimatedNumber,
 } from '@/components/ui';
 import { useAppIcon } from '@/features/security/appIcon';
 import { scoreBand, securityScore, type SecurityCheckId } from '@/features/security/score';
@@ -123,13 +124,16 @@ export default function SecurityCenter() {
   };
 
   return (
-    <Screen back title={t('stealth.title')} subtitle={t('stealth.subtitle')}>
+    <Screen world="settings" back title={t('stealth.title')} subtitle={t('stealth.subtitle')}>
       <FadeIn index={1}>
         <LiquidGlass radius={radii.xxl} sheen={0.9} style={styles.hero}>
           <ProgressRing size={168} stroke={13} progress={score / 100} colors={BAND_COLORS[band]}>
-            <Text style={styles.score} accessibilityLabel={`${t('stealth.score')}: ${score}`}>
-              {score}
-            </Text>
+            <AnimatedNumber
+              value={score}
+              duration={900}
+              style={styles.score}
+              accessibilityLabel={`${t('stealth.score')}: ${score}`}
+            />
             <Text variant="caption" tone="muted">
               {t('stealth.score')}
             </Text>

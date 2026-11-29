@@ -9,6 +9,7 @@ import {
   KeyRound,
   Languages,
   Palette,
+  SunMoon,
   Timer,
   WifiOff,
 } from 'lucide-react-native';
@@ -17,6 +18,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { BrandMark } from '@/components/brand/BrandLogo';
 import { FadeIn, GlassCard, ListRow, Screen, Text } from '@/components/ui';
+import { useAppearance } from '@/features/appearance/store';
 import { cloudAvailable } from '@/features/cloud/api';
 import { useCloud } from '@/features/cloud/sync';
 import { useSession } from '@/features/security/session';
@@ -46,9 +48,10 @@ export default function SettingsScreen() {
   const decoyMode = useSession((st) => !!st.session?.decoy);
   const { score } = useSecurityScore();
   const cloudOn = useCloud((st) => !!st.config);
+  const look = useAppearance((st) => st.pref);
 
   return (
-    <Screen withTabBar title={t('settings.title')} subtitle={t('settings.subtitle')}>
+    <Screen withTabBar world="settings" title={t('settings.title')} subtitle={t('settings.subtitle')}>
       <Group title={t('settings.sectionSecurity')} index={1}>
         <ListRow
           icon={bio.icon}
@@ -113,6 +116,17 @@ export default function SettingsScreen() {
               : t('settings.backupValue')
           }
           onPress={() => router.push('/backup')}
+          last
+        />
+      </Group>
+
+      <Group title={t('settings.sectionLook')} index={4}>
+        <ListRow
+          icon={SunMoon}
+          gradient="cards"
+          title={t('settings.appearance')}
+          value={t(`appearance.value_${look}`)}
+          onPress={() => router.push('/appearance')}
         />
         <ListRow
           icon={Languages}
@@ -123,7 +137,7 @@ export default function SettingsScreen() {
         />
       </Group>
 
-      <Group title={t('settings.sectionAbout')} index={4}>
+      <Group title={t('settings.sectionAbout')} index={5}>
         <ListRow
           icon={FileText}
           gradient="ids"
@@ -141,7 +155,7 @@ export default function SettingsScreen() {
         <ListRow icon={Info} gradient="medical" title={t('settings.version')} value={version} last />
       </Group>
 
-      <FadeIn index={5} style={styles.footer}>
+      <FadeIn index={6} style={styles.footer}>
         <BrandMark size={44} />
         <Text variant="bodyStrong">{t('common.appName')}</Text>
         <Text variant="caption" tone="muted" align="center">

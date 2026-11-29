@@ -2,7 +2,7 @@ import { Check } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { PressableScale, Tint } from '@/components/ui';
-import { spacing } from '@/theme';
+import { colors, spacing } from '@/theme';
 
 import { CARD_THEMES, CARD_THEME_NAMES, isLightTheme, type CardThemeName } from './cardThemes';
 
@@ -61,6 +61,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(26,25,22,0.08)',
+    borderColor: colors.hairline,
   },
 });

@@ -8,6 +8,7 @@ import { colors, radii, spacing, type GradientName } from '@/theme';
 import { Button } from './Button';
 import { GradientIcon } from './GradientIcon';
 import { Text } from './Text';
+import { haptics } from '@/lib/haptics';
 
 export interface ConfirmDialogProps {
   visible: boolean;
@@ -79,7 +80,10 @@ export function ConfirmDialog({
                 label={confirmLabel}
                 variant={destructive ? 'danger' : 'primary'}
                 loading={loading}
-                onPress={onConfirm}
+                onPress={() => {
+                  if (destructive) haptics.warning();
+                  onConfirm();
+                }}
                 fullWidth
               />
               <Button

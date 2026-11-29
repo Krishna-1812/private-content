@@ -13,7 +13,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { GlassRim, LiquidGlass } from '@/components/glass';
 import { haptics } from '@/lib/haptics';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, isDark } from '@/theme';
 import { springs } from '@/theme/motion';
 
 import { Text } from './Text';
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     left: PAD,
     height: H - PAD * 2,
     borderRadius: (H - PAD * 2) / 2,
-    boxShadow: '0px 3px 10px rgba(40,36,30,0.12)',
+    boxShadow: isDark ? '0px 3px 10px rgba(0,0,0,0.4)' : '0px 3px 10px rgba(40,36,30,0.12)',
   },
-  lensFill: { borderRadius: (H - PAD * 2) / 2, backgroundColor: '#FFFFFF' },
+  lensFill: { borderRadius: (H - PAD * 2) / 2, backgroundColor: isDark ? '#3A3631' : '#FFFFFF' },
 });

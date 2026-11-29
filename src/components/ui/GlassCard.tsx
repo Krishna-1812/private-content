@@ -61,9 +61,9 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     borderWidth: 1,
     borderTopWidth: 1.5,
-    borderTopColor: 'rgba(255,255,255,1)',
-    borderLeftColor: 'rgba(255,255,255,0.55)',
-    borderRightColor: 'rgba(255,255,255,0.55)',
-    borderBottomColor: 'rgba(26,25,22,0.05)',
+    borderTopColor: colors.rimLight,
+    borderLeftColor: colors.rimSide,
+    borderRightColor: colors.rimSide,
+    borderBottomColor: colors.rimShade,
   },
 });

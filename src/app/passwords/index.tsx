@@ -30,6 +30,7 @@ import {
 } from '@/features/passwords/model';
 import { useItems } from '@/features/vault/items';
 import { colors, fonts, radii, shadows, spacing } from '@/theme';
+import { KeyringArt } from '@/components/illustrations';
 
 function Row({ s, flagged, onPress }: { s: SecretItem; flagged: boolean; onPress: () => void }) {
   const { t } = useTranslation();
@@ -109,6 +110,7 @@ export default function PasswordsScreen() {
 
   return (
     <Screen
+      world="passwords"
       back
       title={t('passwords.title')}
       subtitle={secrets.length ? t('passwords.count', { count: secrets.length }) : t('passwords.subtitle')}
@@ -117,6 +119,7 @@ export default function PasswordsScreen() {
       {status !== 'ready' ? null : secrets.length === 0 ? (
         <FadeIn index={1}>
           <EmptyState
+            art={<KeyringArt />}
             icon={KeyRound}
             gradient="passwords"
             title={t('passwords.emptyTitle')}

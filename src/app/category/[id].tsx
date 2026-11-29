@@ -16,7 +16,7 @@ export default function CategoryScreen() {
   const category = CATEGORIES[id];
 
   return (
-    <Screen back title={t(`categories.${id}.title`)} subtitle={t(`categories.${id}.subtitle`)}>
+    <Screen world="home" back title={t(`categories.${id}.title`)} subtitle={t(`categories.${id}.subtitle`)}>
       <FadeIn index={1}>
         <View style={styles.chipRow}>
           <Chip label={t('common.phase', { n: category.phase })} tone="accent" dot />

@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconThumb: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: colors.hairline },
+  iconThumb: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.hairline },
   none: { paddingVertical: spacing.md },
   create: { gap: spacing.md, paddingTop: spacing.sm },
 });

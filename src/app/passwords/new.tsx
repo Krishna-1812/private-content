@@ -14,7 +14,7 @@ export default function NewSecretScreen() {
   const insets = useSafeAreaInsets();
   return (
     <View style={styles.root}>
-      <AuroraBackground />
+      <AuroraBackground world="passwords" />
       <View style={[styles.bar, { paddingTop: insets.top + spacing.md }]}>
         <IconButton icon={X} accessibilityLabel={t('common.close')} onPress={() => router.back()} />
       </View>

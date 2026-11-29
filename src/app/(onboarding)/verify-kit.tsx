@@ -17,6 +17,7 @@ import { randomInt } from '@/features/security/crypto/random';
 import { ONBOARDING_STEPS, useOnboarding } from '@/features/security/onboarding';
 import { haptics } from '@/lib/haptics';
 import { colors, fonts, radii, shadows, spacing } from '@/theme';
+import { celebrate } from '@/components/ui/Celebration';
 
 const ROUNDS = 3;
 
@@ -55,10 +56,14 @@ export default function VerifyKit() {
 
   const pick = (w: string) => {
     if (w === q.answer) {
-      haptics.success();
       setWrong(null);
-      if (round + 1 >= ROUNDS) router.replace('/ready');
-      else setRound(round + 1);
+      if (round + 1 >= ROUNDS) {
+        celebrate({ x: 0.5, y: 0.45 });
+        router.replace('/ready');
+        return;
+      }
+      haptics.success();
+      setRound(round + 1);
       return;
     }
     haptics.error();
