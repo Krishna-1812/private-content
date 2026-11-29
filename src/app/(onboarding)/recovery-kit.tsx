@@ -6,11 +6,10 @@ import { StyleSheet, View } from 'react-native';
 
 import { FlowShell } from '@/components/security/FlowShell';
 import { RecoveryWords } from '@/components/security/RecoveryWords';
-import { Button, FadeIn, PressableScale, Text } from '@/components/ui';
+import { Button, FadeIn, PressableScale, Text, Tint } from '@/components/ui';
 import { ONBOARDING_STEPS, useOnboarding } from '@/features/security/onboarding';
 import { shareRecoveryKitPdf } from '@/features/security/recoveryKitPdf';
 import { colors, gradients, radii, spacing } from '@/theme';
-import { LinearGradient } from 'expo-linear-gradient';
 
 export default function RecoveryKitStep() {
   const { t } = useTranslation();
@@ -71,7 +70,7 @@ export default function RecoveryKitStep() {
         >
           <View style={[styles.box, saved && styles.boxOn]}>
             {saved && (
-              <LinearGradient
+              <Tint
                 colors={gradients.brand}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
@@ -110,9 +109,9 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.lg,
     borderRadius: radii.md,
-    backgroundColor: 'rgba(239,95,108,0.08)',
+    backgroundColor: 'rgba(181,82,74,0.08)',
   },
-  warnText: { flex: 1, color: '#A3333E' },
+  warnText: { flex: 1, color: '#8F3B34' },
   check: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
   box: {
     width: 26,

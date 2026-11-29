@@ -131,10 +131,10 @@ export default function InsightsScreen() {
               progress={score / 100}
               colors={
                 score >= 80
-                  ? ['#5BE6C0', '#12B088']
+                  ? ['#5F8270', '#4E7F62']
                   : score >= 50
-                    ? ['#FFD27A', '#F2A93B']
-                    : ['#FF9AA5', '#EF5F6C']
+                    ? ['#C9A66B', '#B8803A']
+                    : ['#B5524A', '#B5524A']
               }
             >
               <Text style={styles.score}>{score}</Text>
@@ -178,7 +178,7 @@ export default function InsightsScreen() {
         />
         <Group
           icon={Copy}
-          tone="#6556D8"
+          tone="#86698A"
           title={t('passwords.insights.reused')}
           body={t('passwords.insights.reusedBody')}
           list={reused}

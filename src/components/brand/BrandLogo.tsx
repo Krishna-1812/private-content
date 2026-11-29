@@ -1,44 +1,60 @@
-import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { useId } from 'react';
+import Svg, { Circle, ClipPath, Defs, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+
+const POOLS = [
+  { cx: 18, cy: 78, r: 40, color: '#BFD0BE' },
+  { cx: 86, cy: 30, r: 38, color: '#E6C8B0' },
+  { cx: 70, cy: 96, r: 32, color: '#C3CCDB' },
+];
 
 /**
- * The My Wallet mark: a soft white wallet on a sky→mint squircle, two cards
- * tucked in the top and a keyhole on the clasp — everything you carry, locked.
+ * The My Wallet mark: a frosted-glass wallet holding two rich cards (navy and
+ * forest), with an ink keyhole clasp, on pearl paper lit by soft sage, clay
+ * and slate light. Same drawing as the app icon (scripts/generate-icons.mjs).
  */
 export function BrandMark({ size = 40 }: { size?: number }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
       <Defs>
-        <LinearGradient id="mwBg" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#4DB6FA" />
-          <Stop offset="1" stopColor="#3DDBB1" />
-        </LinearGradient>
-        <LinearGradient id="mwSheen" x1="0.5" y1="0" x2="0.5" y2="0.7">
-          <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.45" />
-          <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
-        </LinearGradient>
-        <LinearGradient id="mwClasp" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#3B9EF2" />
-          <Stop offset="1" stopColor="#22B894" />
-        </LinearGradient>
+        <ClipPath id={`clip${id}`}>
+          <Rect width="100" height="100" rx="24" />
+        </ClipPath>
+        {POOLS.map((p, i) => (
+          <RadialGradient key={i} id={`pool${id}${i}`} cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={p.color} stopOpacity="0.95" />
+            <Stop offset="1" stopColor={p.color} stopOpacity="0" />
+          </RadialGradient>
+        ))}
       </Defs>
-      <Rect x="0" y="0" width="100" height="100" rx="30" fill="url(#mwBg)" />
-      <Rect x="0" y="0" width="100" height="100" rx="30" fill="url(#mwSheen)" />
-      <G>
-        <Rect x="30" y="18" width="40" height="26" rx="5" fill="#BFF3E4" transform="rotate(-10 50 31)" />
-        <G transform="rotate(4 54 34)">
-          <Rect x="34" y="21" width="40" height="26" rx="5" fill="#E2F3FF" />
-          <Rect x="38" y="27" width="9" height="6.5" rx="1.8" fill="#FFD27A" />
-        </G>
-        <Path d="M16 46 q0-10 10-10 h48 q10 0 10 10 v24 q0 10-10 10 h-48 q-10 0-10-10z" fill="#FFFFFF" />
-        <Path d="M58 50 h20 q8 0 8 8 v2 q0 8-8 8 h-20 q-8 0-8-8 v-2 q0-8 8-8z" fill="url(#mwClasp)" />
-        <Circle cx="68" cy="57.2" r="3" fill="#FFFFFF" />
-        <Path d="M66.7 59h2.6l.7 4q.1 .8-.7 .8h-2.6q-.8 0-.7-.8z" fill="#FFFFFF" />
+      <G clipPath={`url(#clip${id})`}>
+        <Rect width="100" height="100" fill="#F2EFE9" />
+        {POOLS.map((p, i) => (
+          <Circle key={i} cx={p.cx} cy={p.cy} r={p.r} fill={`url(#pool${id}${i})`} />
+        ))}
       </G>
-      <Path
-        d="M80 15q.9 4.6 5.5 5.5q-4.6.9-5.5 5.5q-.9-4.6-5.5-5.5q4.6-.9 5.5-5.5z"
-        fill="#FFFFFF"
-        opacity={0.9}
+      <Rect
+        x="0.5"
+        y="0.5"
+        width="99"
+        height="99"
+        rx="23.5"
+        fill="none"
+        stroke="#1A1916"
+        strokeOpacity="0.06"
       />
+      <Rect x="30" y="18" width="40" height="27" rx="5" fill="#1F2F4A" transform="rotate(-9 50 31)" />
+      <Rect x="34" y="21" width="40" height="27" rx="5" fill="#1E3A2F" transform="rotate(4 54 34)" />
+      <Path
+        d="M16 45 q0-9 9-9 h50 q9 0 9 9 v25 q0 9-9 9 h-50 q-9 0-9-9z"
+        fill="#FFFFFF"
+        fillOpacity={0.82}
+        stroke="#FFFFFF"
+        strokeWidth={1}
+      />
+      <Path d="M58 50 h20 q8 0 8 8 v2 q0 8-8 8 h-20 q-8 0-8-8 v-2 q0-8 8-8z" fill="#1A1916" />
+      <Circle cx="68" cy="57.2" r="2.8" fill="#F2EFE9" />
+      <Path d="M66.8 59h2.4l.7 3.8q.1 .8-.7 .8h-2.4q-.8 0-.7-.8z" fill="#F2EFE9" />
     </Svg>
   );
 }

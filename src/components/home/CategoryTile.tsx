@@ -94,9 +94,9 @@ const styles = StyleSheet.create({
     height: 24,
     paddingHorizontal: 8,
     borderRadius: 12,
-    backgroundColor: 'rgba(14,42,63,0.05)',
+    backgroundColor: 'rgba(26,25,22,0.05)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  countText: { fontFamily: 'PlusJakartaSans_700Bold' },
+  countText: { fontFamily: 'Geist_600SemiBold' },
 });

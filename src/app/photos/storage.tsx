@@ -1,5 +1,4 @@
 import { Paths } from 'expo-file-system';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import {
   HardDrive,
@@ -14,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { useMediaActions } from '@/components/photos/useMediaActions';
-import { Button, FadeIn, GlassCard, GradientIcon, PressableScale, Screen, Text } from '@/components/ui';
+import { Button, FadeIn, GlassCard, GradientIcon, PressableScale, Screen, Text, Tint } from '@/components/ui';
 import { getMediaStore } from '@/features/media/mediaStore';
 import { formatBytes, libraryStats, selectTrash } from '@/features/photos/model';
 import { useSession } from '@/features/security/session';
@@ -27,9 +26,9 @@ const SEGMENTS: {
   gradient: GradientName;
   colors: [string, string];
 }[] = [
-  { key: 'photos', icon: ImageIcon, gradient: 'photos', colors: ['#B3A4FF', '#6EC3FF'] },
-  { key: 'videos', icon: Video, gradient: 'sky', colors: ['#6CC2FF', '#3B98F0'] },
-  { key: 'trash', icon: Trash2, gradient: 'notes', colors: ['#FFD27A', '#FFAD85'] },
+  { key: 'photos', icon: ImageIcon, gradient: 'photos', colors: ['#86698A', '#5C6F86'] },
+  { key: 'videos', icon: Video, gradient: 'sky', colors: ['#5C6F86', '#5C6F86'] },
+  { key: 'trash', icon: Trash2, gradient: 'notes', colors: ['#C9A66B', '#B98A6A'] },
 ];
 
 function freeSpace(): number | null {
@@ -77,7 +76,7 @@ export default function StorageScreen() {
             {SEGMENTS.map((s) =>
               stats[s.key].bytes > 0 ? (
                 <View key={s.key} style={{ flex: stats[s.key].bytes / total, minWidth: 6 }}>
-                  <LinearGradient
+                  <Tint
                     colors={s.colors}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
@@ -145,7 +144,7 @@ export default function StorageScreen() {
       )}
 
       <FadeIn index={4} style={styles.note}>
-        <ShieldCheck size={14} color="#12B088" strokeWidth={2.4} />
+        <ShieldCheck size={14} color="#4E7F62" strokeWidth={2.4} />
         <Text variant="caption" tone="muted" style={styles.flex}>
           {t('photos.storage.note')}
         </Text>
@@ -163,12 +162,12 @@ const styles = StyleSheet.create({
     height: 14,
     borderRadius: 7,
     overflow: 'hidden',
-    backgroundColor: 'rgba(59,168,245,0.1)',
+    backgroundColor: 'rgba(63,102,86,0.1)',
     gap: 3,
     marginVertical: spacing.sm,
   },
   list: { marginBottom: spacing.lg },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg },
-  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(14,42,63,0.1)' },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(26,25,22,0.1)' },
   note: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.lg, alignItems: 'flex-start' },
 });

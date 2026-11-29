@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { Check } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AuroraBackground, Button, FadeIn, Text } from '@/components/ui';
+import { AuroraBackground, Button, FadeIn, Text, Tint } from '@/components/ui';
 import { useOnboarding } from '@/features/security/onboarding';
 import { getVault, useSession } from '@/features/security/session';
 import type { VaultSession } from '@/features/security/vaultService';
@@ -89,7 +88,7 @@ export default function Ready() {
             )}
             {session ? (
               <Animated.View entering={ZoomIn.springify().damping(10)} style={styles.badge}>
-                <LinearGradient
+                <Tint
                   colors={gradients.mint}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
@@ -101,7 +100,7 @@ export default function Ready() {
               </Animated.View>
             ) : (
               <View style={[styles.badge, styles.badgePending]}>
-                <ActivityIndicator size="large" color="#1D84D4" />
+                <ActivityIndicator size="large" color="#2F5143" />
               </View>
             )}
           </View>
@@ -145,7 +144,7 @@ const styles = StyleSheet.create({
     height: 120,
     borderRadius: 60,
     borderWidth: 2,
-    borderColor: '#3DDBB1',
+    borderColor: '#5F8270',
   },
   badge: {
     width: 120,
@@ -155,7 +154,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     boxShadow: '0px 20px 44px rgba(19,174,140,0.4)',
   },
-  badgePending: { backgroundColor: 'rgba(255,255,255,0.8)', boxShadow: '0px 16px 36px rgba(29,92,140,0.12)' },
+  badgePending: { backgroundColor: 'rgba(255,255,255,0.8)', boxShadow: '0px 16px 36px rgba(40,36,30,0.12)' },
   body: { marginTop: spacing.sm, maxWidth: 320 },
   checkIcon: { alignItems: 'center', justifyContent: 'center' },
 });

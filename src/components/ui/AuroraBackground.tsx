@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
@@ -29,48 +28,48 @@ interface BlobSpec {
 
 const BLOBS: BlobSpec[] = [
   {
-    id: 'sky',
-    color: '#8FCBFF',
-    opacity: 0.55,
-    size: 1.25,
-    x: -0.35,
-    y: -0.18,
-    dx: 40,
-    dy: 30,
-    duration: 16000,
+    id: 'sage',
+    color: '#BFD0BE',
+    opacity: 0.75,
+    size: 1.15,
+    x: -0.45,
+    y: 0.22,
+    dx: 34,
+    dy: 26,
+    duration: 21000,
   },
   {
-    id: 'mint',
-    color: '#8CEBCF',
-    opacity: 0.55,
-    size: 1.1,
-    x: 0.45,
-    y: 0.02,
-    dx: -36,
-    dy: 44,
-    duration: 19000,
-  },
-  {
-    id: 'aqua',
-    color: '#A6E6F4',
-    opacity: 0.5,
-    size: 1.2,
-    x: -0.25,
-    y: 0.55,
-    dx: 46,
-    dy: -30,
-    duration: 22000,
-  },
-  {
-    id: 'lilac',
-    color: '#CFC8FF',
-    opacity: 0.32,
-    size: 1.0,
-    x: 0.5,
-    y: 0.72,
+    id: 'clay',
+    color: '#E6C8B0',
+    opacity: 0.7,
+    size: 1.05,
+    x: 0.42,
+    y: 0.5,
     dx: -30,
-    dy: -40,
-    duration: 25000,
+    dy: 36,
+    duration: 24000,
+  },
+  {
+    id: 'slate',
+    color: '#C3CCDB',
+    opacity: 0.7,
+    size: 1.0,
+    x: 0.0,
+    y: 0.82,
+    dx: 36,
+    dy: -28,
+    duration: 27000,
+  },
+  {
+    id: 'sand',
+    color: '#EADFCB',
+    opacity: 0.6,
+    size: 0.9,
+    x: 0.35,
+    y: -0.22,
+    dx: -24,
+    dy: 30,
+    duration: 30000,
   },
 ];
 
@@ -121,8 +120,9 @@ function Blob({
 }
 
 /**
- * "Aurora mist": slowly drifting pools of sky, mint and aqua light behind
- * every screen. Respects the system Reduce Motion setting.
+ * "Pearl Glass" backdrop: warm pearl paper with a few soft pools of muted
+ * sage, clay and slate light drifting very slowly behind every screen, for
+ * the frosted glass to catch. Respects the system Reduce Motion setting.
  */
 export function AuroraBackground() {
   const { width, height } = useWindowDimensions();
@@ -130,11 +130,7 @@ export function AuroraBackground() {
 
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
-      <LinearGradient
-        colors={['#F8FCFF', palette.canvas, palette.canvasDeep]}
-        locations={[0, 0.5, 1]}
-        style={StyleSheet.absoluteFill}
-      />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: palette.canvas }]} />
       {BLOBS.map((b) => (
         <Blob key={b.id} spec={b} width={width} height={height} animate={!reduceMotion} />
       ))}
@@ -146,5 +142,5 @@ export function AuroraBackground() {
 
 const styles = StyleSheet.create({
   blob: { position: 'absolute' },
-  veil: { backgroundColor: 'rgba(255,255,255,0.18)' },
+  veil: { backgroundColor: 'rgba(251,250,247,0.12)' },
 });

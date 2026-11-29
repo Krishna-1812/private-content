@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Check, FolderPlus, Trash2, X } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
@@ -15,6 +14,7 @@ import {
   PressableScale,
   Text,
   TextField,
+  Tint,
   toast,
 } from '@/components/ui';
 import { createAlbum, deleteAlbum, updateAlbum } from '@/features/photos/library';
@@ -138,7 +138,7 @@ export default function AlbumEditScreen() {
                   style={[styles.ring, selected && styles.ringOn]}
                 >
                   <View style={styles.swatch}>
-                    <LinearGradient
+                    <Tint
                       colors={ALBUM_THEMES[n]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 1 }}
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   lookLabel: { marginTop: spacing.sm },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   ring: { padding: 3, borderRadius: 30, borderWidth: 2, borderColor: 'transparent' },
-  ringOn: { borderColor: '#3BA8F5' },
+  ringOn: { borderColor: '#3F6656' },
   swatch: {
     width: 46,
     height: 46,

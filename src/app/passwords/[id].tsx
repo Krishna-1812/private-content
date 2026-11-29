@@ -58,7 +58,7 @@ function Banner({
   icon: typeof ShieldAlert;
   text: string;
 }) {
-  const c = tone === 'ok' ? colors.positive : tone === 'bad' ? colors.danger : '#B8741A';
+  const c = tone === 'ok' ? colors.positive : tone === 'bad' ? colors.danger : '#94672C';
   return (
     <View
       style={[
@@ -66,10 +66,10 @@ function Banner({
         {
           backgroundColor:
             tone === 'ok'
-              ? 'rgba(18,176,136,0.1)'
+              ? 'rgba(78,127,98,0.1)'
               : tone === 'bad'
                 ? colors.dangerSoft
-                : 'rgba(242,169,59,0.14)',
+                : 'rgba(184,128,58,0.14)',
         },
       ]}
     >
@@ -140,7 +140,7 @@ export default function SecretDetail() {
         <IconButton
           icon={Heart}
           accessibilityLabel={t('docs.detail.favorite')}
-          color={s.favorite ? '#FF6B8B' : undefined}
+          color={s.favorite ? '#B5524A' : undefined}
           onPress={() => void setSecretFavorite(s, !s.favorite)}
         />
         <IconButton
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.hairlineStrong,
   },
-  codeUsed: { backgroundColor: 'rgba(14,42,63,0.04)' },
+  codeUsed: { backgroundColor: 'rgba(26,25,22,0.04)' },
   codeText: { fontFamily: fonts.monoMedium, fontSize: 15, color: colors.text },
   codeTextUsed: { color: colors.textFaint, textDecorationLine: 'line-through' },
   seedGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

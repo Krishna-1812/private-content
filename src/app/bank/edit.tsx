@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Check, Plus, Trash2, X } from 'lucide-react-native';
 import { useMemo, useState, type ReactNode } from 'react';
@@ -25,6 +24,7 @@ import {
   PressableScale,
   Text,
   TextField,
+  Tint,
   toast,
 } from '@/components/ui';
 import { saveBank } from '@/features/bank/library';
@@ -297,7 +297,7 @@ export default function BankEditor() {
                   style={[styles.ring, draft.theme === n && styles.ringOn]}
                 >
                   <View style={styles.swatch}>
-                    <LinearGradient
+                    <Tint
                       colors={BANK_THEMES[n]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 1 }}
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.dangerSoft,
   },
   ring: { padding: 3, borderRadius: 26, borderWidth: 2, borderColor: 'transparent' },
-  ringOn: { borderColor: '#3BA8F5' },
+  ringOn: { borderColor: '#3F6656' },
   swatch: { width: 40, height: 40, borderRadius: 20, overflow: 'hidden' },
   tall: { height: 96, paddingTop: spacing.md, textAlignVertical: 'top' },
   footer: {

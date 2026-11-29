@@ -1,8 +1,7 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import type { LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, gradients, radii, shadows, spacing } from '@/theme';
+import { colors, radii, shadows, spacing } from '@/theme';
 
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
@@ -17,7 +16,7 @@ export interface ChoiceChipProps {
 
 /** A selectable pill — filters, card types, suggestions. */
 export function ChoiceChip({ label, selected = false, onPress, icon: Icon, style }: ChoiceChipProps) {
-  const fg = selected ? '#FFFFFF' : colors.textSecondary;
+  const fg = selected ? colors.onInk : colors.textSecondary;
   return (
     <PressableScale
       onPress={onPress}
@@ -28,14 +27,6 @@ export function ChoiceChip({ label, selected = false, onPress, icon: Icon, style
       accessibilityLabel={label}
       style={[styles.base, selected ? styles.on : styles.off, style]}
     >
-      {selected && (
-        <LinearGradient
-          colors={gradients.brand}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[StyleSheet.absoluteFill, { borderRadius: radii.pill }]}
-        />
-      )}
       {Icon && (
         <View>
           <Icon size={15} color={fg} strokeWidth={2.4} />
@@ -64,5 +55,5 @@ const styles = StyleSheet.create({
     borderColor: colors.glassBorder,
     boxShadow: shadows.xs,
   },
-  on: { boxShadow: shadows.glow },
+  on: { backgroundColor: colors.ink, borderWidth: 1, borderColor: colors.ink, boxShadow: shadows.sm },
 });

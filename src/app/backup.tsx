@@ -95,7 +95,7 @@ export default function BackupScreen() {
         <GlassCard variant="strong" style={[styles.status, stale && styles.statusStale]}>
           <View style={[styles.statusIcon, stale ? styles.statusIconStale : styles.statusIconOk]}>
             {stale ? (
-              <AlertTriangle size={22} color="#B8741A" strokeWidth={2.4} />
+              <AlertTriangle size={22} color="#94672C" strokeWidth={2.4} />
             ) : (
               <CheckCircle2 size={22} color={colors.positive} strokeWidth={2.4} />
             )}
@@ -181,8 +181,8 @@ const styles = StyleSheet.create({
   status: { flexDirection: 'row', gap: spacing.md, alignItems: 'center', marginBottom: spacing.lg },
   statusStale: { backgroundColor: '#FFF9EE' },
   statusIcon: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  statusIconOk: { backgroundColor: 'rgba(18,176,136,0.12)' },
-  statusIconStale: { backgroundColor: 'rgba(242,169,59,0.16)' },
+  statusIconOk: { backgroundColor: 'rgba(78,127,98,0.12)' },
+  statusIconStale: { backgroundColor: 'rgba(184,128,58,0.16)' },
   stats: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.lg },
   stat: {
     flex: 1,

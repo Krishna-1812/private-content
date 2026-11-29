@@ -132,7 +132,9 @@ export default function HomeScreen() {
               <Text variant="caption" tone="muted">
                 {t(greetingKey)}
               </Text>
-              <Text variant="headline">{t('common.appName')}</Text>
+              <Text variant="headline" style={styles.brandName}>
+                {t('common.appName')}
+              </Text>
             </View>
           </View>
           <IconButton icon={Lock} accessibilityLabel={t('security.lockNow')} onPress={lock} />
@@ -324,7 +326,7 @@ export default function HomeScreen() {
                 </View>
                 <View style={[styles.daysPill, e.state === 'expired' ? styles.pillRed : styles.pillAmber]}>
                   <Text
-                    style={[styles.daysText, { color: e.state === 'expired' ? colors.danger : '#B8741A' }]}
+                    style={[styles.daysText, { color: e.state === 'expired' ? colors.danger : '#94672C' }]}
                   >
                     {e.days < 0 ? '!' : `${e.days}d`}
                   </Text>
@@ -337,7 +339,7 @@ export default function HomeScreen() {
 
       <FadeIn index={8} style={styles.block}>
         <GlassCard variant="subtle" elevated={false} style={styles.tip}>
-          <Sparkles size={18} color="#1D84D4" strokeWidth={2.2} />
+          <Sparkles size={18} color="#2F5143" strokeWidth={2.2} />
           <Text variant="caption" tone="secondary" style={styles.flex}>
             <Text variant="caption" tone="accent" style={styles.tipLabel}>
               {t('home.tipTitle')}
@@ -352,6 +354,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  brandName: { fontFamily: fonts.displayHeavy, fontSize: 21, lineHeight: 25, letterSpacing: -0.5 },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -386,7 +389,7 @@ const styles = StyleSheet.create({
   },
   rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairlineStrong },
   daysPill: { paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999 },
-  pillAmber: { backgroundColor: 'rgba(242,169,59,0.16)' },
+  pillAmber: { backgroundColor: 'rgba(184,128,58,0.16)' },
   pillRed: { backgroundColor: colors.dangerSoft },
   daysText: { fontFamily: fonts.bold, fontSize: 12 },
   flex: { flex: 1 },
@@ -400,8 +403,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     backgroundColor: '#FFF4F5',
     borderWidth: 1,
-    borderColor: 'rgba(239,95,108,0.28)',
-    boxShadow: '0px 10px 26px rgba(239, 95, 108, 0.16)',
+    borderColor: 'rgba(181,82,74,0.28)',
+    boxShadow: '0px 10px 26px rgba(181,82,74, 0.16)',
   },
   alertIcon: {
     width: 40,

@@ -188,6 +188,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: spacing.gutter,
   },
-  mark: { marginBottom: spacing.xl, borderRadius: 22, boxShadow: '0px 14px 32px rgba(45,147,232,0.3)' },
+  mark: { marginBottom: spacing.xl, borderRadius: 22, boxShadow: '0px 14px 32px rgba(26,25,22,0.3)' },
   lockout: { alignItems: 'center', gap: spacing.sm },
 });

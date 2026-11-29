@@ -31,7 +31,7 @@ function Row({ e, onPress }: { e: SearchEntry; onPress: () => void }) {
           <Text variant="bodyStrong" numberOfLines={1} style={styles.shrink}>
             {e.title}
           </Text>
-          {e.favorite && <Star size={12} color="#F2A93B" fill="#F2A93B" strokeWidth={2} />}
+          {e.favorite && <Star size={12} color="#B8803A" fill="#B8803A" strokeWidth={2} />}
         </View>
         {e.subtitle ? (
           <Text variant="caption" tone="muted" numberOfLines={1}>

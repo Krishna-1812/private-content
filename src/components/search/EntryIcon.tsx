@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import {
   Contact,
   CreditCard,
@@ -19,6 +18,7 @@ import type { SecretKind } from '@/features/passwords/model';
 import { ALBUM_THEMES, type AlbumTheme } from '@/features/photos/model';
 import type { SearchEntry } from '@/features/vault/search';
 import { colors } from '@/theme';
+import { Tint } from '@/components/ui/Tint';
 
 function Tile({
   colorsPair,
@@ -34,7 +34,7 @@ function Tile({
   const r = size * 0.3;
   return (
     <View style={[styles.tile, { width: size, height: size, borderRadius: r }]}>
-      <LinearGradient
+      <Tint
         colors={colorsPair}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -91,9 +91,9 @@ export function EntryIcon({
         />
       );
     case 'medical':
-      return <Tile colorsPair={['#FF8C9E', '#E8546B']} icon={HeartPulse} size={size} />;
+      return <Tile colorsPair={['#B0645F', '#B0645F']} icon={HeartPulse} size={size} />;
     case 'contact':
-      return <Tile colorsPair={['#5BE6C0', '#22BE96']} icon={Contact} size={size} />;
+      return <Tile colorsPair={['#5F8270', '#5F8270']} icon={Contact} size={size} />;
     case 'album':
       return (
         <Tile
@@ -103,7 +103,7 @@ export function EntryIcon({
         />
       );
     default:
-      return <Tile colorsPair={['#6CC2FF', '#3B98F0']} icon={NotebookPen} size={size} />;
+      return <Tile colorsPair={['#5C6F86', '#5C6F86']} icon={NotebookPen} size={size} />;
   }
 }
 

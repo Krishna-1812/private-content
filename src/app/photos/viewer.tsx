@@ -55,7 +55,7 @@ import {
 import { useItems } from '@/features/vault/items';
 import { colors, fonts, radii, spacing } from '@/theme';
 
-const BG = '#05090E';
+const BG = '#0A0A09';
 
 function ChromeButton({
   icon: Icon,
@@ -307,7 +307,7 @@ export default function ViewerScreen() {
                 label={current.favorite ? t('photos.viewer.unfavorite') : t('photos.viewer.favorite')}
                 onPress={toggleFavorite}
                 active={!!current.favorite}
-                activeColor="#FF6B8B"
+                activeColor="#B5524A"
               />
               <ChromeButton
                 icon={Share2}

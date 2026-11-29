@@ -41,9 +41,9 @@ import { WIPE_OPTIONS } from '@/features/security/vaultService';
 import { colors, fonts, radii, spacing, type GradientName } from '@/theme';
 
 const BAND_COLORS: Record<ReturnType<typeof scoreBand>, [string, string]> = {
-  strong: ['#5BE6C0', '#12B088'],
-  good: ['#6CC2FF', '#3B98F0'],
-  weak: ['#FFD27A', '#F2A93B'],
+  strong: ['#4E7F62', '#4E7F62'],
+  good: ['#5C6F86', '#5C6F86'],
+  weak: ['#B8803A', '#B8803A'],
 };
 
 const CHECK_ICONS: Record<SecurityCheckId, LucideIcon> = {
@@ -161,7 +161,7 @@ export default function SecurityCenter() {
               style={[styles.check, i > 0 && styles.divider]}
             >
               <View style={[styles.checkIcon, c.done ? styles.checkIconDone : styles.checkIconTodo]}>
-                <Icon size={17} color={c.done ? colors.positive : '#B8741A'} strokeWidth={2.4} />
+                <Icon size={17} color={c.done ? colors.positive : '#94672C'} strokeWidth={2.4} />
               </View>
               <View style={styles.flex}>
                 <Text variant="bodyStrong" numberOfLines={1}>
@@ -330,8 +330,8 @@ const styles = StyleSheet.create({
   },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairlineStrong },
   checkIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  checkIconDone: { backgroundColor: 'rgba(18,176,136,0.12)' },
-  checkIconTodo: { backgroundColor: 'rgba(242,169,59,0.16)' },
+  checkIconDone: { backgroundColor: 'rgba(78,127,98,0.12)' },
+  checkIconTodo: { backgroundColor: 'rgba(184,128,58,0.16)' },
   tick: {
     width: 22,
     height: 22,

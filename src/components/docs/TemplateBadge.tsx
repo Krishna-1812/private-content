@@ -1,7 +1,7 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 
 import { TemplateIcon, templateColors } from './templateIcons';
+import { Tint } from '@/components/ui/Tint';
 
 /** A template's icon on its own gradient. */
 export function TemplateBadge({
@@ -27,7 +27,7 @@ export function TemplateBadge({
         },
       ]}
     >
-      <LinearGradient
+      <Tint
         colors={colors}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}

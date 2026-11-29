@@ -38,7 +38,7 @@ function Scan({ a, width, height }: { a: DocAttachment; width: number; height: n
 function Pill({ icon: Icon, label, onPress }: { icon: typeof X; label: string; onPress: () => void }) {
   return (
     <PressableScale onPress={onPress} scaleTo={0.9} accessibilityLabel={label} style={styles.pill}>
-      <Icon size={18} color="#0E2A3F" strokeWidth={2.4} />
+      <Icon size={18} color="#1A1916" strokeWidth={2.4} />
       <Text variant="label" style={styles.pillText}>
         {label}
       </Text>
@@ -106,10 +106,10 @@ export default function ShowMode() {
           accessibilityLabel={t('docs.show.close')}
           style={styles.close}
         >
-          <X size={22} color="#0E2A3F" strokeWidth={2.4} />
+          <X size={22} color="#1A1916" strokeWidth={2.4} />
         </PressableScale>
         <View style={styles.bright}>
-          <Sun size={14} color="#B8741A" strokeWidth={2.4} />
+          <Sun size={14} color="#94672C" strokeWidth={2.4} />
           <Text variant="caption" style={styles.brightText} numberOfLines={1}>
             {t('docs.show.brightness')}
           </Text>
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     borderRadius: 23,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#EEF3F8',
+    backgroundColor: '#F2EFE9',
   },
   bright: {
     flex: 1,
@@ -192,16 +192,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: 'rgba(242,169,59,0.14)',
+    backgroundColor: 'rgba(184,128,58,0.14)',
   },
   brightText: { color: '#8A5A12', flexShrink: 1 },
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   scanFrame: { borderRadius: 16, overflow: 'hidden', backgroundColor: '#F2F6FA' },
   info: { alignItems: 'center', gap: 6, marginBottom: spacing.xl },
-  kind: { fontFamily: fonts.bold, fontSize: 14, letterSpacing: 2, color: '#46627A' },
-  number: { fontFamily: fonts.monoMedium, color: '#0E2A3F', letterSpacing: 2 },
-  name: { fontFamily: fonts.bold, fontSize: 24, color: '#0E2A3F', textAlign: 'center' },
-  meta: { fontFamily: fonts.semibold, fontSize: 16, color: '#46627A' },
+  kind: { fontFamily: fonts.bold, fontSize: 14, letterSpacing: 2, color: '#57534C' },
+  number: { fontFamily: fonts.monoMedium, color: '#1A1916', letterSpacing: 2 },
+  name: { fontFamily: fonts.bold, fontSize: 24, color: '#1A1916', textAlign: 'center' },
+  meta: { fontFamily: fonts.semibold, fontSize: 16, color: '#57534C' },
   controls: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm, flexWrap: 'wrap' },
   pill: {
     flexDirection: 'row',
@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 999,
-    backgroundColor: '#EEF3F8',
+    backgroundColor: '#F2EFE9',
   },
-  pillText: { color: '#0E2A3F' },
+  pillText: { color: '#1A1916' },
 });

@@ -12,7 +12,7 @@ import { findItem, useItems } from '@/features/vault/items';
 import { useShowMode } from '@/lib/useShowMode';
 import { fonts, spacing } from '@/theme';
 
-const RED = '#D8394F';
+const RED = '#9E3F38';
 
 /** Emergency card: bright, large, and readable by whoever is helping. */
 export default function EmergencyCard() {
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#12B088',
+    backgroundColor: '#4E7F62',
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -93,7 +93,7 @@ export default function BankDetail() {
         <IconButton
           icon={Heart}
           accessibilityLabel={t('docs.detail.favorite')}
-          color={b.favorite ? '#FF6B8B' : undefined}
+          color={b.favorite ? '#B5524A' : undefined}
           onPress={() => void useItems.getState().put<BankData>({ ...b, favorite: !b.favorite })}
         />
         <IconButton

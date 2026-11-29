@@ -41,14 +41,14 @@ export interface PhotoData {
 export type PhotoItem = VaultItem<PhotoData>;
 
 export const ALBUM_THEMES = {
-  lilac: ['#C3B5FF', '#7FB8FF'],
-  sky: ['#8ED2FF', '#3B98F0'],
-  mint: ['#7BEBCB', '#2DC49D'],
-  peach: ['#FFD0A8', '#FF9E8A'],
-  rose: ['#FFB3C7', '#E97AA8'],
-  ocean: ['#7FD9E8', '#3A7BD5'],
-  sunset: ['#FFD27A', '#FF7E79'],
-  dusk: ['#8E9BFF', '#4B4F9E'],
+  lilac: ['#86698A', '#86698A'],
+  sky: ['#5C6F86', '#5C6F86'],
+  mint: ['#5F8270', '#5F8270'],
+  peach: ['#B98A6A', '#B98A6A'],
+  rose: ['#A86C78', '#A86C78'],
+  ocean: ['#4F7F84', '#4F7F84'],
+  sunset: ['#A97A42', '#A97A42'],
+  dusk: ['#4E5068', '#4E5068'],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type AlbumTheme = keyof typeof ALBUM_THEMES;

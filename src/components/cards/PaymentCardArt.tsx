@@ -1,7 +1,6 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { Nfc } from 'lucide-react-native';
 import { useId, type ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { Text } from '@/components/ui/Text';
@@ -13,6 +12,8 @@ import { CARD_THEMES, isLightTheme, type CardThemeName } from './cardThemes';
 export { CARD_THEMES, type CardThemeName } from './cardThemes';
 
 export const CARD_ASPECT = 1.586; // ISO/IEC 7810 ID-1
+
+const GRAIN = require('../../../assets/textures/grain.png') as number;
 
 export interface PaymentCardArtProps {
   width: number;
@@ -39,9 +40,9 @@ function EmvChip({ size }: { size: number }) {
     <Svg width={size} height={size * 0.76} viewBox="0 0 50 38">
       <Defs>
         <SvgGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#F6E3A6" />
-          <Stop offset="0.5" stopColor="#D9B45F" />
-          <Stop offset="1" stopColor="#F2D78C" />
+          <Stop offset="0" stopColor="#E9D9A8" />
+          <Stop offset="0.5" stopColor="#C9AA66" />
+          <Stop offset="1" stopColor="#E2CC8E" />
         </SvgGradient>
       </Defs>
       <Rect
@@ -87,7 +88,7 @@ export function NetworkMark({
 }) {
   if (!network) return null;
   if (network === 'mastercard' || network === 'maestro') {
-    const [a, b] = network === 'mastercard' ? ['#FF5F3A', '#FFB547'] : ['#3D8BF2', '#FF5F3A'];
+    const [a, b] = network === 'mastercard' ? ['#D9483B', '#E9A23B'] : ['#3E6FB0', '#D9483B'];
     return (
       <Svg width={44 * scale} height={28 * scale} viewBox="0 0 44 28">
         <Circle cx="15" cy="14" r="13" fill={a} opacity="0.95" />
@@ -111,7 +112,7 @@ export function NetworkMark({
   );
 }
 
-/** The gradient, light sweeps and rim shared by both card faces. */
+/** The solid finish, grain and rim shared by both card faces. */
 export function CardSurface({
   width,
   theme,
@@ -127,6 +128,7 @@ export function CardSurface({
   const height = width / CARD_ASPECT;
   const s = width / 340;
   const radius = 22 * s;
+  const light = isLightTheme(theme);
   return (
     <View
       style={[
@@ -134,50 +136,16 @@ export function CardSurface({
           width,
           height,
           borderRadius: radius,
-          boxShadow: `0px ${18 * s}px ${36 * s}px rgba(29, 92, 140, 0.28)`,
+          boxShadow: `0px ${16 * s}px ${32 * s}px rgba(30, 26, 20, 0.26)`,
         },
         style,
       ]}
     >
       <View style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}>
-        <LinearGradient
-          colors={t.colors}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
-        <View
-          style={[
-            styles.sweep,
-            {
-              width: width * 0.9,
-              height: width * 0.9,
-              borderRadius: width,
-              top: -width * 0.55,
-              right: -width * 0.35,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.sweep,
-            {
-              width: width * 0.7,
-              height: width * 0.7,
-              borderRadius: width,
-              bottom: -width * 0.5,
-              left: -width * 0.25,
-              opacity: 0.5,
-            },
-          ]}
-        />
-        <LinearGradient
-          colors={['rgba(255,255,255,0.28)', 'rgba(255,255,255,0)']}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 0.5 }}
-          style={StyleSheet.absoluteFill}
-        />
-        <View style={[styles.border, { borderRadius: radius }]} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: t.colors[0] }]} />
+        {/* A fine grain, like printed card stock. */}
+        <Image source={GRAIN} resizeMode="repeat" style={[StyleSheet.absoluteFill, styles.grain]} />
+        <View style={[styles.border, { borderRadius: radius }, light && styles.borderLight]} />
       </View>
       {children}
     </View>
@@ -201,7 +169,7 @@ export function PaymentCardArt({
 }: PaymentCardArtProps) {
   const t = CARD_THEMES[theme];
   const s = width / 340; // scale relative to the design width
-  const sub = isLightTheme(theme) ? 'rgba(14,42,63,0.55)' : 'rgba(255,255,255,0.78)';
+  const sub = isLightTheme(theme) ? 'rgba(26,25,22,0.55)' : 'rgba(255,255,255,0.78)';
   const groups =
     number !== undefined ? cardGroups(number, { masked: !revealed }) : ['••••', '••••', '••••', last4];
   const long = groups.join('').length > 16;
@@ -300,7 +268,7 @@ export function PaymentCardBack({
 }) {
   const t = CARD_THEMES[theme];
   const s = width / 340;
-  const sub = isLightTheme(theme) ? 'rgba(14,42,63,0.55)' : 'rgba(255,255,255,0.78)';
+  const sub = isLightTheme(theme) ? 'rgba(26,25,22,0.55)' : 'rgba(255,255,255,0.78)';
   const shown = cvv ? (revealed ? cvv : '•'.repeat(cvv.length)) : '—';
 
   return (
@@ -316,7 +284,7 @@ export function PaymentCardBack({
           <View style={[styles.cvvBox, { height: 36 * s, minWidth: 64 * s, borderRadius: 6 * s }]}>
             <Text
               style={{
-                color: '#0E2A3F',
+                color: '#1A1916',
                 fontFamily: fonts.monoMedium,
                 fontSize: 16 * s,
                 letterSpacing: 2 * s,
@@ -341,21 +309,22 @@ export function PaymentCardBack({
 }
 
 const styles = StyleSheet.create({
-  sweep: { position: 'absolute', backgroundColor: 'rgba(255,255,255,0.12)' },
-  border: { ...StyleSheet.absoluteFill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)' },
+  grain: { width: '100%', height: '100%', opacity: 0.9 },
+  border: { ...StyleSheet.absoluteFill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
+  borderLight: { borderColor: 'rgba(26,25,22,0.08)' },
   content: { flex: 1, justifyContent: 'space-between' },
   row: { flexDirection: 'row', alignItems: 'center' },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   flex: { flex: 1 },
   shrink: { flexShrink: 1 },
-  stripe: { position: 'absolute', left: 0, right: 0, backgroundColor: 'rgba(10,20,30,0.78)' },
+  stripe: { position: 'absolute', left: 0, right: 0, backgroundColor: 'rgba(12,12,12,0.82)' },
   backBody: { position: 'absolute', left: 0, right: 0 },
   signature: {
     flex: 1,
     backgroundColor: 'rgba(255,255,255,0.92)',
     overflow: 'hidden',
   },
-  sigLine: { position: 'absolute', left: 0, right: 0, height: 2, backgroundColor: 'rgba(14,42,63,0.06)' },
+  sigLine: { position: 'absolute', left: 0, right: 0, height: 2, backgroundColor: 'rgba(26,25,22,0.06)' },
   cvvBox: {
     backgroundColor: '#FFFFFF',
     alignItems: 'center',

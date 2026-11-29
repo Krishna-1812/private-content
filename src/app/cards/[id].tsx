@@ -102,7 +102,7 @@ export default function CardDetail() {
             <IconButton
               icon={Star}
               accessibilityLabel={item.favorite ? t('cards.unfavorite') : t('cards.favorite')}
-              color={item.favorite ? '#F2A93B' : undefined}
+              color={item.favorite ? '#B8803A' : undefined}
               onPress={() => void toggleFavorite()}
             />
             <IconButton
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: 'rgba(61,219,177,0.16)',
+    backgroundColor: 'rgba(95,130,112,0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(61,219,177,0.16)',
+    backgroundColor: 'rgba(95,130,112,0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },

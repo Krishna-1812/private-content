@@ -1,8 +1,7 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { Check } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { PressableScale } from '@/components/ui';
+import { PressableScale, Tint } from '@/components/ui';
 import { spacing } from '@/theme';
 
 import { CARD_THEMES, CARD_THEME_NAMES, isLightTheme, type CardThemeName } from './cardThemes';
@@ -31,7 +30,7 @@ export function ThemePicker({
             style={[styles.ring, selected && styles.ringOn]}
           >
             <View style={styles.swatch}>
-              <LinearGradient
+              <Tint
                 colors={CARD_THEMES[name].colors}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
@@ -39,7 +38,7 @@ export function ThemePicker({
               />
               {selected && (
                 <View>
-                  <Check size={18} color={isLightTheme(name) ? '#0E2A3F' : '#FFFFFF'} strokeWidth={3} />
+                  <Check size={18} color={isLightTheme(name) ? '#1A1916' : '#FFFFFF'} strokeWidth={3} />
                 </View>
               )}
             </View>
@@ -53,7 +52,7 @@ export function ThemePicker({
 const styles = StyleSheet.create({
   row: { gap: spacing.md, paddingVertical: spacing.xs, paddingRight: spacing.lg },
   ring: { padding: 3, borderRadius: 30, borderWidth: 2, borderColor: 'transparent' },
-  ringOn: { borderColor: '#3BA8F5' },
+  ringOn: { borderColor: '#3F6656' },
   swatch: {
     width: 46,
     height: 46,
@@ -62,6 +61,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(14,42,63,0.08)',
+    borderColor: 'rgba(26,25,22,0.08)',
   },
 });

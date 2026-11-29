@@ -1,5 +1,4 @@
 import { BlurView } from 'expo-blur';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { CreditCard, House, Images, Plus, Settings2, type LucideIcon } from 'lucide-react-native';
@@ -8,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
-import { colors, gradients, layout, radii, shadows, spacing } from '@/theme';
+import { colors, layout, radii, shadows, spacing } from '@/theme';
 import { springs } from '@/theme/motion';
 
 import { PressableScale } from './PressableScale';
@@ -78,15 +77,8 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
         accessibilityLabel={label}
         style={styles.slot}
       >
-        <Icon
-          size={22}
-          color={focused ? colors.accentDeep : colors.textMuted}
-          strokeWidth={focused ? 2.4 : 2}
-        />
-        <Text
-          variant="caption"
-          style={[styles.label, { color: focused ? colors.accentDeep : colors.textMuted }]}
-        >
+        <Icon size={22} color={focused ? colors.text : colors.textMuted} strokeWidth={focused ? 2.4 : 2} />
+        <Text variant="caption" style={[styles.label, { color: focused ? colors.text : colors.textMuted }]}>
           {label}
         </Text>
       </PressableScale>
@@ -102,20 +94,8 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
         accessibilityLabel={t('tabs.add')}
         style={styles.addButton}
       >
-        <LinearGradient
-          colors={gradients.brand}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[StyleSheet.absoluteFill, { borderRadius: 26 }]}
-        />
-        <LinearGradient
-          colors={['rgba(255,255,255,0.45)', 'rgba(255,255,255,0)']}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 0.7 }}
-          style={[StyleSheet.absoluteFill, { borderRadius: 26 }]}
-        />
         <View style={styles.addIcon}>
-          <Plus size={26} color="#FFFFFF" strokeWidth={2.6} />
+          <Plus size={24} color={colors.onInk} strokeWidth={2.4} />
         </View>
       </PressableScale>
     </View>
@@ -166,7 +146,7 @@ const styles = StyleSheet.create({
   },
   fill: {
     borderRadius: radii.pill,
-    backgroundColor: Platform.OS === 'android' ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.55)',
+    backgroundColor: Platform.OS === 'android' ? 'rgba(251,250,247,0.9)' : 'rgba(251,250,247,0.5)',
   },
   indicatorWrap: {
     position: 'absolute',
@@ -180,7 +160,10 @@ const styles = StyleSheet.create({
     width: '78%',
     height: 52,
     borderRadius: 26,
-    backgroundColor: 'rgba(59,168,245,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,1)',
+    boxShadow: '0px 2px 8px rgba(40,36,30,0.08)',
   },
   slot: {
     flex: 1,
@@ -189,7 +172,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 3,
   },
-  label: { fontSize: 11, lineHeight: 13, fontFamily: 'PlusJakartaSans_700Bold' },
+  label: { fontSize: 11, lineHeight: 13, fontFamily: 'Geist_600SemiBold' },
   addIcon: { alignItems: 'center', justifyContent: 'center' },
   addButton: {
     width: 52,
@@ -197,6 +180,7 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: colors.ink,
     boxShadow: shadows.glow,
   },
 });

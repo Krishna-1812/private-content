@@ -490,7 +490,7 @@ export default function CardEditor() {
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]} pointerEvents="box-none">
         <LinearGradient
-          colors={['rgba(244,249,252,0)', 'rgba(244,249,252,0.92)', '#F4F9FC']}
+          colors={['rgba(242,239,233,0)', 'rgba(242,239,233,0.92)', '#F2EFE9']}
           style={StyleSheet.absoluteFill}
           pointerEvents="none"
         />
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.glassStrong,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    boxShadow: '0px 10px 26px rgba(29,92,140,0.10)',
+    boxShadow: '0px 10px 26px rgba(40,36,30,0.10)',
   },
   section: { marginTop: spacing.xxl },
   sectionTitle: { marginBottom: spacing.sm, marginLeft: spacing.xs },

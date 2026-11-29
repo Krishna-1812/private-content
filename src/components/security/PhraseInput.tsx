@@ -129,8 +129,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'transparent',
   },
-  cellOk: { borderColor: 'rgba(18,176,136,0.35)', backgroundColor: 'rgba(214,247,236,0.6)' },
-  cellBad: { borderColor: 'rgba(239,95,108,0.5)', backgroundColor: 'rgba(253,230,232,0.7)' },
+  cellOk: { borderColor: 'rgba(78,127,98,0.35)', backgroundColor: 'rgba(214,247,236,0.6)' },
+  cellBad: { borderColor: 'rgba(181,82,74,0.5)', backgroundColor: 'rgba(253,230,232,0.7)' },
   num: { fontFamily: fonts.mono, fontSize: 11, color: colors.textMuted },
   word: { flex: 1, fontFamily: fonts.bold, fontSize: 14, color: colors.text },
 });

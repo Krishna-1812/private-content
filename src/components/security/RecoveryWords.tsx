@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: spacing.md,
     borderRadius: radii.sm,
-    backgroundColor: 'rgba(59,168,245,0.07)',
+    backgroundColor: 'rgba(63,102,86,0.07)',
   },
   num: { fontFamily: fonts.mono, fontSize: 12, color: colors.textMuted, width: 20 },
   text: { fontFamily: fonts.bold, fontSize: 16, color: colors.text, letterSpacing: 0.2 },
@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    backgroundColor: Platform.OS === 'android' ? 'rgba(244,249,252,0.97)' : 'rgba(255,255,255,0.35)',
+    backgroundColor: Platform.OS === 'android' ? 'rgba(242,239,233,0.97)' : 'rgba(255,255,255,0.35)',
   },
   revealPill: {
     flexDirection: 'row',

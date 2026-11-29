@@ -49,7 +49,7 @@ export default function OnlineExtras() {
 
       <FadeIn index={3} style={styles.note}>
         <View style={styles.noteRow}>
-          <CloudOff size={16} color="#8AA0B3" strokeWidth={2.2} />
+          <CloudOff size={16} color="#8B867C" strokeWidth={2.2} />
           <Text variant="caption" tone="muted" style={styles.flex}>
             {t('online.never')}
           </Text>

@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import type { LucideIcon } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -12,6 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { gradients } from '@/theme';
+import { Tint } from '@/components/ui/Tint';
 
 const SIZE = 150;
 
@@ -36,16 +36,10 @@ export function BiometricHero({ icon: Icon }: { icon: LucideIcon }) {
     <View style={styles.wrap}>
       <Animated.View style={[styles.halo, haloStyle]} />
       <View style={styles.tile}>
-        <LinearGradient
+        <Tint
           colors={gradients.brand}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={[StyleSheet.absoluteFill, { borderRadius: 46 }]}
-        />
-        <LinearGradient
-          colors={['rgba(255,255,255,0.4)', 'rgba(255,255,255,0)']}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 0.6 }}
           style={[StyleSheet.absoluteFill, { borderRadius: 46 }]}
         />
         <View style={[StyleSheet.absoluteFill, styles.center]}>
@@ -65,14 +59,14 @@ const styles = StyleSheet.create({
     height: SIZE + 20,
     borderRadius: 56,
     borderWidth: 2,
-    borderColor: 'rgba(45,147,232,0.45)',
+    borderColor: 'rgba(26,25,22,0.45)',
   },
   tile: {
     width: SIZE,
     height: SIZE,
     borderRadius: 46,
     overflow: 'hidden',
-    boxShadow: '0px 22px 44px rgba(45,147,232,0.35)',
+    boxShadow: '0px 22px 44px rgba(26,25,22,0.35)',
   },
   center: { alignItems: 'center', justifyContent: 'center' },
   line: {

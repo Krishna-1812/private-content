@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   center: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(244,249,252,0.6)',
+    backgroundColor: 'rgba(242,239,233,0.6)',
     gap: spacing.md,
   },
   title: { color: colors.text },

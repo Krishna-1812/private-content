@@ -4,9 +4,8 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AuroraBackground, IconButton } from '@/components/ui';
+import { AuroraBackground, IconButton, Tint } from '@/components/ui';
 import { gradients, layout, spacing } from '@/theme';
-import { LinearGradient } from 'expo-linear-gradient';
 
 function Progress({ step, total }: { step: number; total: number }) {
   return (
@@ -14,7 +13,7 @@ function Progress({ step, total }: { step: number; total: number }) {
       {Array.from({ length: total }, (_, i) => (
         <View key={i} style={styles.segment}>
           {i < step && (
-            <LinearGradient
+            <Tint
               colors={gradients.brand}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
@@ -96,7 +95,7 @@ const styles = StyleSheet.create({
     height: 5,
     borderRadius: 3,
     overflow: 'hidden',
-    backgroundColor: 'rgba(14,42,63,0.08)',
+    backgroundColor: 'rgba(26,25,22,0.08)',
   },
   scroll: { flexGrow: 1 },
   content: {

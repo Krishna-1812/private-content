@@ -8,13 +8,13 @@ export const ACCOUNT_TYPES = ['savings', 'current', 'salary', 'nre', 'nro', 'joi
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
 
 export const BANK_THEMES = {
-  ocean: ['#3FA9F5', '#1F5FB8'],
-  teal: ['#2FC7A7', '#1E7F8C'],
-  plum: ['#9B7BFF', '#5A3FC0'],
-  ruby: ['#F26D7D', '#A3324F'],
-  amber: ['#FFC15A', '#E0832E'],
-  forest: ['#5DCB8A', '#24794F'],
-  graphite: ['#7D8EA3', '#3A4757'],
+  ocean: ['#2B4566', '#2B4566'],
+  teal: ['#2F5E5C', '#2F5E5C'],
+  plum: ['#4E3A57', '#4E3A57'],
+  ruby: ['#6B2A35', '#6B2A35'],
+  amber: ['#86602F', '#86602F'],
+  forest: ['#2F4A3A', '#2F4A3A'],
+  graphite: ['#3E4148', '#3E4148'],
 } as const satisfies Record<string, readonly [string, string]>;
 export type BankTheme = keyof typeof BANK_THEMES;
 export const BANK_THEME_NAMES = Object.keys(BANK_THEMES) as BankTheme[];

@@ -237,7 +237,7 @@ function LiveScanner() {
             {!finished && (
               <Animated.View style={[styles.scanLine, lineStyle]}>
                 <LinearGradient
-                  colors={['rgba(92,214,232,0)', 'rgba(92,214,232,0.95)', 'rgba(61,219,177,0)']}
+                  colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.95)', 'rgba(95,130,112,0)']}
                   start={{ x: 0, y: 0.5 }}
                   end={{ x: 1, y: 0.5 }}
                   style={StyleSheet.absoluteFill}
@@ -317,7 +317,7 @@ function LiveScanner() {
 const C = 30;
 const T = 4;
 const styles = StyleSheet.create({
-  black: { flex: 1, backgroundColor: '#06101A' },
+  black: { flex: 1, backgroundColor: '#0C0B0A' },
   fallback: { flex: 1, paddingHorizontal: spacing.gutter },
   fallbackBody: { flex: 1, justifyContent: 'center', gap: spacing.md },
   corner: { position: 'absolute', width: C, height: C, borderColor: '#FFFFFF' },
@@ -342,10 +342,10 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: '#13AE8C',
+    backgroundColor: '#4E7F62',
     alignItems: 'center',
     justifyContent: 'center',
-    boxShadow: '0px 12px 28px rgba(61,219,177,0.5)',
+    boxShadow: '0px 12px 28px rgba(95,130,112,0.5)',
   },
   topBar: {
     position: 'absolute',

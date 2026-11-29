@@ -40,14 +40,14 @@ const STYLE: Record<LogEventType, { icon: LucideIcon; tone: string }> = {
   unlockPin: { icon: Unlock, tone: colors.positive },
   unlockBiometric: { icon: ScanFace, tone: colors.positive },
   unlockRecovery: { icon: KeyRound, tone: colors.accentDeep },
-  unlockDecoy: { icon: Ghost, tone: '#6556D8' },
+  unlockDecoy: { icon: Ghost, tone: '#86698A' },
   failedPin: { icon: AlertTriangle, tone: colors.danger },
   lockedOut: { icon: ShieldX, tone: colors.danger },
   pinChanged: { icon: LockKeyhole, tone: colors.accentDeep },
   kitRotated: { icon: KeyRound, tone: colors.accentDeep },
-  decoyCreated: { icon: Ghost, tone: '#6556D8' },
+  decoyCreated: { icon: Ghost, tone: '#86698A' },
   decoyRemoved: { icon: Ghost, tone: colors.textMuted },
-  export: { icon: Download, tone: '#B8741A' },
+  export: { icon: Download, tone: '#94672C' },
   breachCheck: { icon: ShieldCheck, tone: colors.accentDeep },
 };
 

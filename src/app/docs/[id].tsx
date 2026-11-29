@@ -131,7 +131,7 @@ export default function DocDetail() {
         <IconButton
           icon={Heart}
           accessibilityLabel={t('docs.detail.favorite')}
-          color={doc.favorite ? '#FF6B8B' : undefined}
+          color={doc.favorite ? '#B5524A' : undefined}
           onPress={() => void setDocFavorite(doc, !doc.favorite)}
         />
         <IconButton
@@ -233,7 +233,7 @@ export default function DocDetail() {
                   expiry.state === 'expired'
                     ? colors.danger
                     : expiry.state === 'soon'
-                      ? '#B8741A'
+                      ? '#94672C'
                       : colors.positive
                 }
                 strokeWidth={2.4}
@@ -245,7 +245,7 @@ export default function DocDetail() {
                     expiry.state === 'expired'
                       ? colors.danger
                       : expiry.state === 'soon'
-                        ? '#B8741A'
+                        ? '#94672C'
                         : colors.positive,
                 }}
               >
@@ -393,8 +393,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   expired: { backgroundColor: colors.dangerSoft },
-  soon: { backgroundColor: 'rgba(242,169,59,0.16)' },
-  ok: { backgroundColor: 'rgba(18,176,136,0.12)' },
+  soon: { backgroundColor: 'rgba(184,128,58,0.16)' },
+  ok: { backgroundColor: 'rgba(78,127,98,0.12)' },
   section: { marginBottom: spacing.xl },
   sectionTitle: { marginBottom: spacing.sm, marginLeft: spacing.xs },
   delete: { alignSelf: 'center' },

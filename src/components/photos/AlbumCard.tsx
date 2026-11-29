@@ -1,9 +1,8 @@
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Heart, Images, Plus, Video, type LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { PressableScale, Text } from '@/components/ui';
+import { PressableScale, Text, Tint } from '@/components/ui';
 import { ALBUM_THEMES, type AlbumTheme, type PhotoItem } from '@/features/photos/model';
 import { usePhotoUri } from '@/features/photos/photoCache';
 import { colors, fonts, radii, shadows, spacing } from '@/theme';
@@ -50,12 +49,7 @@ export function AlbumCard({ title, subtitle, theme, cover, kind = 'album', width
       style={{ width }}
     >
       <View style={[styles.frame, { width, height: width * 1.12 }]}>
-        <LinearGradient
-          colors={[a, b]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
+        <Tint colors={[a, b]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         {cover ? (
           <Cover photo={cover} />
         ) : (
@@ -70,13 +64,6 @@ export function AlbumCard({ title, subtitle, theme, cover, kind = 'album', width
             </View>
           </View>
         )}
-        <LinearGradient
-          colors={['rgba(255,255,255,0.22)', 'rgba(255,255,255,0)']}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 0.45 }}
-          style={StyleSheet.absoluteFill}
-          pointerEvents="none"
-        />
         {kind !== 'album' && cover && (
           <View style={styles.badge}>
             <Icon
@@ -129,7 +116,7 @@ export function NewAlbumCard({
 }
 
 const styles = StyleSheet.create({
-  frame: { borderRadius: radii.lg, overflow: 'hidden', boxShadow: shadows.sm, backgroundColor: '#EAF2F9' },
+  frame: { borderRadius: radii.lg, overflow: 'hidden', boxShadow: shadows.sm, backgroundColor: '#ECE8E1' },
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   glyph: {
     width: 54,
@@ -148,7 +135,7 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: 'rgba(14,42,63,0.32)',
+    backgroundColor: 'rgba(26,25,22,0.32)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -162,7 +149,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.55)',
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: 'rgba(59,168,245,0.45)',
+    borderColor: 'rgba(63,102,86,0.45)',
     boxShadow: shadows.none,
   },
   plus: {

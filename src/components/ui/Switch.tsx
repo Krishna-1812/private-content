@@ -1,10 +1,9 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { haptics } from '@/lib/haptics';
-import { gradients } from '@/theme';
+import { colors } from '@/theme';
 import { springs } from '@/theme/motion';
 
 const W = 52;
@@ -45,14 +44,7 @@ export function Switch({
       }}
       style={[styles.track, disabled && { opacity: 0.45 }]}
     >
-      <Animated.View style={[StyleSheet.absoluteFill, fill]}>
-        <LinearGradient
-          colors={gradients.brand}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[StyleSheet.absoluteFill, { borderRadius: H / 2 }]}
-        />
-      </Animated.View>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.on, fill]} />
       <Animated.View style={[styles.knob, knob]} />
     </Pressable>
   );
@@ -63,15 +55,16 @@ const styles = StyleSheet.create({
     width: W,
     height: H,
     borderRadius: H / 2,
-    backgroundColor: 'rgba(14,42,63,0.12)',
+    backgroundColor: 'rgba(26,25,22,0.12)',
     justifyContent: 'center',
     overflow: 'hidden',
   },
+  on: { backgroundColor: colors.accent, borderRadius: H / 2 },
   knob: {
     width: KNOB,
     height: KNOB,
     borderRadius: KNOB / 2,
     backgroundColor: '#FFFFFF',
-    boxShadow: '0px 2px 6px rgba(14,42,63,0.22)',
+    boxShadow: '0px 2px 6px rgba(26,25,22,0.22)',
   },
 });

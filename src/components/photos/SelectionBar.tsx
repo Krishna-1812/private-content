@@ -43,8 +43,8 @@ export function SelectionBar({
           <View>
             <Icon
               size={21}
-              color={danger ? '#FF8A95' : active ? '#FF7EA0' : '#FFFFFF'}
-              fill={active ? '#FF7EA0' : 'transparent'}
+              color={danger ? '#E8A39A' : active ? '#E8A39A' : '#FFFFFF'}
+              fill={active ? '#E8A39A' : 'transparent'}
               strokeWidth={2.1}
             />
           </View>
@@ -68,10 +68,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     borderRadius: radii.xl,
     backgroundColor: 'rgba(14,30,46,0.92)',
-    boxShadow: '0px 18px 40px rgba(14,42,63,0.35)',
+    boxShadow: '0px 18px 40px rgba(26,25,22,0.35)',
   },
   action: { flex: 1, alignItems: 'center', gap: 4 },
   disabled: { opacity: 0.4 },
   label: { color: 'rgba(255,255,255,0.86)', fontFamily: fonts.semibold, fontSize: 11, lineHeight: 14 },
-  danger: { color: '#FF8A95' },
+  danger: { color: '#E8A39A' },
 });

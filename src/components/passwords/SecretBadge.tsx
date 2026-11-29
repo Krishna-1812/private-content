@@ -1,8 +1,7 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { KeyRound, ScrollText, Sprout, Wifi, type LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { Text } from '@/components/ui';
+import { Text, Tint } from '@/components/ui';
 import {
   hostOf,
   monogramHue,
@@ -20,11 +19,11 @@ const KIND_ICONS: Record<Exclude<SecretKind, 'login'>, LucideIcon> = {
 };
 
 const KIND_COLORS: Record<SecretKind, readonly [string, string]> = {
-  login: ['#62D9EA', '#4A8FF5'],
-  wifi: ['#6CC2FF', '#3B98F0'],
-  codes: ['#A28BFF', '#6556D8'],
-  seed: ['#FFC75A', '#F08A3C'],
-  licence: ['#45DDB6', '#2AA98C'],
+  login: ['#4F7F84', '#4F7F84'],
+  wifi: ['#5C6F86', '#5C6F86'],
+  codes: ['#86698A', '#86698A'],
+  seed: ['#A97A42', '#A97A42'],
+  licence: ['#5F8270', '#2AA98C'],
 };
 
 export const kindColors = (k: SecretKind) => KIND_COLORS[k];
@@ -47,7 +46,7 @@ export function SecretBadge({
     const c = KIND_COLORS[data.kind];
     return (
       <View style={[styles.wrap, { width: size, height: size, borderRadius: r }]}>
-        <LinearGradient
+        <Tint
           colors={c}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
@@ -63,8 +62,8 @@ export function SecretBadge({
   const hue = monogramHue(name.toLowerCase());
   return (
     <View style={[styles.wrap, { width: size, height: size, borderRadius: r }]}>
-      <LinearGradient
-        colors={[`hsl(${hue}, 80%, 66%)`, `hsl(${(hue + 30) % 360}, 70%, 50%)`]}
+      <Tint
+        colors={[`hsl(${hue}, 18%, 44%)`, `hsl(${hue}, 18%, 44%)`]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={[StyleSheet.absoluteFill, { borderRadius: r }]}

@@ -58,7 +58,7 @@ export const DocRow = memo(function DocRow({
           <Text variant="bodyStrong" numberOfLines={1} style={styles.flexShrink}>
             {title}
           </Text>
-          {doc.favorite && <Heart size={13} color="#FF6B8B" fill="#FF6B8B" strokeWidth={2.4} />}
+          {doc.favorite && <Heart size={13} color="#B5524A" fill="#B5524A" strokeWidth={2.4} />}
         </View>
         {sub ? (
           <Text variant="caption" tone="muted" numberOfLines={1} style={number ? styles.mono : undefined}>
@@ -68,7 +68,7 @@ export const DocRow = memo(function DocRow({
         {expiry && expiry.state !== 'ok' && (
           <View style={[styles.chip, expiry.state === 'expired' ? styles.chipRed : styles.chipAmber]}>
             <Text
-              style={[styles.chipText, { color: expiry.state === 'expired' ? colors.danger : '#B8741A' }]}
+              style={[styles.chipText, { color: expiry.state === 'expired' ? colors.danger : '#94672C' }]}
             >
               {expiry.label}
             </Text>
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   flexShrink: { flexShrink: 1 },
   mono: { fontFamily: fonts.medium, letterSpacing: 0.2 },
-  thumb: { width: 54, height: 40, borderRadius: 8, backgroundColor: '#EAF2F9' },
+  thumb: { width: 54, height: 40, borderRadius: 8, backgroundColor: '#ECE8E1' },
   pdf: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft },
   chip: {
     alignSelf: 'flex-start',
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 999,
   },
-  chipAmber: { backgroundColor: 'rgba(242,169,59,0.16)' },
+  chipAmber: { backgroundColor: 'rgba(184,128,58,0.16)' },
   chipRed: { backgroundColor: colors.dangerSoft },
   chipText: { fontFamily: fonts.semibold, fontSize: 11.5, lineHeight: 16 },
 });

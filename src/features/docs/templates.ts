@@ -25,16 +25,16 @@ export const DOC_GROUPS = ['identity', 'vehicle', 'insurance', 'health', 'certif
 export type DocGroup = (typeof DOC_GROUPS)[number];
 
 export const DOC_THEMES = {
-  navy: ['#4E6BD8', '#2B3F8C'],
-  maroon: ['#C9566C', '#7E2A47'],
-  mint: ['#45DDB6', '#2AA98C'],
-  sky: ['#6CC2FF', '#3B98F0'],
-  amber: ['#FFC75A', '#F08A3C'],
-  teal: ['#3CC9C0', '#1F7F94'],
-  violet: ['#A28BFF', '#6556D8'],
-  rose: ['#FF9AB0', '#E0628A'],
-  leaf: ['#9BE07A', '#3FA765'],
-  slate: ['#8EA3B8', '#506476'],
+  navy: ['#2E4062', '#2E4062'],
+  maroon: ['#6B2A35', '#6B2A35'],
+  mint: ['#4F7B68', '#4F7B68'],
+  sky: ['#4A6A8A', '#4A6A8A'],
+  amber: ['#8F6A35', '#8F6A35'],
+  teal: ['#2F6262', '#2F6262'],
+  violet: ['#574A73', '#574A73'],
+  rose: ['#94586A', '#94586A'],
+  leaf: ['#5A7148', '#5A7148'],
+  slate: ['#5A6573', '#5A6573'],
 } as const satisfies Record<string, readonly [string, string]>;
 export type DocTheme = keyof typeof DOC_THEMES;
 

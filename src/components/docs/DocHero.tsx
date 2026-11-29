@@ -1,9 +1,8 @@
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { Text } from '@/components/ui';
+import { Text, Tint } from '@/components/ui';
 import { attachmentAsPhoto } from '@/features/docs/attachments';
 import { formatIsoDate } from '@/features/docs/dates';
 import { docNumber, type DocAttachment, type DocData } from '@/features/docs/model';
@@ -28,7 +27,7 @@ function ScanFace({
   const thumb = usePhotoUri(photo, 'thumb');
   const uri = full.uri ?? thumb.uri;
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: '#0B1622' }]}>
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: '#14130F' }]}>
       {uri ? (
         <Image
           source={{ uri }}
@@ -80,7 +79,7 @@ export function DocHero({
           <ScanFace attachment={attachment} width={width} height={height} />
         ) : (
           <>
-            <LinearGradient
+            <Tint
               colors={colors}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
@@ -94,12 +93,6 @@ export function DocHero({
                 strokeWidth={1.4}
               />
             </View>
-            <LinearGradient
-              colors={['rgba(255,255,255,0.28)', 'rgba(255,255,255,0)']}
-              start={{ x: 0.5, y: 0 }}
-              end={{ x: 0.5, y: 0.55 }}
-              style={StyleSheet.absoluteFill}
-            />
             <View style={[styles.content, { padding: 20 * s }]}>
               <View style={styles.top}>
                 <View style={[styles.iconWrap, { width: 34 * s, height: 34 * s, borderRadius: 11 * s }]}>
@@ -150,7 +143,7 @@ export function DocHero({
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#EAF2F9' },
+  card: { backgroundColor: '#ECE8E1' },
   watermark: { position: 'absolute' },
   content: { flex: 1, justifyContent: 'space-between' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 10 },

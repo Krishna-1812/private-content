@@ -1,59 +1,59 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import type { LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { hexToRgba } from '@/lib/color';
-import { gradients, type GradientName } from '@/theme';
+import { colors, tints, type GradientName } from '@/theme';
 
 export interface GradientIconProps {
   icon: LucideIcon;
+  /** Which category tint to use (the name is historical — it's a solid tint now). */
   gradient?: GradientName;
   size?: number;
   iconSize?: number;
   radius?: number;
+  /** Solid fill with a light icon, for hero moments. */
+  solid?: boolean;
+  /** @deprecated No glow in Pearl Glass; ignored. */
   glow?: boolean;
 }
 
-/** A glossy gradient "app-icon" style badge with a white line icon. */
+/**
+ * A category badge: a frosted tile washed with the category's muted tint and
+ * the icon drawn in that tint. The brand tint is solid ink.
+ */
 export function GradientIcon({
   icon: Icon,
   gradient = 'brand',
   size = 44,
   iconSize,
   radius,
-  glow = true,
+  solid,
 }: GradientIconProps) {
-  const [start, end] = gradients[gradient];
-  const r = radius ?? size * 0.32;
+  const tint = tints[gradient];
+  const r = radius ?? size * 0.3;
+  const filled = solid || gradient === 'brand';
   return (
     <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: r,
-        boxShadow: glow ? `0px ${size * 0.18}px ${size * 0.4}px ${hexToRgba(end, 0.35)}` : undefined,
-      }}
+      style={[
+        styles.base,
+        {
+          width: size,
+          height: size,
+          borderRadius: r,
+          backgroundColor: filled ? tint : hexToRgba(tint, 0.13),
+          borderColor: filled ? 'transparent' : hexToRgba(tint, 0.16),
+        },
+      ]}
     >
-      <LinearGradient
-        colors={[start, end]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[StyleSheet.absoluteFill, { borderRadius: r }]}
+      <Icon
+        size={iconSize ?? size * 0.46}
+        color={filled ? colors.onInk : tint}
+        strokeWidth={filled ? 2 : 1.9}
       />
-      {/* Glossy top sheen */}
-      <LinearGradient
-        colors={['rgba(255,255,255,0.45)', 'rgba(255,255,255,0)']}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 0.6 }}
-        style={[StyleSheet.absoluteFill, { borderRadius: r }]}
-      />
-      <View style={[StyleSheet.absoluteFill, styles.center]}>
-        <Icon size={iconSize ?? size * 0.48} color="#FFFFFF" strokeWidth={2} />
-      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  center: { alignItems: 'center', justifyContent: 'center' },
+  base: { alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
 });

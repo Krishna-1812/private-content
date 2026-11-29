@@ -119,7 +119,7 @@ export default function DocPageViewer() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  bg: { backgroundColor: '#05090E' },
+  bg: { backgroundColor: '#0A0A09' },
   top: {
     position: 'absolute',
     top: 0,

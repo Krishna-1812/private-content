@@ -1,36 +1,47 @@
 /**
- * My Wallet design tokens — "Soft Light · Sky & Mint".
- * Morning sky through frosted glass: calm, bright, trustworthy, premium.
+ * My Wallet design tokens — "Pearl Glass".
+ * Warm pearl paper, soft pools of muted light, frosted glass on top and
+ * near-black ink. Colour comes from muted, solid tints — never gradients.
  */
 
 export const palette = {
   // Base
   white: '#FFFFFF',
-  canvas: '#F4F9FC',
-  canvasDeep: '#E8F2F9',
+  canvas: '#F2EFE9',
+  canvasDeep: '#E8E3DA',
+  paper: '#FBFAF7',
 
   // Ink (text)
-  ink: '#0E2A3F',
-  inkSoft: '#46627A',
-  inkMuted: '#8AA0B3',
-  inkFaint: '#B9C8D5',
+  ink: '#1A1916',
+  inkSoft: '#57534C',
+  inkMuted: '#8B867C',
+  inkFaint: '#BDB7AC',
 
-  // Brand
-  sky: '#3BA8F5',
-  skyDeep: '#1D84D4',
-  skySoft: '#DCEFFD',
-  mint: '#3DDBB1',
-  mintDeep: '#12B088',
-  mintSoft: '#D6F7EC',
-  aqua: '#5CD6E8',
-  periwinkle: '#7C9BFF',
-  lilac: '#A99CFF',
+  // Accent: deep sage, used sparingly (links, selected states, progress)
+  sky: '#3F6656',
+  skyDeep: '#2F5143',
+  skySoft: '#E2EAE4',
+  mint: '#5F8270',
+  mintDeep: '#4E7F62',
+  mintSoft: '#E1EBE3',
+  aqua: '#4F7F84',
+  periwinkle: '#5C6F86',
+  lilac: '#86698A',
+
+  // Muted category tints (solid)
+  slate: '#5C6F86',
+  plum: '#86698A',
+  sage: '#5F8270',
+  teal: '#4F7F84',
+  olive: '#6E7A4F',
+  ochre: '#A97A42',
+  clay: '#B0645F',
 
   // Semantic
-  success: '#12B088',
-  warning: '#F2A93B',
-  danger: '#EF5F6C',
-  dangerSoft: '#FDE6E8',
+  success: '#4E7F62',
+  warning: '#B8803A',
+  danger: '#B5524A',
+  dangerSoft: '#F4E2DE',
 } as const;
 
 export const colors = {
@@ -40,6 +51,9 @@ export const colors = {
   textMuted: palette.inkMuted,
   textFaint: palette.inkFaint,
   textOnAccent: palette.white,
+  /** Primary actions are solid ink. */
+  ink: palette.ink,
+  onInk: '#F6F3EE',
   accent: palette.sky,
   accentDeep: palette.skyDeep,
   accentSoft: palette.skySoft,
@@ -49,34 +63,40 @@ export const colors = {
   dangerSoft: palette.dangerSoft,
 
   // Frosted glass surfaces
-  glass: 'rgba(255,255,255,0.66)',
-  glassStrong: 'rgba(255,255,255,0.86)',
-  glassSubtle: 'rgba(255,255,255,0.42)',
-  glassBorder: 'rgba(255,255,255,0.95)',
-  hairline: 'rgba(14,42,63,0.07)',
-  hairlineStrong: 'rgba(14,42,63,0.12)',
-  overlay: 'rgba(14,42,63,0.28)',
+  glass: 'rgba(255,255,255,0.52)',
+  glassStrong: 'rgba(255,255,255,0.74)',
+  glassSubtle: 'rgba(255,255,255,0.34)',
+  glassBorder: 'rgba(255,255,255,0.86)',
+  hairline: 'rgba(26,25,22,0.08)',
+  hairlineStrong: 'rgba(26,25,22,0.14)',
+  overlay: 'rgba(26,25,22,0.32)',
 } as const;
 
-/** Gradients are [start, end] pairs, drawn top-left → bottom-right. */
-export const gradients = {
-  brand: ['#2D93E8', '#13AE8C'],
-  brandSoft: ['#E3F2FE', '#DDF8EF'],
-  sky: ['#6CC2FF', '#3B98F0'],
-  mint: ['#5BE6C0', '#22BE96'],
-  sunrise: ['#FFFFFF', '#EAF5FC'],
+/** Category tints: one muted, solid colour per kind of thing. */
+export const tints = {
+  brand: palette.ink,
+  brandSoft: palette.canvasDeep,
+  sky: palette.slate,
+  mint: palette.sage,
+  sunrise: palette.paper,
+  cards: palette.slate,
+  photos: palette.plum,
+  ids: palette.sage,
+  passwords: palette.teal,
+  bank: palette.olive,
+  notes: palette.ochre,
+  medical: palette.clay,
+} as const;
 
-  // Category gradients
-  cards: ['#5DB8FF', '#7C8CFF'],
-  photos: ['#B3A4FF', '#6EC3FF'],
-  ids: ['#45DDB6', '#4FBFF0'],
-  passwords: ['#62D9EA', '#4A8FF5'],
-  bank: ['#2FC7A7', '#2E86D6'],
-  notes: ['#FFD27A', '#FFAD85'],
-  medical: ['#FF8C9E', '#FFB59B'],
-} as const satisfies Record<string, readonly [string, string]>;
+export type GradientName = keyof typeof tints;
 
-export type GradientName = keyof typeof gradients;
+/**
+ * Legacy name kept for the few places that still take a colour pair: every
+ * pair is now a single solid colour, so nothing renders as a gradient.
+ */
+export const gradients = Object.fromEntries(Object.entries(tints).map(([k, c]) => [k, [c, c] as const])) as {
+  [K in GradientName]: readonly [string, string];
+};
 
 export const spacing = {
   xxs: 2,
@@ -103,44 +123,49 @@ export const radii = {
 } as const;
 
 /**
- * Soft, sky-tinted shadows. React Native 0.76+ supports the CSS-like
- * `boxShadow` style on iOS, Android and web.
+ * Soft, warm-neutral shadows (no coloured glows). React Native 0.76+
+ * supports the CSS-like `boxShadow` style on iOS, Android and web.
  */
 export const shadows = {
   none: undefined,
-  xs: '0px 2px 6px rgba(29, 92, 140, 0.06)',
-  sm: '0px 6px 16px rgba(29, 92, 140, 0.08)',
-  md: '0px 12px 32px rgba(29, 92, 140, 0.11)',
-  lg: '0px 20px 48px rgba(29, 92, 140, 0.14)',
-  glow: '0px 12px 28px rgba(45, 147, 232, 0.35)',
-  glowMint: '0px 12px 28px rgba(61, 219, 177, 0.38)',
+  xs: '0px 1px 4px rgba(40, 36, 30, 0.06)',
+  sm: '0px 4px 14px rgba(40, 36, 30, 0.07)',
+  md: '0px 10px 28px rgba(40, 36, 30, 0.09)',
+  lg: '0px 18px 44px rgba(40, 36, 30, 0.13)',
+  glow: '0px 8px 20px rgba(26, 25, 22, 0.18)',
+  glowMint: '0px 8px 20px rgba(26, 25, 22, 0.18)',
 } as const;
 
 export const fonts = {
-  regular: 'PlusJakartaSans_400Regular',
-  medium: 'PlusJakartaSans_500Medium',
-  semibold: 'PlusJakartaSans_600SemiBold',
-  bold: 'PlusJakartaSans_700Bold',
-  extrabold: 'PlusJakartaSans_800ExtraBold',
+  // Body: Geist, a clean sans-serif.
+  regular: 'Geist_400Regular',
+  medium: 'Geist_500Medium',
+  semibold: 'Geist_600SemiBold',
+  bold: 'Geist_700Bold',
+  extrabold: 'Geist_800ExtraBold',
+  // Brand and large titles: Bricolage Grotesque.
+  display: 'BricolageGrotesque_700Bold',
+  displayHeavy: 'BricolageGrotesque_800ExtraBold',
+  displayMedium: 'BricolageGrotesque_600SemiBold',
   mono: 'DMMono_400Regular',
   monoMedium: 'DMMono_500Medium',
 } as const;
 
 export const typography = {
-  hero: { fontFamily: fonts.extrabold, fontSize: 40, lineHeight: 46, letterSpacing: -1.2 },
-  display: { fontFamily: fonts.extrabold, fontSize: 32, lineHeight: 38, letterSpacing: -0.9 },
-  title: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.5 },
-  headline: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, letterSpacing: -0.25 },
-  body: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 23, letterSpacing: -0.1 },
+  hero: { fontFamily: fonts.displayHeavy, fontSize: 42, lineHeight: 46, letterSpacing: -1.4 },
+  display: { fontFamily: fonts.displayHeavy, fontSize: 34, lineHeight: 38, letterSpacing: -1.1 },
+  title: { fontFamily: fonts.display, fontSize: 25, lineHeight: 30, letterSpacing: -0.6 },
+  headline: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 24, letterSpacing: -0.3 },
+  body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, letterSpacing: -0.1 },
   bodyStrong: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 23, letterSpacing: -0.15 },
-  callout: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 21, letterSpacing: -0.1 },
-  label: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 19, letterSpacing: -0.05 },
-  caption: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18, letterSpacing: 0 },
+  callout: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 21, letterSpacing: -0.1 },
+  label: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 19, letterSpacing: -0.05 },
+  caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, letterSpacing: 0 },
   overline: {
-    fontFamily: fonts.bold,
+    fontFamily: fonts.semibold,
     fontSize: 11.5,
     lineHeight: 15,
-    letterSpacing: 1.3,
+    letterSpacing: 1.2,
     textTransform: 'uppercase' as const,
   },
   mono: { fontFamily: fonts.mono, fontSize: 16, lineHeight: 22, letterSpacing: 1.2 },

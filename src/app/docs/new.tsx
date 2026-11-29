@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    backgroundColor: '#E9F1F8',
+    backgroundColor: '#ECE8E1',
   },
   group: { marginTop: spacing.sm },
   groupTitle: { marginBottom: spacing.md },
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 999,
-    backgroundColor: 'rgba(242,169,59,0.16)',
+    backgroundColor: 'rgba(184,128,58,0.16)',
   },
-  flagText: { color: '#B8741A', fontFamily: fonts.bold, fontSize: 10, lineHeight: 14, letterSpacing: 0.3 },
+  flagText: { color: '#94672C', fontFamily: fonts.bold, fontSize: 10, lineHeight: 14, letterSpacing: 0.3 },
 });

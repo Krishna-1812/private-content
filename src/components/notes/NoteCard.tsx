@@ -1,10 +1,9 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { CheckSquare, Pin, Square } from 'lucide-react-native';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { PressableScale, Text } from '@/components/ui';
+import { PressableScale, Text, Tint } from '@/components/ui';
 import { NOTE_THEMES, checklistProgress, type NoteItem } from '@/features/notes/model';
 import { colors, fonts, radii, shadows, spacing } from '@/theme';
 
@@ -21,7 +20,7 @@ export const NoteCard = memo(function NoteCard({ note, onPress }: { note: NoteIt
       accessibilityLabel={title || d.body.slice(0, 40) || t('notes.untitled')}
       style={styles.card}
     >
-      <LinearGradient
+      <Tint
         colors={NOTE_THEMES[d.theme] ?? NOTE_THEMES.paper}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -99,7 +98,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 999,
-    backgroundColor: 'rgba(14,42,63,0.07)',
+    backgroundColor: 'rgba(26,25,22,0.07)',
   },
   tagText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.textSecondary },
 });

@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import type { LucideIcon } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -52,19 +51,12 @@ function Illustration({ icon, gradient }: { icon: LucideIcon; gradient: Gradient
   const [start, end] = gradients[gradient];
   return (
     <View style={styles.illus}>
-      <Animated.View style={[styles.ring, { borderColor: hexToRgba(end, 0.5) }, ringStyle]} />
-      <LinearGradient
-        colors={[hexToRgba(start, 0.22), hexToRgba(end, 0.08)]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.halo}
-      />
+      <Animated.View style={[styles.ring, { borderColor: hexToRgba(end, 0.3) }, ringStyle]} />
+      <View style={[styles.halo, { backgroundColor: hexToRgba(start, 0.1) }]} />
       <View style={styles.haloInner} />
       <Animated.View style={floatStyle}>
         <GradientIcon icon={icon} gradient={gradient} size={84} radius={28} />
       </Animated.View>
-      <View style={[styles.sparkle, { top: 34, right: 46, backgroundColor: start }]} />
-      <View style={[styles.sparkleSmall, { bottom: 44, left: 40, backgroundColor: end }]} />
     </View>
   );
 }
@@ -115,7 +107,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.7)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,1)',
-    boxShadow: '0px 16px 40px rgba(29,92,140,0.10)',
+    boxShadow: '0px 16px 40px rgba(40,36,30,0.10)',
   },
   ring: { position: 'absolute', width: 210, height: 210, borderRadius: 105, borderWidth: 1.5 },
   sparkle: { position: 'absolute', width: 10, height: 10, borderRadius: 5, opacity: 0.8 },

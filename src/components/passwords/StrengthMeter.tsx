@@ -5,7 +5,7 @@ import { Text } from '@/components/ui';
 import { estimateStrength } from '@/features/passwords/strength';
 import { colors, spacing } from '@/theme';
 
-export const STRENGTH_COLORS = ['#EF5F6C', '#F2843B', '#F2C23B', '#3DC7A0', '#12B088'];
+export const STRENGTH_COLORS = ['#B5524A', '#F2843B', '#F2C23B', '#3DC7A0', '#4E7F62'];
 
 /** Four segments that fill and change colour as the password gets stronger. */
 export function StrengthMeter({
@@ -33,7 +33,7 @@ export function StrengthMeter({
         ))}
       </View>
       <View style={styles.row}>
-        <Text variant="caption" style={{ color, fontFamily: 'PlusJakartaSans_700Bold' }}>
+        <Text variant="caption" style={{ color, fontFamily: 'Geist_600SemiBold' }}>
           {t(`passwords.strength.${s.score}` as 'passwords.strength.0')}
         </Text>
         {detail === 'warning' && (

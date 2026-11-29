@@ -3,13 +3,13 @@ import type { VaultItem } from '@/features/vault/repository';
 export const NOTE_ITEM_TYPE = 'note';
 
 export const NOTE_THEMES = {
-  paper: ['#FFFFFF', '#F4F8FB'],
-  butter: ['#FFF4CF', '#FFE9A8'],
-  peach: ['#FFE6D6', '#FFD2BC'],
-  rose: ['#FFE3EC', '#FFCCDB'],
-  lilac: ['#ECE7FF', '#DCD3FF'],
-  sky: ['#E1F1FF', '#CBE6FF'],
-  mint: ['#DDF8EE', '#C5F0E0'],
+  paper: ['#FBFAF7', '#FBFAF7'],
+  butter: ['#F3EBD3', '#F3EBD3'],
+  peach: ['#F2E3D6', '#F2E3D6'],
+  rose: ['#F0E0DF', '#F0E0DF'],
+  lilac: ['#E8E2EB', '#E8E2EB'],
+  sky: ['#E1E6EC', '#E1E6EC'],
+  mint: ['#E1EAE1', '#E1EAE1'],
 } as const satisfies Record<string, readonly [string, string]>;
 export type NoteTheme = keyof typeof NOTE_THEMES;
 export const NOTE_THEME_NAMES = Object.keys(NOTE_THEMES) as NoteTheme[];

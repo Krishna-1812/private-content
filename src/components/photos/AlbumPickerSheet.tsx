@@ -1,5 +1,4 @@
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { FolderMinus, FolderPlus, Images } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +6,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleShee
 import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, PressableScale, Text, TextField } from '@/components/ui';
+import { Button, PressableScale, Text, TextField, Tint } from '@/components/ui';
 import {
   ALBUM_NAME_MAX,
   ALBUM_THEMES,
@@ -27,7 +26,7 @@ function AlbumThumb({ album, cover }: { album: AlbumItem; cover: PhotoItem | nul
   const { uri } = usePhotoUri(cover ?? undefined, 'thumb');
   return (
     <View style={styles.thumb}>
-      <LinearGradient
+      <Tint
         colors={ALBUM_THEMES[album.data.theme]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -197,7 +196,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     maxHeight: '75%',
-    backgroundColor: '#F7FBFE',
+    backgroundColor: '#F7F5F1',
     borderTopLeftRadius: radii.xxl,
     borderTopRightRadius: radii.xxl,
     paddingTop: spacing.sm,

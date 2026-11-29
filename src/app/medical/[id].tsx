@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
   gap: { marginTop: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
-  chipDanger: { backgroundColor: 'rgba(239,95,108,0.12)' },
+  chipDanger: { backgroundColor: 'rgba(181,82,74,0.12)' },
   chipAccent: { backgroundColor: colors.accentSoft },
   chipText: { fontFamily: fonts.semibold, fontSize: 14 },
   call: {

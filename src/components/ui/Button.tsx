@@ -1,8 +1,7 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import type { LucideIcon } from 'lucide-react-native';
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, gradients, radii, shadows, spacing } from '@/theme';
+import { colors, radii, shadows, spacing } from '@/theme';
 
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
@@ -38,8 +37,7 @@ export function Button({
   accessibilityHint,
 }: ButtonProps) {
   const isPrimary = variant === 'primary';
-  const textColor =
-    variant === 'primary' ? colors.textOnAccent : variant === 'danger' ? colors.danger : colors.text;
+  const textColor = variant === 'primary' ? colors.onInk : variant === 'danger' ? colors.danger : colors.text;
 
   return (
     <PressableScale
@@ -51,28 +49,12 @@ export function Button({
       style={[
         styles.base,
         { height: heights[size], alignSelf: fullWidth ? 'stretch' : 'auto' },
-        variant === 'primary' && { boxShadow: shadows.glow },
+        variant === 'primary' && styles.primary,
         variant === 'secondary' && styles.secondary,
         variant === 'danger' && styles.danger,
         style,
       ]}
     >
-      {isPrimary && (
-        <>
-          <LinearGradient
-            colors={gradients.brand}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[StyleSheet.absoluteFill, { borderRadius: radii.pill }]}
-          />
-          <LinearGradient
-            colors={['rgba(255,255,255,0.35)', 'rgba(255,255,255,0)']}
-            start={{ x: 0.5, y: 0 }}
-            end={{ x: 0.5, y: 0.7 }}
-            style={[StyleSheet.absoluteFill, { borderRadius: radii.pill }]}
-          />
-        </>
-      )}
       <View style={styles.content}>
         {loading ? (
           <ActivityIndicator color={textColor} />
@@ -100,6 +82,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
+  },
+  primary: {
+    backgroundColor: colors.ink,
+    boxShadow: shadows.glow,
   },
   secondary: {
     backgroundColor: colors.glassStrong,

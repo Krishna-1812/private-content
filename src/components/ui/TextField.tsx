@@ -74,8 +74,8 @@ const styles = StyleSheet.create({
   } as object,
   mono: { fontFamily: fonts.monoMedium, letterSpacing: 2 },
   focused: {
-    borderColor: 'rgba(59,168,245,0.6)',
-    boxShadow: '0px 0px 0px 4px rgba(59,168,245,0.12)',
+    borderColor: 'rgba(63,102,86,0.6)',
+    boxShadow: '0px 0px 0px 4px rgba(63,102,86,0.12)',
   },
   error: { borderColor: colors.danger },
 });

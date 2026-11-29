@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
   AlignLeft,
@@ -19,7 +18,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View
 import Animated, { FadeIn, Layout } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ConfirmDialog, IconButton, PressableScale, Text, toast } from '@/components/ui';
+import { ConfirmDialog, IconButton, PressableScale, Text, Tint, toast } from '@/components/ui';
 import { deleteNote, saveNote, setNotePinned } from '@/features/notes/library';
 import {
   NOTE_THEMES,
@@ -159,12 +158,7 @@ export default function NoteEditor() {
 
   return (
     <View style={styles.root}>
-      <LinearGradient
-        colors={theme}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
+      <Tint colors={theme} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={[styles.bar, { paddingTop: insets.top + spacing.md }]}>
           <PressableScale
@@ -314,7 +308,7 @@ export default function NoteEditor() {
                 style={[styles.swatchRing, draft.theme === n && styles.swatchOn]}
               >
                 <View style={styles.swatch}>
-                  <LinearGradient colors={NOTE_THEMES[n]} style={StyleSheet.absoluteFill} />
+                  <Tint colors={NOTE_THEMES[n]} style={StyleSheet.absoluteFill} />
                   {draft.theme === n && (
                     <View>
                       <Check size={14} color={colors.accentDeep} strokeWidth={3} />

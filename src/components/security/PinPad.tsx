@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { Delete, type LucideIcon } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -10,7 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { PressableScale, Text } from '@/components/ui';
+import { PressableScale, Text, Tint } from '@/components/ui';
 import { haptics } from '@/lib/haptics';
 import { colors, fonts, gradients, palette, shadows } from '@/theme';
 import { springs } from '@/theme/motion';
@@ -38,11 +37,11 @@ function Dot({ filled, state }: { filled: boolean; state: DotsState }) {
     opacity: scale.get(),
   }));
   const tint =
-    state === 'error' ? [palette.danger, '#FF8A94'] : state === 'success' ? gradients.mint : gradients.brand;
+    state === 'error' ? [palette.danger, '#C97D73'] : state === 'success' ? gradients.mint : gradients.brand;
   return (
     <View style={[styles.dot, state === 'error' && { borderColor: palette.danger }]}>
       <Animated.View style={[StyleSheet.absoluteFill, fillStyle]}>
-        <LinearGradient
+        <Tint
           colors={tint as unknown as [string, string]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
@@ -199,7 +198,7 @@ const styles = StyleSheet.create({
     height: 18,
     borderRadius: 9,
     borderWidth: 1.5,
-    borderColor: 'rgba(14,42,63,0.18)',
+    borderColor: 'rgba(26,25,22,0.18)',
     backgroundColor: 'rgba(255,255,255,0.6)',
     overflow: 'hidden',
   },

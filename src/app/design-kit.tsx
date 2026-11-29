@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { Lock, ShieldCheck, Sparkles } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -14,6 +13,7 @@ import {
   SectionHeader,
   Text,
   TextField,
+  Tint,
 } from '@/components/ui';
 import { CATEGORY_LIST } from '@/features/vault/categories';
 import { gradients, layout, palette, radii, spacing, typography, type TypographyVariant } from '@/theme';
@@ -68,7 +68,7 @@ export default function DesignKitScreen() {
         <View style={styles.swatches}>
           {(Object.keys(gradients) as (keyof typeof gradients)[]).map((g) => (
             <View key={g} style={styles.swatch}>
-              <LinearGradient
+              <Tint
                 colors={gradients[g]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: 'rgba(14,42,63,0.06)',
+    borderColor: 'rgba(26,25,22,0.06)',
   },
   hex: { fontSize: 10.5 },
   row: { flexDirection: 'row', gap: spacing.md },

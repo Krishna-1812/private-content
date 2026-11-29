@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 999,
-    backgroundColor: 'rgba(18,176,136,0.85)',
+    backgroundColor: 'rgba(78,127,98,0.85)',
   },
   privateText: { color: '#FFFFFF', fontFamily: fonts.semibold },
   timer: {
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 999,
-    backgroundColor: 'rgba(239,95,108,0.92)',
+    backgroundColor: 'rgba(181,82,74,0.92)',
   },
   recDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#FFFFFF' },
   timerText: { color: '#FFFFFF', fontFamily: fonts.monoMedium },
@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
   },
   modes: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xl },
   modeText: { color: 'rgba(255,255,255,0.6)', letterSpacing: 1.2, textTransform: 'uppercase', fontSize: 13 },
-  modeOn: { color: '#FFD27A' },
+  modeOn: { color: '#C9A66B' },
   controls: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -433,8 +433,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   shutterPhoto: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#FFFFFF' },
-  shutterRec: { width: 62, height: 62, borderRadius: 31, backgroundColor: '#EF5F6C' },
-  shutterStop: { width: 30, height: 30, borderRadius: 8, backgroundColor: '#EF5F6C' },
+  shutterRec: { width: 62, height: 62, borderRadius: 31, backgroundColor: '#B5524A' },
+  shutterStop: { width: 30, height: 30, borderRadius: 8, backgroundColor: '#B5524A' },
   flip: {
     width: 52,
     height: 52,

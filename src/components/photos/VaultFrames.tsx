@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { Lock, Mountain, Sun } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -13,6 +12,7 @@ import Animated, {
 
 import { ALBUM_THEMES } from '@/features/photos/model';
 import { shadows } from '@/theme';
+import { Tint } from '@/components/ui/Tint';
 
 const FRAMES = [
   { colors: ALBUM_THEMES.peach, rotate: -12, x: -74, y: 18 },
@@ -52,7 +52,7 @@ export function VaultFrames({ size = 150 }: { size?: number }) {
         >
           <View style={[styles.polaroid, { width: w, height: h, padding: w * 0.07 }]}>
             <View style={styles.photo}>
-              <LinearGradient
+              <Tint
                 colors={f.colors}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
@@ -69,8 +69,8 @@ export function VaultFrames({ size = 150 }: { size?: number }) {
         </Animated.View>
       ))}
       <View style={[styles.lock, { top: h - 8 }]}>
-        <LinearGradient
-          colors={['#2D93E8', '#13AE8C']}
+        <Tint
+          colors={['#3F6656', '#4E7F62']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}

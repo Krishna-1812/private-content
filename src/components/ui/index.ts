@@ -19,3 +19,4 @@ export * from './ChoiceChip';
 export * from './ConfirmDialog';
 export * from './DetailRow';
 export * from './Toast';
+export * from './Tint';

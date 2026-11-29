@@ -2,12 +2,17 @@ import '@/i18n';
 
 import { DMMono_400Regular, DMMono_500Medium } from '@expo-google-fonts/dm-mono';
 import {
-  PlusJakartaSans_400Regular,
-  PlusJakartaSans_500Medium,
-  PlusJakartaSans_600SemiBold,
-  PlusJakartaSans_700Bold,
-  PlusJakartaSans_800ExtraBold,
-} from '@expo-google-fonts/plus-jakarta-sans';
+  BricolageGrotesque_600SemiBold,
+  BricolageGrotesque_700Bold,
+  BricolageGrotesque_800ExtraBold,
+} from '@expo-google-fonts/bricolage-grotesque';
+import {
+  Geist_400Regular,
+  Geist_500Medium,
+  Geist_600SemiBold,
+  Geist_700Bold,
+  Geist_800ExtraBold,
+} from '@expo-google-fonts/geist';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -26,11 +31,14 @@ bootstrapVaultData();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    PlusJakartaSans_400Regular,
-    PlusJakartaSans_500Medium,
-    PlusJakartaSans_600SemiBold,
-    PlusJakartaSans_700Bold,
-    PlusJakartaSans_800ExtraBold,
+    Geist_400Regular,
+    Geist_500Medium,
+    Geist_600SemiBold,
+    Geist_700Bold,
+    Geist_800ExtraBold,
+    BricolageGrotesque_600SemiBold,
+    BricolageGrotesque_700Bold,
+    BricolageGrotesque_800ExtraBold,
     DMMono_400Regular,
     DMMono_500Medium,
   });
@@ -100,7 +108,7 @@ export default function RootLayout() {
             options={{
               presentation: 'fullScreenModal',
               animation: 'fade',
-              contentStyle: { backgroundColor: '#06101A' },
+              contentStyle: { backgroundColor: '#0C0B0A' },
             }}
           />
           <Stack.Screen name="photos/album/[id]" />
@@ -186,7 +194,7 @@ export default function RootLayout() {
             options={{
               presentation: 'fullScreenModal',
               animation: 'fade',
-              contentStyle: { backgroundColor: '#D8394F' },
+              contentStyle: { backgroundColor: '#9E3F38' },
             }}
           />
           <Stack.Screen name="docs/index" />

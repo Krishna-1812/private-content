@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.75)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,1)',
-    boxShadow: '0px 8px 20px rgba(29,92,140,0.08)',
+    boxShadow: '0px 8px 20px rgba(40,36,30,0.08)',
   },
-  label: { fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 12, lineHeight: 15 },
+  label: { fontFamily: 'Geist_500Medium', fontSize: 12, lineHeight: 15 },
 });

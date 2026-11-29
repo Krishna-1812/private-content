@@ -1,9 +1,8 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { Phone, Star } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, View } from 'react-native';
 
-import { PressableScale, Text } from '@/components/ui';
+import { PressableScale, Text, Tint } from '@/components/ui';
 import { telUri, type ContactItem } from '@/features/medical/model';
 import { monogramHue } from '@/features/passwords/model';
 import { colors, fonts, radii, shadows, spacing } from '@/theme';
@@ -41,10 +40,7 @@ export function ContactRow({
       style={styles.row}
     >
       <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }]}>
-        <LinearGradient
-          colors={[`hsl(${hue},75%,68%)`, `hsl(${(hue + 30) % 360},65%,52%)`]}
-          style={StyleSheet.absoluteFill}
-        />
+        <Tint colors={[`hsl(${hue},18%,46%)`, `hsl(${hue},18%,46%)`]} style={StyleSheet.absoluteFill} />
         <Text style={[styles.initials, { fontSize: size * 0.36 }]}>{initials(d.name)}</Text>
       </View>
       <View style={styles.flex}>
@@ -52,7 +48,7 @@ export function ContactRow({
           <Text variant={large ? 'headline' : 'bodyStrong'} numberOfLines={1} style={styles.shrink}>
             {d.name}
           </Text>
-          {d.primary && <Star size={13} color="#F2A93B" fill="#F2A93B" strokeWidth={2} />}
+          {d.primary && <Star size={13} color="#B8803A" fill="#B8803A" strokeWidth={2} />}
         </View>
         <Text variant="caption" tone="muted" numberOfLines={1}>
           {[d.relation, d.phone].filter(Boolean).join(' · ')}

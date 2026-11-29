@@ -1,9 +1,8 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { HeartPulse } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { Text } from '@/components/ui';
+import { Text, Tint } from '@/components/ui';
 import { ageFrom, type MedicalData } from '@/features/medical/model';
 import { fonts } from '@/theme';
 
@@ -15,8 +14,8 @@ export function MedicalCard({ data, width }: { data: MedicalData; width: number 
   return (
     <View style={[styles.card, { width, height: width / 1.9, borderRadius: 22 * s }]}>
       <View style={[StyleSheet.absoluteFill, { borderRadius: 22 * s, overflow: 'hidden' }]}>
-        <LinearGradient
-          colors={['#FF8C9E', '#E8546B']}
+        <Tint
+          colors={['#B0645F', '#B0645F']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -24,12 +23,6 @@ export function MedicalCard({ data, width }: { data: MedicalData; width: number 
         <View style={[styles.watermark, { right: -18 * s, bottom: -22 * s }]}>
           <HeartPulse size={140 * s} color="rgba(255,255,255,0.13)" strokeWidth={1.4} />
         </View>
-        <LinearGradient
-          colors={['rgba(255,255,255,0.28)', 'rgba(255,255,255,0)']}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 0.6 }}
-          style={StyleSheet.absoluteFill}
-        />
         <View style={[styles.content, { padding: 18 * s }]}>
           <View style={styles.top}>
             <HeartPulse size={16 * s} color="#FFFFFF" strokeWidth={2.4} />
@@ -68,7 +61,7 @@ export function MedicalCard({ data, width }: { data: MedicalData; width: number 
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFE3E8', boxShadow: '0px 14px 30px rgba(232,84,107,0.33)' },
+  card: { backgroundColor: '#FFE3E8', boxShadow: '0px 14px 30px rgba(176,100,95,0.33)' },
   watermark: { position: 'absolute' },
   content: { flex: 1, justifyContent: 'space-between' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -83,6 +76,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     boxShadow: '0px 6px 16px rgba(0,0,0,0.12)',
   },
-  blood: { color: '#D8394F', fontFamily: fonts.extrabold },
+  blood: { color: '#9E3F38', fontFamily: fonts.extrabold },
   rim: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)' },
 });

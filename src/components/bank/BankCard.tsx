@@ -1,12 +1,13 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { Landmark } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
-import { Text } from '@/components/ui';
+import { Text, Tint } from '@/components/ui';
 import { BANK_THEMES, bankTitle, type BankData } from '@/features/bank/model';
 import { maskAccount } from '@/features/bank/validators';
 import { fonts } from '@/theme';
+
+const GRAIN = require('../../../assets/textures/grain.png') as number;
 
 /** A bank account drawn like a premium passbook card. */
 export function BankCard({
@@ -29,37 +30,20 @@ export function BankCard({
     <View
       style={[
         styles.card,
-        { width, height: h, borderRadius: 22 * s, boxShadow: `0px ${14 * s}px ${30 * s}px ${colors[1]}55` },
+        {
+          width,
+          height: h,
+          borderRadius: 22 * s,
+          boxShadow: `0px ${14 * s}px ${30 * s}px rgba(30,26,20,0.26)`,
+        },
       ]}
     >
       <View style={[StyleSheet.absoluteFill, { borderRadius: 22 * s, overflow: 'hidden' }]}>
-        <LinearGradient
-          colors={colors}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
-        <View
-          style={[
-            styles.circle,
-            {
-              width: width * 0.8,
-              height: width * 0.8,
-              borderRadius: width,
-              top: -width * 0.45,
-              right: -width * 0.3,
-            },
-          ]}
-        />
+        <Tint colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <Image source={GRAIN} resizeMode="repeat" style={[StyleSheet.absoluteFill, styles.grain]} />
         <View style={[styles.watermark, { right: 14 * s, bottom: -10 * s }]}>
           <Landmark size={96 * s} color="rgba(255,255,255,0.12)" strokeWidth={1.4} />
         </View>
-        <LinearGradient
-          colors={['rgba(255,255,255,0.25)', 'rgba(255,255,255,0)']}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 0.6 }}
-          style={StyleSheet.absoluteFill}
-        />
         <View style={[styles.content, { padding: 18 * s }]}>
           <View style={styles.top}>
             <Text style={[styles.bank, { fontSize: 16 * s }]} numberOfLines={1}>
@@ -88,8 +72,8 @@ export function BankCard({
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#E3EEF8' },
-  circle: { position: 'absolute', backgroundColor: 'rgba(255,255,255,0.1)' },
+  card: { backgroundColor: '#ECE8E1' },
+  grain: { width: '100%', height: '100%' },
   watermark: { position: 'absolute' },
   content: { flex: 1, justifyContent: 'space-between' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 8 },

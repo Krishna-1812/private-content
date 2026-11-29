@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
-  libDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(14,42,63,0.1)' },
+  libDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(26,25,22,0.1)' },
   how: { marginTop: spacing.xxxl, gap: spacing.lg },
   howRow: { flexDirection: 'row', gap: spacing.sm },
   howStep: { flex: 1, alignItems: 'center', gap: spacing.xs },

@@ -1,5 +1,4 @@
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import {
   Check,
@@ -31,6 +30,7 @@ import {
   PressableScale,
   Screen,
   Text,
+  Tint,
   toast,
 } from '@/components/ui';
 import { attachmentAsPhoto } from '@/features/docs/attachments';
@@ -86,14 +86,9 @@ function ModeTile({
       style={[styles.mode, selected && styles.modeOn]}
     >
       {selected ? (
-        <LinearGradient
-          colors={gradients.brand}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.modeIcon}
-        >
+        <Tint colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.modeIcon}>
           <Icon size={20} color="#FFFFFF" strokeWidth={2.3} />
-        </LinearGradient>
+        </Tint>
       ) : (
         <View style={[styles.modeIcon, styles.modeIconOff]}>
           <Icon size={20} color={colors.accentDeep} strokeWidth={2.1} />
@@ -336,7 +331,7 @@ export default function ShareRecord() {
           <Animated.View layout={LinearTransition.springify().damping(18)}>
             <GlassCard variant="strong" style={styles.preview}>
               {mode === 'pdf' && (
-                <LinearGradient
+                <Tint
                   colors={gradients[gradient]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
@@ -348,7 +343,7 @@ export default function ShareRecord() {
                   <Text variant="headline" color="#FFFFFF" numberOfLines={1}>
                     {spec.title}
                   </Text>
-                </LinearGradient>
+                </Tint>
               )}
               {fields.length === 0 ? (
                 <Text variant="callout" tone="muted" align="center" style={styles.previewEmpty}>
@@ -465,7 +460,7 @@ const styles = StyleSheet.create({
     height: SCAN_W / 1.4,
     borderRadius: radii.sm,
     overflow: 'hidden',
-    backgroundColor: '#E9F1F8',
+    backgroundColor: '#ECE8E1',
     borderWidth: 2,
     borderColor: 'transparent',
   },
@@ -480,7 +475,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 1,
     borderRadius: 999,
-    backgroundColor: 'rgba(14,42,63,0.6)',
+    backgroundColor: 'rgba(26,25,22,0.6)',
   },
   scanLabelText: { color: '#FFFFFF', fontFamily: fonts.semibold, fontSize: 10, lineHeight: 14 },
   tick: {
@@ -496,7 +491,7 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
   },
   tickOn: { backgroundColor: colors.accent },
-  tickOff: { backgroundColor: 'rgba(14,42,63,0.25)' },
+  tickOff: { backgroundColor: 'rgba(26,25,22,0.25)' },
   hint: { marginLeft: spacing.xs, marginBottom: spacing.lg },
   preview: { padding: 0, overflow: 'hidden', marginBottom: spacing.md },
   previewBand: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: 2 },

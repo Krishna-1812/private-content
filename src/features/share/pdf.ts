@@ -14,11 +14,11 @@ import { chosenFields, type ShareKind, type ShareSpec } from './records';
 const esc = (s: string) =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-const HERO: Record<ShareKind, [string, string]> = {
-  card: ['#3B98F0', '#22B894'],
-  doc: ['#4E6BD8', '#2B3F8C'],
-  note: ['#F5A43C', '#E0628A'],
-  medical: ['#FF7A8E', '#D9446A'],
+const HERO: Record<ShareKind, string> = {
+  card: '#2E3B4E',
+  doc: '#33493F',
+  note: '#7A5A2E',
+  medical: '#7E3F3B',
 };
 
 export interface PdfImage {
@@ -33,7 +33,7 @@ export function recordPdfHtml(
   images: PdfImage[],
   labels: { sharedOn: string },
 ): string {
-  const [a, b] = HERO[spec.kind];
+  const hero = HERO[spec.kind];
   const rows = chosenFields(spec, selected)
     .map((f) =>
       f.bare
@@ -48,22 +48,22 @@ export function recordPdfHtml(
 <style>
   @page { margin: 32px; }
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #0E2A3F; margin: 0; }
-  .hero { border-radius: 22px; padding: 26px 28px; color: #fff; background: linear-gradient(135deg, ${a}, ${b}); }
+  body { font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #1A1916; margin: 0; }
+  .hero { border-radius: 22px; padding: 26px 28px; color: #fff; background: ${hero}; }
   .hero small { text-transform: uppercase; letter-spacing: 1.6px; font-size: 11px; opacity: .85; font-weight: 700; }
   .hero h1 { margin: 6px 0 0; font-size: 28px; letter-spacing: -0.5px; }
-  .card { margin-top: 18px; border: 1px solid #DCEFFD; background: #F7FBFE; border-radius: 18px; padding: 6px 20px; }
-  .row { display: flex; gap: 18px; padding: 12px 0; border-bottom: 1px solid #E6F0F7; }
+  .card { margin-top: 18px; border: 1px solid #E2EAE4; background: #F7F5F1; border-radius: 18px; padding: 6px 20px; }
+  .row { display: flex; gap: 18px; padding: 12px 0; border-bottom: 1px solid #ECE8E1; }
   .row:last-child { border-bottom: 0; }
-  .k { width: 34%; color: #6B8499; font-size: 13px; }
+  .k { width: 34%; color: #8B867C; font-size: 13px; }
   .v { flex: 1; font-size: 15px; font-weight: 600; word-break: break-word; }
   .bare { padding: 14px 0; font-size: 15px; line-height: 1.55; white-space: normal; }
   .scans { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 14px; }
   figure { margin: 0; width: calc(50% - 7px); break-inside: avoid; }
   figure:only-child { width: 72%; margin: 0 auto; }
-  figure img { width: 100%; border-radius: 12px; border: 1px solid #DCEFFD; }
-  figcaption { font-size: 11px; color: #6B8499; margin-top: 4px; text-align: center; }
-  .foot { margin-top: 18px; font-size: 11px; color: #8AA0B3; text-align: center; }
+  figure img { width: 100%; border-radius: 12px; border: 1px solid #E2EAE4; }
+  figcaption { font-size: 11px; color: #8B867C; margin-top: 4px; text-align: center; }
+  .foot { margin-top: 18px; font-size: 11px; color: #8B867C; text-align: center; }
 </style></head><body>
   <div class="hero"><small>${esc(spec.subtitle)}</small><h1>${esc(spec.title)}</h1></div>
   ${rows ? `<div class="card">${rows}</div>` : ''}

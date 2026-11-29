@@ -48,8 +48,8 @@ const styles = StyleSheet.create({
     boxShadow: shadows.sm,
   },
   focused: {
-    borderColor: 'rgba(59,168,245,0.45)',
-    boxShadow: '0px 0px 0px 4px rgba(59,168,245,0.12)',
+    borderColor: 'rgba(63,102,86,0.45)',
+    boxShadow: '0px 0px 0px 4px rgba(63,102,86,0.12)',
   },
   input: {
     flex: 1,

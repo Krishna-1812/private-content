@@ -51,12 +51,6 @@ export const PhotoTile = memo(function PhotoTile({
       accessibilityLabel={accessibilityLabel}
       style={[{ width: size, height: size, borderRadius: radius }, styles.tile, style]}
     >
-      <LinearGradient
-        colors={['#E6EEF9', '#EEF5FB', '#E2ECF7']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
       {uri ? (
         <Image
           source={{ uri }}
@@ -110,7 +104,7 @@ export const PhotoTile = memo(function PhotoTile({
 });
 
 const styles = StyleSheet.create({
-  tile: { overflow: 'hidden', backgroundColor: '#E9F1F8' },
+  tile: { overflow: 'hidden', backgroundColor: '#ECE8E1' },
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   dimmed: { opacity: 0.78 },
   heart: {
@@ -128,7 +122,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 999,
-    backgroundColor: 'rgba(14,42,63,0.55)',
+    backgroundColor: 'rgba(26,25,22,0.55)',
   },
   badgeText: { color: '#FFFFFF', fontFamily: fonts.semibold, fontSize: 10.5, lineHeight: 14 },
   check: {
@@ -140,7 +134,7 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     borderWidth: 1.6,
     borderColor: '#FFFFFF',
-    backgroundColor: 'rgba(14,42,63,0.18)',
+    backgroundColor: 'rgba(26,25,22,0.18)',
     alignItems: 'center',
     justifyContent: 'center',
   },
