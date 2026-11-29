@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { PressableScale, Text, Tint } from '@/components/ui';
-import { NOTE_THEMES, checklistProgress, type NoteItem } from '@/features/notes/model';
+import { checklistProgress, type NoteItem } from '@/features/notes/model';
 import { colors, fonts, radii, shadows, spacing } from '@/theme';
+import { noteColors } from './noteColors';
 
 /** A note on the board: its colour, title, the first lines or list items, tags. */
 export const NoteCard = memo(function NoteCard({ note, onPress }: { note: NoteItem; onPress: () => void }) {
@@ -21,7 +22,7 @@ export const NoteCard = memo(function NoteCard({ note, onPress }: { note: NoteIt
       style={styles.card}
     >
       <Tint
-        colors={NOTE_THEMES[d.theme] ?? NOTE_THEMES.paper}
+        colors={noteColors(d.theme)}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={StyleSheet.absoluteFill}

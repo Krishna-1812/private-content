@@ -43,7 +43,7 @@ import {
 import { startPhotoImport } from '@/features/photos/startImport';
 import { useItems } from '@/features/vault/items';
 import { colors, spacing, type GradientName } from '@/theme';
-import { useCloud } from '@/features/cloud/sync';
+import { useSessionCloud } from '@/features/cloud/sync';
 
 const RECENT_LIMIT = 24;
 
@@ -55,7 +55,7 @@ const HOW: { icon: LucideIcon; gradient: GradientName; title: string; body: stri
 
 function EmptyPhotos() {
   const { t } = useTranslation();
-  const cloudOn = useCloud((st) => !!st.config);
+  const cloudOn = !!useSessionCloud();
   return (
     <>
       <FadeIn index={1}>
@@ -142,7 +142,7 @@ function ImportBanner() {
 
 export default function PhotosScreen() {
   const { t } = useTranslation();
-  const cloudOn = useCloud((st) => !!st.config);
+  const cloudOn = !!useSessionCloud();
   const { width } = useWindowDimensions();
   const items = useItems((s) => s.items);
   const status = useItems((s) => s.status);

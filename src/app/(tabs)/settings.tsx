@@ -20,7 +20,7 @@ import { BrandMark } from '@/components/brand/BrandLogo';
 import { FadeIn, GlassCard, ListRow, Screen, Text } from '@/components/ui';
 import { useAppearance } from '@/features/appearance/store';
 import { cloudAvailable } from '@/features/cloud/api';
-import { useCloud } from '@/features/cloud/sync';
+import { useSessionCloud } from '@/features/cloud/sync';
 import { useSession } from '@/features/security/session';
 import { useBiometricLabel } from '@/features/security/useBiometricLabel';
 import { useSecurityScore } from '@/features/security/useSecurityScore';
@@ -47,7 +47,7 @@ export default function SettingsScreen() {
   const bio = useBiometricLabel();
   const decoyMode = useSession((st) => !!st.session?.decoy);
   const { score } = useSecurityScore();
-  const cloudOn = useCloud((st) => !!st.config);
+  const cloudOn = !!useSessionCloud();
   const look = useAppearance((st) => st.pref);
 
   return (

@@ -13,13 +13,13 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { AnimatedNumber, PressableScale, Text } from '@/components/ui';
-import { useCloud } from '@/features/cloud/sync';
+import { useSessionCloud } from '@/features/cloud/sync';
 import { colors, fonts, radii, shadows, spacing } from '@/theme';
 
 /** "Sealed · 184 things · on this phone", with a softly breathing light. */
 export function SealedPill({ count }: { count: number }) {
   const { t } = useTranslation();
-  const cloudOn = useCloud((s) => !!s.config);
+  const cloudOn = !!useSessionCloud();
   const reduceMotion = useReducedMotion();
   const pulse = useSharedValue(0);
   useEffect(() => {

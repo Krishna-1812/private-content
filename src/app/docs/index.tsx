@@ -24,7 +24,7 @@ import { docExpiry, docSearchText, emptyDoc, selectDocs, type DocData } from '@/
 import { DOC_GROUPS, getTemplate } from '@/features/docs/templates';
 import { useItems } from '@/features/vault/items';
 import { colors, layout, spacing } from '@/theme';
-import { useCloud } from '@/features/cloud/sync';
+import { useSessionCloud } from '@/features/cloud/sync';
 
 const POPULAR_IN = ['aadhaar', 'pan', 'passport', 'driving_licence', 'vehicle_rc', 'health_insurance'];
 const POPULAR = [
@@ -118,7 +118,7 @@ function EmptyDocs({ width }: { width: number }) {
 
 export default function DocsScreen() {
   const { t } = useTranslation();
-  const cloudOn = useCloud((st) => !!st.config);
+  const cloudOn = !!useSessionCloud();
   const { width } = useWindowDimensions();
   const inner = Math.min(width, layout.maxContentWidth) - spacing.gutter * 2;
   const items = useItems((s) => s.items);

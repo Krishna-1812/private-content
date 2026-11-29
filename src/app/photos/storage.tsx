@@ -144,7 +144,7 @@ export default function StorageScreen() {
       )}
 
       <FadeIn index={4} style={styles.note}>
-        <ShieldCheck size={14} color="#4E7F62" strokeWidth={2.4} />
+        <ShieldCheck size={14} color={colors.positive} strokeWidth={2.4} />
         <Text variant="caption" tone="muted" style={styles.flex}>
           {t('photos.storage.note')}
         </Text>

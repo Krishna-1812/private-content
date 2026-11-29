@@ -28,7 +28,7 @@ import {
   SectionHeader,
   Text,
 } from '@/components/ui';
-import { useCloud } from '@/features/cloud/sync';
+import { useSessionCloud } from '@/features/cloud/sync';
 import { daysSince } from '@/features/backup/when';
 import { useSession } from '@/features/security/session';
 import { expiringSoon, type ExpiringEntry } from '@/features/vault/expiring';
@@ -71,7 +71,7 @@ export default function HomeScreen() {
   const items = useItems((s) => s.items);
   const entries = useSearchIndex();
   const recentIds = useRecents((s) => s.ids);
-  const firstName = useCloud((s) => s.config?.name?.trim().split(/\s+/)[0] ?? null);
+  const firstName = useSessionCloud()?.name?.trim().split(/\s+/)[0] ?? null;
 
   const byId = useMemo(() => new Map(entries.map((e) => [e.id, e])), [entries]);
   const favorites = useMemo(

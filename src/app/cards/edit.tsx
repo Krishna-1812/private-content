@@ -51,8 +51,9 @@ import { requestReminderPermission } from '@/features/cards/reminderSync';
 import { useScanStore } from '@/features/cards/scanStore';
 import { findItem, useItems } from '@/features/vault/items';
 import { haptics } from '@/lib/haptics';
-import { colors, layout, spacing } from '@/theme';
+import { colors, layout, palette, spacing } from '@/theme';
 import { celebrate } from '@/components/ui/Celebration';
+import { withAlpha } from '@/components/glass/presets';
 
 type Field = 'number' | 'holder' | 'expiry' | 'cvv' | 'pin' | 'other';
 
@@ -492,7 +493,7 @@ export default function CardEditor() {
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]} pointerEvents="box-none">
         <LinearGradient
-          colors={['rgba(242,239,233,0)', 'rgba(242,239,233,0.92)', '#F2EFE9']}
+          colors={[withAlpha(palette.canvas, 0), withAlpha(palette.canvas, 0.92), palette.canvas]}
           style={StyleSheet.absoluteFill}
           pointerEvents="none"
         />

@@ -13,12 +13,12 @@ import { CARD_THEMES, isCardTheme } from '@/components/cards/cardThemes';
 import { TemplateBadge } from '@/components/docs/TemplateBadge';
 import { SecretBadge } from '@/components/passwords/SecretBadge';
 import { BANK_THEMES, type BankTheme } from '@/features/bank/model';
-import { NOTE_THEMES, type NoteTheme } from '@/features/notes/model';
 import type { SecretKind } from '@/features/passwords/model';
 import { ALBUM_THEMES, type AlbumTheme } from '@/features/photos/model';
 import type { SearchEntry } from '@/features/vault/search';
-import { colors } from '@/theme';
+import { colors, isDark } from '@/theme';
 import { Tint } from '@/components/ui/Tint';
+import { noteColors } from '@/components/notes/noteColors';
 
 function Tile({
   colorsPair,
@@ -83,12 +83,7 @@ export function EntryIcon({
       );
     case 'note':
       return (
-        <Tile
-          colorsPair={NOTE_THEMES[(extra ?? 'butter') as NoteTheme] ?? NOTE_THEMES.butter}
-          icon={NotebookPen}
-          size={size}
-          dark
-        />
+        <Tile colorsPair={noteColors(extra ?? 'butter')} icon={NotebookPen} size={size} dark={!isDark} />
       );
     case 'medical':
       return <Tile colorsPair={['#B0645F', '#B0645F']} icon={HeartPulse} size={size} />;

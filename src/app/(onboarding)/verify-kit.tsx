@@ -17,7 +17,6 @@ import { randomInt } from '@/features/security/crypto/random';
 import { ONBOARDING_STEPS, useOnboarding } from '@/features/security/onboarding';
 import { haptics } from '@/lib/haptics';
 import { colors, fonts, radii, shadows, spacing } from '@/theme';
-import { celebrate } from '@/components/ui/Celebration';
 
 const ROUNDS = 3;
 
@@ -58,7 +57,8 @@ export default function VerifyKit() {
     if (w === q.answer) {
       setWrong(null);
       if (round + 1 >= ROUNDS) {
-        celebrate({ x: 0.5, y: 0.45 });
+        // The next screen celebrates the sealed vault; a buzz is enough here.
+        haptics.success();
         router.replace('/ready');
         return;
       }

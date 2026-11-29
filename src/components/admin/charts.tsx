@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-nativ
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 import { GlassCard, Text } from '@/components/ui';
-import { colors, fonts, radii, spacing } from '@/theme';
+import { colors, fonts, isDark, radii, shadows, spacing } from '@/theme';
 
 /**
  * The admin dashboard's chart kit, built to the dataviz rules: one hue per
@@ -13,11 +13,11 @@ import { colors, fonts, radii, spacing } from '@/theme';
  */
 export const VIZ = {
   accent: colors.accent,
-  accentHover: '#5C8572',
-  wash: 'rgba(63,102,86,0.10)',
-  muted: '#B8B2A7',
-  grid: 'rgba(26,25,22,0.08)',
-  surface: '#FBFAF7',
+  accentHover: isDark ? '#B3D1C0' : '#5C8572',
+  wash: isDark ? 'rgba(156,192,172,0.14)' : 'rgba(63,102,86,0.10)',
+  muted: isDark ? '#5F5A52' : '#B8B2A7',
+  grid: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(26,25,22,0.08)',
+  surface: isDark ? '#22201C' : '#FBFAF7',
 } as const;
 
 function niceMax(v: number) {
@@ -498,8 +498,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
-    boxShadow: '0px 8px 24px rgba(40,36,30,0.16)',
+    backgroundColor: colors.surface,
+    boxShadow: shadows.md,
     borderWidth: 1,
     borderColor: colors.hairline,
   },

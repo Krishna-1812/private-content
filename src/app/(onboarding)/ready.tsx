@@ -100,7 +100,7 @@ export default function Ready() {
               </Animated.View>
             ) : (
               <View style={[styles.badge, styles.badgePending]}>
-                <ActivityIndicator size="large" color="#2F5143" />
+                <ActivityIndicator size="large" color={colors.accentDeep} />
               </View>
             )}
           </View>

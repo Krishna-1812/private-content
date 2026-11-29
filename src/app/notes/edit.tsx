@@ -21,7 +21,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ConfirmDialog, IconButton, PressableScale, Text, Tint, toast } from '@/components/ui';
 import { deleteNote, saveNote, setNotePinned } from '@/features/notes/library';
 import {
-  NOTE_THEMES,
   NOTE_THEME_NAMES,
   convertNote,
   emptyNote,
@@ -35,6 +34,7 @@ import { randomId } from '@/features/security/crypto/random';
 import { useRecents } from '@/features/vault/recents';
 import { findItem, useItems } from '@/features/vault/items';
 import { colors, fonts, layout, radii, spacing, typography } from '@/theme';
+import { noteColors } from '@/components/notes/noteColors';
 
 /** Notes save themselves as you type (and when you leave). */
 export default function NoteEditor() {
@@ -154,7 +154,7 @@ export default function NoteEditor() {
     setFocusId(item.id);
   };
 
-  const theme = NOTE_THEMES[draft.theme] ?? NOTE_THEMES.paper;
+  const theme = noteColors(draft.theme);
 
   return (
     <View style={styles.root}>
@@ -308,7 +308,7 @@ export default function NoteEditor() {
                 style={[styles.swatchRing, draft.theme === n && styles.swatchOn]}
               >
                 <View style={styles.swatch}>
-                  <Tint colors={NOTE_THEMES[n]} style={StyleSheet.absoluteFill} />
+                  <Tint colors={noteColors(n)} style={StyleSheet.absoluteFill} />
                   {draft.theme === n && (
                     <View>
                       <Check size={14} color={colors.accentDeep} strokeWidth={3} />

@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     backgroundColor: 'rgba(181,82,74,0.08)',
   },
-  warnText: { flex: 1, color: '#8F3B34' },
+  warnText: { flex: 1, color: colors.danger },
   check: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
   box: {
     width: 26,

@@ -1,5 +1,5 @@
 import { reloadAppAsync } from 'expo';
-import { Platform } from 'react-native';
+import { Appearance, Platform } from 'react-native';
 import { create } from 'zustand';
 
 import { launchPref, resolveScheme, scheme } from '@/theme/scheme';
@@ -19,6 +19,15 @@ export const useAppearance = create<AppearanceState>((set) => ({
   pending: false,
   setPref: (pref) => {
     writeAppearance(pref);
+    // Keep native chrome (keyboard, alerts) on the same choice, and clear the
+    // override for Automatic so the phone's own setting shows through again.
+    if (Platform.OS !== 'web') {
+      try {
+        Appearance.setColorScheme(pref === 'system' ? 'unspecified' : pref);
+      } catch {
+        // Older runtimes: the next launch applies it.
+      }
+    }
     set({ pref, pending: resolveScheme(pref) !== scheme });
   },
   markPending: (pending) => set({ pending }),

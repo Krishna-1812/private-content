@@ -6,7 +6,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { PressableScale, Text } from '@/components/ui';
-import { colors, fonts, radii, shadows, spacing } from '@/theme';
+import { colors, fonts, isDark, radii, shadows, spacing } from '@/theme';
 
 /** The 12 recovery words in a numbered two-column grid, hidden until tapped. */
 export function RecoveryWords({
@@ -97,7 +97,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    backgroundColor: Platform.OS === 'android' ? 'rgba(242,239,233,0.97)' : 'rgba(255,255,255,0.35)',
+    backgroundColor:
+      Platform.OS === 'android'
+        ? isDark
+          ? 'rgba(28,26,23,0.97)'
+          : 'rgba(242,239,233,0.97)'
+        : isDark
+          ? 'rgba(0,0,0,0.25)'
+          : 'rgba(255,255,255,0.35)',
   },
   revealPill: {
     flexDirection: 'row',

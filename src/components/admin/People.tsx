@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     height: 46,
     paddingHorizontal: spacing.lg,
     borderRadius: radii.pill,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.hairline,
     maxWidth: 480,

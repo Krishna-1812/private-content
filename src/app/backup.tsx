@@ -20,7 +20,7 @@ import { agoKey } from '@/features/backup/when';
 import { formatBytes } from '@/features/photos/model';
 import { useSession } from '@/features/security/session';
 import { useItems } from '@/features/vault/items';
-import { colors, fonts, radii, spacing } from '@/theme';
+import { colors, fonts, isDark, radii, spacing } from '@/theme';
 import { celebrate } from '@/components/ui/Celebration';
 
 function Point({ icon: Icon, title, body }: { icon: LucideIcon; title: string; body: string }) {
@@ -97,7 +97,7 @@ export default function BackupScreen() {
         <GlassCard variant="strong" style={[styles.status, stale && styles.statusStale]}>
           <View style={[styles.statusIcon, stale ? styles.statusIconStale : styles.statusIconOk]}>
             {stale ? (
-              <AlertTriangle size={22} color="#94672C" strokeWidth={2.4} />
+              <AlertTriangle size={22} color={colors.warning} strokeWidth={2.4} />
             ) : (
               <CheckCircle2 size={22} color={colors.positive} strokeWidth={2.4} />
             )}
@@ -181,7 +181,7 @@ export default function BackupScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
   status: { flexDirection: 'row', gap: spacing.md, alignItems: 'center', marginBottom: spacing.lg },
-  statusStale: { backgroundColor: '#FFF9EE' },
+  statusStale: { backgroundColor: isDark ? '#2E2618' : '#FFF9EE' },
   statusIcon: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   statusIconOk: { backgroundColor: 'rgba(78,127,98,0.12)' },
   statusIconStale: { backgroundColor: 'rgba(184,128,58,0.16)' },

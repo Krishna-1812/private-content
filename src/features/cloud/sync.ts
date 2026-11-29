@@ -53,6 +53,26 @@ export const useCloud = create<CloudState>(() => ({
   progress: null,
 }));
 
+/** The cloud account if it belongs to this session's vault (never in a decoy vault). */
+export function cloudFor(
+  config: CloudConfig | null,
+  session: { vaultId: string; decoy?: boolean } | null | undefined,
+): CloudConfig | null {
+  if (!config || !session || session.decoy) return null;
+  return config.vaultId === session.vaultId ? config : null;
+}
+
+/**
+ * The cloud account, only while the vault it belongs to is the one open. The
+ * account is kept per device, so without this a decoy vault would show the
+ * real vault's Google name and "cloud copy on", and give itself away.
+ */
+export function useSessionCloud(): CloudConfig | null {
+  const session = useSession((s) => s.session);
+  const config = useCloud((s) => s.config);
+  return cloudFor(config, session);
+}
+
 const DIRTY_KEY = 'cloud:pending';
 export const isLocalOnlyMeta = (key: string) => key.startsWith('cloud:');
 const BATCH_BYTES = 1_500_000;

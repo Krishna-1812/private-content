@@ -192,5 +192,11 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: 'rgba(184,128,58,0.16)',
   },
-  flagText: { color: '#94672C', fontFamily: fonts.bold, fontSize: 10, lineHeight: 14, letterSpacing: 0.3 },
+  flagText: {
+    color: colors.warning,
+    fontFamily: fonts.bold,
+    fontSize: 10,
+    lineHeight: 14,
+    letterSpacing: 0.3,
+  },
 });

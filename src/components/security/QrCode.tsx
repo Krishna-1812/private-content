@@ -2,7 +2,8 @@ import createQr from 'qrcode-generator';
 import { useMemo } from 'react';
 import Svg, { Path, Rect } from 'react-native-svg';
 
-import { palette } from '@/theme';
+/** QR codes are always dark on white, in either theme, or scanners can't read them. */
+const QR_INK = '#1A1916';
 
 /** Builds the dark-module path for a QR code (also used by the PDF export). */
 export function qrPath(data: string): { size: number; d: string } {
@@ -22,7 +23,7 @@ export function qrPath(data: string): { size: number; d: string } {
 export function QrCode({
   value,
   size = 160,
-  color = palette.ink,
+  color = QR_INK,
 }: {
   value: string;
   size?: number;
