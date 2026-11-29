@@ -36,6 +36,8 @@ export const KV_KEYS = {
   prefs: 'hush.prefs.v1',
   /** Public half of the activity-log key (not secret). */
   logPublicKey: 'hush.log-pubkey.v1',
+  /** Cloud copy account (session token, vault id and its sealed key slots). */
+  cloud: 'mywallet.cloud.v1',
 } as const;
 
 const baseOptions: SecureStore.SecureStoreOptions = {

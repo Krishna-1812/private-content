@@ -320,6 +320,23 @@ export class VaultService {
     return vaultKey ? this.open(header, vaultKey) : null;
   }
 
+  /**
+   * Opens the vault with its raw key (restored from the cloud copy). The key is
+   * checked against the vault's sealed Recovery Kit before it's trusted.
+   */
+  async openWithVaultKey(vaultKey: Uint8Array): Promise<VaultSession> {
+    const header = await this.getPrimaryHeader();
+    if (!header) throw new Error('No vault');
+    const session = this.open(header, vaultKey);
+    try {
+      if (!(await this.getRecoveryPhrase(session))) throw new Error('Vault key check failed');
+    } catch (e) {
+      endSession(session);
+      throw e;
+    }
+    return session;
+  }
+
   // ── Changes while unlocked ─────────────────────────────────────────────
 
   /** Sets a new PIN (also re-binds the vault to this device after recovery). */

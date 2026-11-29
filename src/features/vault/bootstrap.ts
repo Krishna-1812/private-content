@@ -5,6 +5,7 @@ import { collectOrphanFiles } from '@/features/docs/library';
 import { selectDocs } from '@/features/docs/model';
 import { planDocReminders } from '@/features/docs/reminders';
 import { sweepBackupFiles } from '@/features/backup/files';
+import { startCloudSync } from '@/features/cloud/sync';
 import { sweepPlaintextCaches } from '@/features/media/sources';
 import { sweepTempFiles } from '@/features/media/tempFiles';
 import { useImport } from '@/features/photos/importer';
@@ -24,6 +25,8 @@ export function bootstrapVaultData() {
   sweepPlaintextCaches({ includeCamera: true });
   sweepTempFiles();
   sweepBackupFiles();
+  // The cloud copy (if a friend turned it on) follows every encrypted write.
+  void startCloudSync().catch(() => {});
   useSession.subscribe((state, prev) => {
     if (state.lockEpoch === prev.lockEpoch) return;
     // Locked: drop decrypted playback/export copies and the import preview.

@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 
+import { emitVaultChange } from '@/lib/changeBus';
 import { idbBackend, type KVBackend } from '@/lib/webStorage';
 
 /**
@@ -117,6 +118,33 @@ export async function createPersistentVaultDb(stores: {
   };
 }
 
+/** Wraps a database so every write is announced on the change bus (for the cloud copy). */
+export function observeVaultDb(db: VaultDb): VaultDb {
+  return {
+    ...db,
+    async saveVault(id, header) {
+      await db.saveVault(id, header);
+      emitVaultChange({ kind: 'header', vaultId: id });
+    },
+    async setMeta(v, k, value) {
+      await db.setMeta(v, k, value);
+      emitVaultChange({ kind: 'meta', vaultId: v, key: k });
+    },
+    async deleteMeta(v, k) {
+      await db.deleteMeta(v, k);
+      emitVaultChange({ kind: 'meta', vaultId: v, key: k });
+    },
+    async putItem(v, item) {
+      await db.putItem(v, item);
+      emitVaultChange({ kind: 'item', vaultId: v, id: item.id });
+    },
+    async deleteItem(v, id) {
+      await db.deleteItem(v, id);
+      emitVaultChange({ kind: 'item', vaultId: v, id });
+    },
+  };
+}
+
 let instance: Promise<VaultDb> | null = null;
 
 /** The app-wide database: SQLite on device, IndexedDB in the web app. */
@@ -130,6 +158,7 @@ export function getVaultDb(): Promise<VaultDb> {
             items: idbBackend('items'),
           }).catch(() => createMemoryVaultDb())
         : import('./sqliteVaultDb').then((m) => m.openSqliteVaultDb());
+    instance = instance.then(observeVaultDb);
   }
   return instance;
 }

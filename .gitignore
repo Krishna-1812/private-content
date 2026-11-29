@@ -46,3 +46,4 @@ coverage/
 # Skia web runtime (copied by `npm run web:skia`)
 public/canvaskit.wasm
 dist-android/
+server/node_modules/

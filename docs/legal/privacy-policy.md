@@ -6,7 +6,7 @@ _Effective 29 November 2026_
 
 ## The short version
 
-My Wallet does not collect any of your data. There is no account, no server, no analytics, no advertising and no tracking. Everything you put in My Wallet is encrypted and stays on your phone unless you decide to export it.
+My Wallet does not collect any of your data. There is no account, no server, no analytics, no advertising and no tracking (the only exception is the optional cloud copy in the friends test version, described below, which you must turn on yourself). Everything you put in My Wallet is encrypted and stays on your phone unless you decide to export it.
 
 ## What stays on your phone
 
@@ -21,6 +21,8 @@ You can create a backup file (`.mywallet`). It is encrypted on your phone and ca
 My Wallet works fully offline. One feature can use the internet, and only if you turn it on:
 
 - **Password breach check.** My Wallet checks whether your passwords appear in known data breaches using the Have I Been Pwned "Pwned Passwords" service (api.pwnedpasswords.com). Only the first 5 characters of a SHA-1 hash of each password are sent; your passwords themselves never leave your phone and the service cannot work out what they are. This is off by default. The service's own privacy policy is at haveibeenpwned.com/Privacy.
+
+- **Cloud copy (friends test version only).** In the test version shared with friends, you can choose to keep a copy of your vault on the developer's server. It is off unless you turn it on and agree that the developer (the admin) can see everything you store. Your data is encrypted on your phone before upload. Only your cloud password and the admin's password can open it, not the server or its host. You can delete your cloud copy at any time from Settings → Cloud copy, which erases your account and everything stored.
 
 My Wallet makes no other network requests.
 
@@ -44,6 +46,9 @@ If you use them, the activity log (unlocks, wrong PIN attempts, exports) and int
 My Wallet is not directed at children under 13 and does not knowingly collect information from anyone — including children.
 
 ## Deleting your data
+
+If you turned on the cloud copy, delete it from Settings → Cloud copy → Delete my cloud copy. That erases your account and everything stored on the server.
+
 
 Because nothing is stored anywhere except your phone, deleting My Wallet (or using "erase after wrong PINs") permanently deletes your data. Backup files you saved elsewhere remain where you put them until you delete them.
 

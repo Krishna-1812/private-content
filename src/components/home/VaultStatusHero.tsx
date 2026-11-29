@@ -14,6 +14,7 @@ import Animated, {
 import { GlassRim, LiquidGlass } from '@/components/glass';
 import { Text } from '@/components/ui';
 import { radii, spacing } from '@/theme';
+import { useCloud } from '@/features/cloud/sync';
 
 const GRAIN = require('../../../assets/textures/grain.png') as number;
 const FOREST = '#1E3A2F';
@@ -25,6 +26,7 @@ const FOREST = '#1E3A2F';
  */
 export function VaultStatusHero() {
   const { t } = useTranslation();
+  const cloudOn = useCloud((st) => !!st.config);
   const reduceMotion = useReducedMotion();
   const pulse = useSharedValue(0);
 
@@ -63,7 +65,7 @@ export function VaultStatusHero() {
             {t('home.statusTitle')}
           </Text>
           <Text variant="callout" style={styles.body}>
-            {t('home.statusBody')}
+            {t(cloudOn ? 'home.statusBodyCloud' : 'home.statusBody')}
           </Text>
         </View>
         <View style={styles.shieldWrap}>

@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import {
+  Cloud,
   ShieldCheck,
   FileText,
   HardDriveDownload,
@@ -16,6 +17,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { BrandMark } from '@/components/brand/BrandLogo';
 import { FadeIn, GlassCard, ListRow, Screen, Text } from '@/components/ui';
+import { cloudAvailable } from '@/features/cloud/api';
+import { useCloud } from '@/features/cloud/sync';
 import { useSession } from '@/features/security/session';
 import { useBiometricLabel } from '@/features/security/useBiometricLabel';
 import { useSecurityScore } from '@/features/security/useSecurityScore';
@@ -42,6 +45,7 @@ export default function SettingsScreen() {
   const bio = useBiometricLabel();
   const decoyMode = useSession((st) => !!st.session?.decoy);
   const { score } = useSecurityScore();
+  const cloudOn = useCloud((st) => !!st.config);
 
   return (
     <Screen withTabBar title={t('settings.title')} subtitle={t('settings.subtitle')}>
@@ -88,6 +92,15 @@ export default function SettingsScreen() {
       </Group>
 
       <Group title={t('settings.sectionData')} index={3}>
+        {cloudAvailable() && !decoyMode ? (
+          <ListRow
+            icon={Cloud}
+            gradient="ids"
+            title={t('cloud.title')}
+            value={cloudOn ? t('cloud.rowOn') : t('cloud.rowOff')}
+            onPress={() => router.push('/cloud')}
+          />
+        ) : null}
         <ListRow
           icon={HardDriveDownload}
           gradient="mint"

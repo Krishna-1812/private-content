@@ -151,6 +151,9 @@
     "updates": {
       "checkAutomatically": "NEVER",
       "fallbackToCacheTimeout": 0
+    },
+    "extra": {
+      "cloudUrl": ""
     }
   }
 }

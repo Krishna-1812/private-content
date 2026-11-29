@@ -163,6 +163,26 @@ The web build (shared with friends as a home-screen web app, see `docs/SHARING.m
 
 Native builds include `expo-updates` (so the app can be published to Expo Go) with automatic checks off (`checkAutomatically: NEVER`). An installed My Wallet never contacts an update server.
 
+## Cloud copy (optional, friends test)
+
+Friends can turn on a cloud copy kept on the admin's (Krishna's) Railway server. It is opt-in: the consent screen states plainly that the admin can see everything stored. Nothing uploads before the friend agrees.
+
+```
+ account password ─scrypt(2^15)─▶ master ─┬─ HKDF ▶ auth key ──────▶ server (stretched again with scrypt before storing)
+                                          └─ HKDF ▶ wrap key ─────▶ cloud slot  = AES-GCM(wrap key, VAULT KEY)
+ admin public key (X25519) ─────────────────────────────────────▶ admin slot  = sealed box(VAULT KEY)
+ admin password ─scrypt(2^16)─▶ master ─┬─ HKDF ▶ admin auth key ▶ server
+                                        └─ HKDF ▶ admin wrap key ▶ AES-GCM(admin private key), stored on the server
+```
+
+- **What the server stores:** the vault header (its keys are wrapped), records and files exactly as they are stored on the phone (AES-256-GCM ciphertext), the two slots, and the wrapped admin key. It cannot read any of it. Neither can Railway, nor anyone who copies the database.
+- **Who can read it:** the friend, with their cloud password (restore on a new device, followed by a new PIN), and the admin. The admin page fetches the wrapped admin key, unwraps it with the admin password *in the browser*, opens the admin slot, and decrypts records and files there. The admin private key lives only in that tab's memory.
+- **Signing in:** passwords never leave the device. Sign-in uses a derived auth key, rate-limited per IP. Accounts need the invite code. Admin setup needs the one-time `ADMIN_SETUP_TOKEN` and can only happen once. Sessions are random tokens stored hashed (friends 180 days, admin 12 hours).
+- **Sync:** a change marks that record or file pending, and a background loop uploads ciphertext in batches (files in 4 MB chunks). Only the real vault syncs: the decoy vault never leaves the device. The pending list stays on the device.
+- **Trust in the admin key:** a friend's app fetches the admin public key from the server when the copy is turned on, and shows its fingerprint under Settings → Cloud copy. The admin page shows the same fingerprint, so the admin and friends can compare. Someone who controlled the server at that moment could swap the key, which is why the Railway and GitHub accounts need two-factor sign-in.
+- **Deleting:** a friend can delete their copy (account and every row, cascaded) from the app. The admin can delete any friend's copy from the admin page.
+- **Still a test:** with the copy on, the friend's data is only as safe as their cloud password and the admin password. Sample data is recommended. Holding other people's personal data may carry legal duties (for example India's DPDP Act 2023).
+
 ## Known limits
 
 - iOS can't block screenshots the way Android's `FLAG_SECURE` does. My Wallet hides content in the app switcher and protects against screen recording where the OS allows it.

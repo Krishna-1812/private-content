@@ -1,0 +1,21 @@
+{
+  "name": "my-wallet-cloud",
+  "private": true,
+  "type": "module",
+  "description": "My Wallet cloud copy: serves the web app and stores friends' end-to-end encrypted vaults in Postgres.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "postgres": "^3.4.9"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}

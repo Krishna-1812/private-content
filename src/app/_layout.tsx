@@ -79,7 +79,11 @@ export default function RootLayout() {
             {/* First run: create the vault. */}
             <Stack.Protected guard={status === 'needsSetup'}>
               <Stack.Screen name="(onboarding)" options={{ animation: 'fade' }} />
+              <Stack.Screen name="restore-cloud" options={{ gestureEnabled: false }} />
             </Stack.Protected>
+
+            {/* The admin page (web): friends' cloud copies, opened with the admin password. */}
+            <Stack.Screen name="admin" options={{ animation: 'fade' }} />
 
             {/* Restore a .mywallet backup: on a new phone, or over the open vault. */}
             <Stack.Protected guard={status === 'needsSetup' || status === 'unlocked'}>
@@ -243,6 +247,7 @@ export default function RootLayout() {
               <Stack.Screen name="backup" />
               <Stack.Screen name="security/online" />
               <Stack.Screen name="privacy" />
+              <Stack.Screen name="cloud" />
             </Stack.Protected>
           </Stack>
         </BlurTargetView>

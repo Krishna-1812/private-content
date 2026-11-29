@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 
+import { emitVaultChange } from '@/lib/changeBus';
 import { idbBackend, type KVBackend } from '@/lib/webStorage';
 
 /**
@@ -142,6 +143,29 @@ export function createPersistentMediaStore(vaultId: string, backend: KVBackend<U
   };
 }
 
+/** Announces committed and removed files on the change bus (for the cloud copy). */
+export function observeMediaStore(vaultId: string, store: MediaStore): MediaStore {
+  const changed = (name: string) => emitVaultChange({ kind: 'media', vaultId, name });
+  return {
+    ...store,
+    async create(name) {
+      const writer = await store.create(name);
+      return {
+        ...writer,
+        async commit() {
+          const size = await writer.commit();
+          changed(name);
+          return size;
+        },
+      };
+    },
+    async remove(name) {
+      await store.remove(name);
+      changed(name);
+    },
+  };
+}
+
 const stores = new Map<string, Promise<MediaStore>>();
 
 /** The encrypted media folder for one vault: app sandbox on device, IndexedDB on web. */
@@ -152,6 +176,7 @@ export function getMediaStore(vaultId: string): Promise<MediaStore> {
       Platform.OS === 'web'
         ? Promise.resolve(createPersistentMediaStore(vaultId, idbBackend('media')))
         : import('./fileMediaStore').then((m) => m.createFileMediaStore(vaultId));
+    store = store.then((s) => observeMediaStore(vaultId, s));
     stores.set(vaultId, store);
   }
   return store;

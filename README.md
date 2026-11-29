@@ -53,6 +53,7 @@ My Wallet is a calm, beautiful, encrypted vault for iPhone and Android. It keeps
 | + | Renamed to **My Wallet**, new wallet logo, Share on everything | ✅ Done |
 | + | **Pearl Glass** redesign: no gradients, Bricolage Grotesque + Geist, rich card finishes | ✅ Done |
 | + | **Liquid Glass**: native iOS 26 glass, ported glass shader elsewhere, tilt light, lifted lenses, morphing dialogs | ✅ Done |
+| + | **Friends test**: home-screen web app on Railway, Expo Go and APK sharing, opt-in end-to-end encrypted **cloud copy** with an admin page | ✅ Done |
 
 ## Run it on your iPhone
 

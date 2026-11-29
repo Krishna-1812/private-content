@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/brand/BrandLogo';
 import { InstallHint } from '@/components/web/InstallHint';
+import { cloudAvailable } from '@/features/cloud/api';
 import { AuroraBackground, Button, FadeIn, GradientIcon, Text } from '@/components/ui';
 import { CATEGORY_LIST } from '@/features/vault/categories';
 import { useOnboarding } from '@/features/security/onboarding';
@@ -129,6 +130,14 @@ export default function Welcome() {
             fullWidth
             onPress={() => router.push('/restore')}
           />
+          {cloudAvailable() ? (
+            <Button
+              label={t('cloud.restoreButton')}
+              variant="ghost"
+              fullWidth
+              onPress={() => router.push('/restore-cloud')}
+            />
+          ) : null}
           {Platform.OS === 'web' ? (
             <Text variant="caption" tone="muted" align="center" style={styles.webNotice}>
               {t('onboarding.webNotice')}

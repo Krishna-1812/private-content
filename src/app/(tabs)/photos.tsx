@@ -43,6 +43,7 @@ import {
 import { startPhotoImport } from '@/features/photos/startImport';
 import { useItems } from '@/features/vault/items';
 import { colors, spacing, type GradientName } from '@/theme';
+import { useCloud } from '@/features/cloud/sync';
 
 const RECENT_LIMIT = 24;
 
@@ -54,6 +55,7 @@ const HOW: { icon: LucideIcon; gradient: GradientName; title: string; body: stri
 
 function EmptyPhotos() {
   const { t } = useTranslation();
+  const cloudOn = useCloud((st) => !!st.config);
   return (
     <>
       <FadeIn index={1}>
@@ -103,7 +105,7 @@ function EmptyPhotos() {
       <FadeIn index={4} style={styles.note}>
         <ShieldCheck size={14} color={colors.positive} strokeWidth={2.4} />
         <Text variant="caption" tone="muted" align="center">
-          {t('photos.privacyNote')}
+          {t(cloudOn ? 'photos.privacyNoteCloud' : 'photos.privacyNote')}
         </Text>
       </FadeIn>
     </>
@@ -140,6 +142,7 @@ function ImportBanner() {
 
 export default function PhotosScreen() {
   const { t } = useTranslation();
+  const cloudOn = useCloud((st) => !!st.config);
   const { width } = useWindowDimensions();
   const items = useItems((s) => s.items);
   const status = useItems((s) => s.status);
@@ -312,7 +315,7 @@ export default function PhotosScreen() {
           <FadeIn index={4} style={styles.note}>
             <ShieldCheck size={14} color={colors.positive} strokeWidth={2.4} />
             <Text variant="caption" tone="muted" align="center">
-              {t('photos.privacyNote')}
+              {t(cloudOn ? 'photos.privacyNoteCloud' : 'photos.privacyNote')}
             </Text>
           </FadeIn>
         </>
