@@ -8,64 +8,78 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 import path from 'node:path';
 
-const out = (f) => path.resolve('assets', f);
+const PEARL = '#F2EFE9';
+const INK = '#1A1916';
+const SAGE = '#8FA88C';
+const CHAMPAGNE = '#CDB98F';
 
-/** The wallet artwork in a 100×100 box (same drawing as src/components/brand/BrandLogo.tsx). */
-const wallet = (mono = false) =>
-  mono
-    ? `
-  <mask id="cut"><rect width="100" height="100" fill="#fff"/>
-    <path d="M58 50 h20 q8 0 8 8 v2 q0 8-8 8 h-20 q-8 0-8-8 v-2 q0-8 8-8z" fill="none" stroke="#000" stroke-width="3"/>
-    <circle cx="68" cy="57.2" r="2.8" fill="#000"/><path d="M66.8 59h2.4l.7 3.8q.1 .8-.7 .8h-2.4q-.8 0-.7-.8z" fill="#000"/>
-  </mask>
-  <g mask="url(#cut)" fill="#FFFFFF">
-    <rect x="30" y="18" width="40" height="27" rx="5" fill-opacity="0.55" transform="rotate(-9 50 31)"/>
-    <rect x="34" y="21" width="40" height="27" rx="5" fill-opacity="0.8" transform="rotate(4 54 34)"/>
-    <path d="M16 45 q0-9 9-9 h50 q9 0 9 9 v25 q0 9-9 9 h-50 q-9 0-9-9z"/>
-    <path d="M58 50 h20 q8 0 8 8 v2 q0 8-8 8 h-20 q-8 0-8-8 v-2 q0-8 8-8z"/>
-  </g>`
-    : `
-  <g filter="url(#soft)">
-    <rect x="30" y="18" width="40" height="27" rx="5" fill="#1F2F4A" transform="rotate(-9 50 31)"/>
-    <rect x="34" y="21" width="40" height="27" rx="5" fill="#1E3A2F" transform="rotate(4 54 34)"/>
-    <path d="M16 45 q0-9 9-9 h50 q9 0 9 9 v25 q0 9-9 9 h-50 q-9 0-9-9z" fill="#FFFFFF" fill-opacity="0.82" stroke="#FFFFFF" stroke-width="1"/>
-    <path d="M58 50 h20 q8 0 8 8 v2 q0 8-8 8 h-20 q-8 0-8-8 v-2 q0-8 8-8z" fill="#1A1916"/>
-    <circle cx="68" cy="57.2" r="2.8" fill="#F2EFE9"/>
-    <path d="M66.8 59h2.4l.7 3.8q.1 .8-.7 .8h-2.4q-.8 0-.7-.8z" fill="#F2EFE9"/>
+/** Keyhole centred on (cx, cy); `s` = 1 is about 32×66 units. */
+const keyhole = (cx, cy, s, fill) => `
+  <g transform="translate(${cx} ${cy}) scale(${s})" fill="${fill}">
+    <circle cx="0" cy="-14" r="16"/>
+    <path d="M-7 -4 h14 l6 34 q1 6 -5 6 h-16 q-6 0 -5 -6 z"/>
   </g>`;
 
-/** Places the artwork centred in the 1024 canvas at `scale` (1 = the full 100-unit box fills the canvas). */
+const POCKET = 'M232 420 H420 Q512 500 604 420 H792 V744 Q792 820 716 820 H308 Q232 820 232 744 Z';
+const STITCH = 'M268 456 H404 Q512 548 620 456 H756 V736 Q756 784 708 784 H316 Q268 784 268 736 Z';
+
+/**
+ * The Pocket mark in the 1024 box: an ink pocket with pearl stitching and a
+ * champagne keyhole, holding a sage card. Same drawing as
+ * src/components/brand/BrandLogo.tsx.
+ */
+const pocket = (mono = false) =>
+  mono
+    ? `
+  <mask id="cut"><rect width="1024" height="1024" fill="#fff"/>
+    <path d="${STITCH}" fill="none" stroke="#000" stroke-width="10" stroke-dasharray="16 14" stroke-linecap="round"/>
+    ${keyhole(512, 680, 2.4, '#000')}
+  </mask>
+  <g fill="#FFFFFF">
+    <g transform="rotate(-7 512 400)"><rect x="300" y="200" width="440" height="420" rx="44" fill-opacity="0.6"/></g>
+    <path d="${POCKET}" mask="url(#cut)"/>
+  </g>`
+    : `
+  <g transform="rotate(-7 512 400)">
+    <rect x="300" y="200" width="440" height="420" rx="44" fill="${SAGE}"/>
+    <rect x="344" y="250" width="110" height="80" rx="16" fill="#D7E1D2" opacity=".9"/>
+  </g>
+  <path d="${POCKET}" fill="${INK}" filter="url(#soft)"/>
+  <path d="${STITCH}" fill="none" stroke="${PEARL}" stroke-width="5" stroke-dasharray="16 14" stroke-linecap="round" opacity=".35"/>
+  ${keyhole(512, 680, 2.4, CHAMPAGNE)}`;
+
+/** Centres the mark in the 1024 canvas at `scale` (1 = the size in the app icon). */
 const place = (scale, mono = false) =>
-  `<g transform="translate(512 512) scale(${10.24 * scale}) translate(-50 -48.5)">${wallet(mono)}</g>`;
+  `<g transform="translate(512 512) scale(${scale}) translate(-512 -500)">${pocket(mono)}</g>`;
 
 const defs = `
   <defs>
-    <filter id="pool" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="90"/></filter>
     <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="2.2" stdDeviation="2.2" flood-color="#2A251E" flood-opacity="0.22"/>
+      <feDropShadow dx="0" dy="20" stdDeviation="24" flood-color="${INK}" flood-opacity="0.2"/>
     </filter>
   </defs>`;
 
-/** Pearl paper lit by soft pools of sage, clay and slate light. */
-const background = `
-  <rect width="1024" height="1024" fill="#F2EFE9"/>
-  <circle cx="180" cy="800" r="310" fill="#BFD0BE" filter="url(#pool)" opacity="0.9"/>
-  <circle cx="880" cy="300" r="290" fill="#E6C8B0" filter="url(#pool)" opacity="0.9"/>
-  <circle cx="720" cy="990" r="250" fill="#C3CCDB" filter="url(#pool)" opacity="0.8"/>`;
+const background = `<rect width="1024" height="1024" fill="${PEARL}"/>`;
+const icon = `${defs}${background}${place(1)}`;
 
 const svgs = {
-  'icon.png': { size: 1024, svg: `${defs}${background}${place(0.86)}` },
-  'android-icon-background.png': { size: 1024, svg: `${defs}${background}` },
-  'android-icon-foreground.png': { size: 1024, svg: `${defs}${place(0.66)}` },
-  'android-icon-monochrome.png': { size: 1024, svg: place(0.66, true) },
-  'splash-icon.png': {
+  'assets/icon.png': { size: 1024, svg: icon },
+  'assets/android-icon-background.png': { size: 1024, svg: background },
+  'assets/android-icon-foreground.png': { size: 1024, svg: `${defs}${place(0.72)}` },
+  'assets/android-icon-monochrome.png': { size: 1024, svg: place(0.72, true) },
+  'assets/splash-icon.png': {
     size: 1024,
-    svg: `${defs}<clipPath id="sq"><rect x="112" y="112" width="800" height="800" rx="190"/></clipPath><g clip-path="url(#sq)">${background}</g>${place(0.82)}`,
+    svg: `${defs}<rect x="112" y="112" width="800" height="800" rx="190" fill="${PEARL}"/>${place(0.8)}`,
   },
-  'favicon.png': {
+  'assets/favicon.png': {
     size: 96,
-    svg: `${defs}<clipPath id="fv"><rect width="1024" height="1024" rx="240"/></clipPath><g clip-path="url(#fv)">${background}</g>${place(1.02)}`,
+    svg: `${defs}<rect width="1024" height="1024" rx="240" fill="${PEARL}"/>${place(1.3)}`,
   },
+  // Installed web app (manifest + apple-touch-icon). Maskable keeps the mark in the 80% safe zone.
+  'public/icons/icon-180.png': { size: 180, svg: icon },
+  'public/icons/icon-192.png': { size: 192, svg: icon },
+  'public/icons/icon-512.png': { size: 512, svg: icon },
+  'public/icons/maskable-512.png': { size: 512, svg: `${defs}${background}${place(0.8)}` },
 };
 
 const browser = await chromium.launch();
@@ -75,7 +89,7 @@ for (const [file, { size, svg }] of Object.entries(svgs)) {
   await page.setContent(
     `<html><body style="margin:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 1024 1024">${svg}</svg></body></html>`,
   );
-  await page.locator('svg').screenshot({ path: out(file), omitBackground: true });
+  await page.locator('svg').screenshot({ path: path.resolve(file), omitBackground: true });
   console.log('wrote', file);
 }
 await browser.close();

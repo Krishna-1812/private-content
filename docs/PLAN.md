@@ -233,6 +233,7 @@ Each phase ends with: working code on the branch, tests/typecheck/lint passing, 
 
 - Renamed to **My Wallet** everywhere (name under the icon, every screen, permissions, store listing, privacy policy, docs). App ID `com.mywallet.vault`; backups are `.mywallet` files (old `.hush` backups still restore).
 - New logo: a frosted-glass wallet holding navy and forest cards with an ink keyhole clasp, on pearl. App icon, Android adaptive + monochrome icons, splash and favicon regenerated.
+- **Pocket logo** (replaces the wallet): a geometric ink pocket with pearl stitching and a champagne keyhole, holding a sage card, on plain pearl. Chosen from five options. App icon, Android adaptive + monochrome, splash, favicon and the web app's home-screen icons all come from `scripts/generate-icons.mjs`.
 - **Pearl Glass redesign**: see §4. No gradients; Bricolage Grotesque + Geist; muted category tints; rich solid card finishes.
 - Share on everything: photos and videos (one or many), every scan and PDF, IDs & documents (as text, a tidy PDF with the scans, or the original files), cards (no CVV/PIN, ever), notes and Medical IDs.
 - **Liquid Glass**: see §4. Apple's native glass on iOS 26 and a ported glass shader elsewhere, tilt-reactive light, jelly presses, lifted lenses and morphing dialogs.
