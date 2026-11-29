@@ -54,6 +54,11 @@ export function MorphPanel({
   children,
 }: MorphPanelProps) {
   const ref = useRef<ComponentRef<typeof View>>(null);
+  // Latest close callback, without restarting the morph when it changes.
+  const closedRef = useRef(onClosed);
+  useEffect(() => {
+    closedRef.current = onClosed;
+  });
   const reduceMotion = useReducedMotion();
   const [measured, setMeasured] = useState(false);
   const fw = useSharedValue(0);
@@ -91,13 +96,14 @@ export function MorphPanel({
     if (open) {
       progress.set(reduceMotion ? withTiming(1, { duration: 160 }) : withSpring(1, MORPH_IN));
     } else {
+      const finish = () => closedRef.current?.();
       progress.set(
         withTiming(0, MORPH_OUT, (done) => {
-          if (done && onClosed) scheduleOnRN(onClosed);
+          if (done) scheduleOnRN(finish);
         }),
       );
     }
-  }, [open, measured, progress, reduceMotion, onClosed]);
+  }, [open, measured, progress, reduceMotion]);
 
   const clip = useAnimatedStyle(() => {
     const p = Math.min(1, Math.max(0, progress.value));
