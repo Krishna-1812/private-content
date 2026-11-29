@@ -122,13 +122,28 @@ Redesigned after the 10 phases: the first look (sky→mint gradients) read as ge
 
 - **Mood**: light iOS-style glassmorphism on warm paper. Calm, rich, classy; nothing shouts.
 - **Background**: warm pearl `#F2EFE9` with a few soft, slowly drifting pools of muted sage, clay and slate light for the glass to catch.
-- **Surfaces**: frosted white glass (translucent white, bright hairline edge, top highlight, warm neutral shadow). Real blur on the floating tab bar.
+- **Surfaces**: content cards are calm pearl panels lit like glass (bright rim on top, faint shaded rim below, warm shadow). The floating layer is **liquid glass** (below).
 - **No gradients** anywhere: buttons and selected chips are solid ink `#1A1916`; the accent is a deep sage `#3F6656`, used sparingly.
 - **Category colours**: muted solid tints (Cards = slate, Photos = plum, IDs = sage, Passwords = teal, Bank = olive, Notes = ochre, Medical = clay), drawn as a soft wash with the icon in the tint.
 - **Cards**: rich solid finishes (navy, forest, graphite, burgundy, terracotta, midnight, black, champagne, ivory) with a fine grain like printed card stock and a metallic chip.
 - **Type**: Bricolage Grotesque for the brand and large titles; Geist for everything else; DM Mono for card numbers and codes.
 - **Motion**: spring-based (Reanimated), 60/120 fps; press-scale on every tappable; staggered entrances; haptics on key actions.
 - **Icons**: Lucide line icons, rounded.
+
+### Liquid Glass
+
+Built from a study of [liquid_glass_widgets](https://github.com/sdegenaar/liquid_glass_widgets) (Flutter) and [liquidGL](https://github.com/naughtyduk/liquidGL) (WebGL). Neither runs in React Native, so their ideas were ported (credits in `THIRD_PARTY_NOTICES.md`).
+
+- **Where**: Apple's rule. Liquid glass is for the floating layer (tab bar, round header buttons, search, segmented controls, toasts, the photo selection bar, dialogs and sheets) plus the hero surfaces (Home's "vault is sealed" slab in forest glass, the Security score). Lists and cards stay calm so content reads first.
+- **Engine** (`src/components/glass`):
+  - iOS 26+: Apple's real Liquid Glass (`expo-glass-effect`), with true refraction and the system's touch response.
+  - Android, older iOS and web: a real backdrop blur (Android blurs the screens through a `BlurTargetView`), a warm frost, and our GPU shader on top (Skia SkSL, `shader.ts`). The shader draws a hairline rim lit from the top, a dual-lobe specular, a darker meniscus edge on the shadow side, a bevel band and two soft specular pools.
+- **Light that moves**: one gravity-sensor reading, smoothed on the UI thread, steers the light on every pane and the glare on payment, bank, medical and document cards as you tilt the phone. It's static with Reduce Motion and never stored.
+- **Liquid interactions**:
+  - Every tappable squashes, follows your finger a little and wobbles back into shape.
+  - Glass buttons swell rather than sink.
+  - The tab bar, switches and segmented controls lift into a clear lens that magnifies what's under it and can be dragged.
+  - Dialogs and sheets grow out of the button that opened them and shrink back into it.
 
 ---
 
@@ -139,7 +154,7 @@ Redesigned after the 10 phases: the first look (sky→mint gradients) read as ge
 | Framework | Expo SDK 58, React Native 0.88, React 19, TypeScript (strict) |
 | Navigation | Expo Router (file-based, typed routes) |
 | Animation | react-native-reanimated 4 + gesture-handler |
-| Visuals | expo-blur, react-native-svg (expo-linear-gradient only for photo scrims) |
+| Visuals | expo-glass-effect (iOS 26 Liquid Glass), @shopify/react-native-skia (glass shader), expo-blur, react-native-svg |
 | Crypto | expo-crypto (AES-GCM, random), @noble/hashes (scrypt/HKDF) |
 | Secrets | expo-secure-store (Keychain / Keystore, biometric-protected items) |
 | Biometrics | expo-local-authentication |
@@ -219,6 +234,7 @@ Each phase ends with: working code on the branch, tests/typecheck/lint passing, 
 - New logo: a frosted-glass wallet holding navy and forest cards with an ink keyhole clasp, on pearl. App icon, Android adaptive + monochrome icons, splash and favicon regenerated.
 - **Pearl Glass redesign**: see §4. No gradients; Bricolage Grotesque + Geist; muted category tints; rich solid card finishes.
 - Share on everything: photos and videos (one or many), every scan and PDF, IDs & documents (as text, a tidy PDF with the scans, or the original files), cards (no CVV/PIN, ever), notes and Medical IDs.
+- **Liquid Glass**: see §4. Apple's native glass on iOS 26 and a ported glass shader elsewhere, tilt-reactive light, jelly presses, lifted lenses and morphing dialogs.
 
 ## 7. How you'll test on your iPhone
 

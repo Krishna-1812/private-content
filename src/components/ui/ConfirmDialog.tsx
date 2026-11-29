@@ -1,8 +1,9 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
-import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
-import { colors, radii, shadows, spacing, type GradientName } from '@/theme';
+import { MorphPanel, useMorphPresence } from '@/components/glass';
+import { colors, radii, spacing, type GradientName } from '@/theme';
 
 import { Button } from './Button';
 import { GradientIcon } from './GradientIcon';
@@ -22,7 +23,10 @@ export interface ConfirmDialogProps {
   onCancel: () => void;
 }
 
-/** A soft glass confirmation dialog (works the same on iOS, Android and web). */
+/**
+ * A liquid-glass confirmation dialog. It grows out of the button that opened
+ * it and shrinks back into it on dismissal (same on iOS, Android and web).
+ */
 export function ConfirmDialog({
   visible,
   title,
@@ -38,61 +42,65 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const { width } = useWindowDimensions();
   const cardWidth = Math.min(380, width - spacing.xxl * 2);
+  const progress = useSharedValue(0);
+  const { mounted, anchor, onClosed } = useMorphPresence(visible);
+
+  const backdrop = useAnimatedStyle(() => ({ opacity: Math.min(1, progress.value) }));
+
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onCancel} statusBarTranslucent>
-      {visible && (
-        <Animated.View
-          entering={FadeIn.duration(160)}
-          exiting={FadeOut.duration(140)}
-          style={styles.backdrop}
-        >
-          <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} accessibilityLabel={cancelLabel} />
-          <Animated.View
-            entering={ZoomIn.springify().damping(18)}
-            style={[styles.card, { width: cardWidth }]}
-            accessibilityRole="alert"
-          >
-            {icon && (
-              <View style={styles.icon}>
-                <GradientIcon icon={icon} gradient={gradient} size={56} />
-              </View>
-            )}
-            <Text variant="title" align="center">
-              {title}
-            </Text>
-            <Text variant="callout" tone="secondary" align="center" style={styles.body}>
-              {body}
-            </Text>
-            <Button
-              label={confirmLabel}
-              variant={destructive ? 'danger' : 'primary'}
-              loading={loading}
-              onPress={onConfirm}
-              fullWidth
-            />
-            <Button label={cancelLabel} variant="ghost" onPress={onCancel} fullWidth style={styles.cancel} />
+    <Modal visible={mounted} transparent animationType="none" onRequestClose={onCancel} statusBarTranslucent>
+      {mounted && (
+        <View style={styles.root}>
+          <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdrop]}>
+            <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} accessibilityLabel={cancelLabel} />
           </Animated.View>
-        </Animated.View>
+          <MorphPanel
+            open={visible}
+            anchor={anchor}
+            progress={progress}
+            variant="thick"
+            radius={radii.xxl}
+            onClosed={onClosed}
+            style={[styles.card, { width: cardWidth }]}
+          >
+            <View accessibilityRole="alert">
+              {icon && (
+                <View style={styles.icon}>
+                  <GradientIcon icon={icon} gradient={gradient} size={56} />
+                </View>
+              )}
+              <Text variant="title" align="center">
+                {title}
+              </Text>
+              <Text variant="callout" tone="secondary" align="center" style={styles.body}>
+                {body}
+              </Text>
+              <Button
+                label={confirmLabel}
+                variant={destructive ? 'danger' : 'primary'}
+                loading={loading}
+                onPress={onConfirm}
+                fullWidth
+              />
+              <Button
+                label={cancelLabel}
+                variant="ghost"
+                onPress={onCancel}
+                fullWidth
+                style={styles.cancel}
+              />
+            </View>
+          </MorphPanel>
+        </View>
       )}
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: colors.overlay,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xxl,
-  },
-  card: {
-    alignSelf: 'center',
-    padding: spacing.xxl,
-    borderRadius: radii.xxl,
-    backgroundColor: '#FFFFFF',
-    boxShadow: shadows.lg,
-  },
+  root: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xxl },
+  backdrop: { backgroundColor: colors.overlay },
+  card: { alignSelf: 'center', padding: spacing.xxl },
   icon: { alignItems: 'center', marginBottom: spacing.lg },
   body: { marginTop: spacing.sm, marginBottom: spacing.xxl },
   cancel: { marginTop: spacing.sm },

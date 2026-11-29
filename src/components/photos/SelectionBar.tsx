@@ -2,8 +2,9 @@ import type { LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeOutDown, SlideInDown } from 'react-native-reanimated';
 
+import { LiquidGlass } from '@/components/glass';
 import { PressableScale, Text } from '@/components/ui';
-import { fonts, radii, spacing } from '@/theme';
+import { colors, fonts, radii, spacing } from '@/theme';
 
 export interface BarAction {
   key: string;
@@ -28,47 +29,50 @@ export function SelectionBar({
     <Animated.View
       entering={SlideInDown.springify().damping(20)}
       exiting={FadeOutDown.duration(160)}
-      style={[styles.bar, { bottom }]}
+      style={[styles.wrap, { bottom }]}
     >
-      {actions.map(({ key, icon: Icon, label, onPress, danger, active }) => (
-        <PressableScale
-          key={key}
-          onPress={onPress}
-          disabled={disabled}
-          scaleTo={0.88}
-          haptic="tap"
-          accessibilityLabel={label}
-          style={[styles.action, disabled && styles.disabled]}
-        >
-          <View>
-            <Icon
-              size={21}
-              color={danger ? '#E8A39A' : active ? '#E8A39A' : '#FFFFFF'}
-              fill={active ? '#E8A39A' : 'transparent'}
-              strokeWidth={2.1}
-            />
-          </View>
-          <Text style={[styles.label, danger && styles.danger]} numberOfLines={1}>
-            {label}
-          </Text>
-        </PressableScale>
-      ))}
+      <LiquidGlass
+        variant="tinted"
+        tint={colors.ink}
+        radius={radii.xl}
+        shadow="0px 18px 40px rgba(26,25,22,0.3)"
+        style={styles.bar}
+      >
+        {actions.map(({ key, icon: Icon, label, onPress, danger, active }) => (
+          <PressableScale
+            key={key}
+            onPress={onPress}
+            disabled={disabled}
+            scaleTo={0.88}
+            haptic="tap"
+            accessibilityLabel={label}
+            style={[styles.action, disabled && styles.disabled]}
+          >
+            <View>
+              <Icon
+                size={21}
+                color={danger ? '#E8A39A' : active ? '#E8A39A' : '#FFFFFF'}
+                fill={active ? '#E8A39A' : 'transparent'}
+                strokeWidth={2.1}
+              />
+            </View>
+            <Text style={[styles.label, danger && styles.danger]} numberOfLines={1}>
+              {label}
+            </Text>
+          </PressableScale>
+        ))}
+      </LiquidGlass>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  wrap: { position: 'absolute', left: spacing.lg, right: spacing.lg },
   bar: {
-    position: 'absolute',
-    left: spacing.lg,
-    right: spacing.lg,
     flexDirection: 'row',
     justifyContent: 'space-around',
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.sm,
-    borderRadius: radii.xl,
-    backgroundColor: 'rgba(14,30,46,0.92)',
-    boxShadow: '0px 18px 40px rgba(26,25,22,0.35)',
   },
   action: { flex: 1, alignItems: 'center', gap: 4 },
   disabled: { opacity: 0.4 },

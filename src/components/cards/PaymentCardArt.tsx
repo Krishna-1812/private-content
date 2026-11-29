@@ -3,6 +3,7 @@ import { useId, type ReactNode } from 'react';
 import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Path, Rect, Stop } from 'react-native-svg';
 
+import { GlassRim } from '@/components/glass/GlassRim';
 import { Text } from '@/components/ui/Text';
 import { cardGroups } from '@/features/cards/cardNumber';
 import { fonts } from '@/theme';
@@ -30,6 +31,8 @@ export interface PaymentCardArtProps {
   kind?: string;
   /** Replaces the kind label at the top-right (e.g. "•• 4242" in the wallet stack). */
   topRight?: string;
+  /** Catches the light like a real card: a tilt-following specular and lit rim. */
+  glare?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -118,9 +121,11 @@ export function CardSurface({
   theme,
   children,
   style,
+  glare = false,
 }: {
   width: number;
   theme: CardThemeName;
+  glare?: boolean;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
@@ -146,6 +151,9 @@ export function CardSurface({
         {/* A fine grain, like printed card stock. */}
         <Image source={GRAIN} resizeMode="repeat" style={[StyleSheet.absoluteFill, styles.grain]} />
         <View style={[styles.border, { borderRadius: radius }, light && styles.borderLight]} />
+        {glare ? (
+          <GlassRim variant={light ? 'regular' : 'tinted'} radius={radius} sheen={light ? 1.2 : 0.9} />
+        ) : null}
       </View>
       {children}
     </View>
@@ -166,6 +174,7 @@ export function PaymentCardArt({
   kind = 'Debit',
   topRight,
   style,
+  glare = false,
 }: PaymentCardArtProps) {
   const t = CARD_THEMES[theme];
   const s = width / 340; // scale relative to the design width
@@ -175,7 +184,7 @@ export function PaymentCardArt({
   const long = groups.join('').length > 16;
 
   return (
-    <CardSurface width={width} theme={theme} style={style}>
+    <CardSurface width={width} theme={theme} style={style} glare={glare}>
       <View style={[styles.content, { padding: 20 * s }]}>
         <View style={styles.rowBetween}>
           <Text
@@ -257,6 +266,7 @@ export function PaymentCardBack({
   hint,
   network,
   style,
+  glare = false,
 }: {
   width: number;
   theme?: CardThemeName;
@@ -265,6 +275,7 @@ export function PaymentCardBack({
   hint?: string;
   network?: string | null;
   style?: StyleProp<ViewStyle>;
+  glare?: boolean;
 }) {
   const t = CARD_THEMES[theme];
   const s = width / 340;
@@ -272,7 +283,7 @@ export function PaymentCardBack({
   const shown = cvv ? (revealed ? cvv : '•'.repeat(cvv.length)) : '—';
 
   return (
-    <CardSurface width={width} theme={theme} style={style}>
+    <CardSurface width={width} theme={theme} style={style} glare={glare}>
       <View style={[styles.stripe, { top: 22 * s, height: 44 * s }]} />
       <View style={[styles.backBody, { paddingHorizontal: 20 * s, top: 84 * s }]}>
         <View style={[styles.row, { gap: 10 * s }]}>

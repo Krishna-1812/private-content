@@ -11,12 +11,18 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { GlassRim, LiquidGlass } from '@/components/glass';
 import { Text } from '@/components/ui';
 import { radii, spacing } from '@/theme';
 
 const GRAIN = require('../../../assets/textures/grain.png') as number;
+const FOREST = '#1E3A2F';
 
-/** The home hero: a deep forest card, like fine card stock, showing the vault is sealed. */
+/**
+ * The home hero: a slab of deep forest liquid glass showing the vault is
+ * sealed. The pearl light behind glows through it, and its highlights move
+ * as you tilt the phone.
+ */
 export function VaultStatusHero() {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
@@ -33,8 +39,17 @@ export function VaultStatusHero() {
   }));
 
   return (
-    <View style={styles.card}>
-      <Image source={GRAIN} resizeMode="repeat" style={[StyleSheet.absoluteFill, styles.grain]} />
+    <LiquidGlass
+      variant="tinted"
+      tint={FOREST}
+      radius={radii.xxl}
+      sheen={1}
+      shadow="0px 18px 36px rgba(30,40,32,0.26)"
+      style={styles.card}
+    >
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.clip]}>
+        <Image source={GRAIN} resizeMode="repeat" style={[StyleSheet.absoluteFill, styles.grain]} />
+      </View>
 
       <View style={styles.row}>
         <View style={styles.text}>
@@ -54,25 +69,19 @@ export function VaultStatusHero() {
         <View style={styles.shieldWrap}>
           <Animated.View style={[styles.shieldRing, ringStyle]} />
           <View style={styles.shield}>
+            <GlassRim variant="clear" radius={36} sheen={0.6} />
             <ShieldCheck size={34} color="#E9E1CF" strokeWidth={2} />
           </View>
         </View>
       </View>
-    </View>
+    </LiquidGlass>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: radii.xxl,
-    padding: spacing.xxl,
-    overflow: 'hidden',
-    backgroundColor: '#1E3A2F',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    boxShadow: '0px 18px 36px rgba(30,40,32,0.28)',
-  },
-  grain: { width: '100%', height: '100%' },
+  card: { padding: spacing.xxl },
+  clip: { borderRadius: radii.xxl, overflow: 'hidden' },
+  grain: { width: '100%', height: '100%', opacity: 0.5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   text: { flex: 1 },
   chip: {
@@ -106,8 +115,6 @@ const styles = StyleSheet.create({
     borderRadius: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.22)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.55)',
+    backgroundColor: 'rgba(255,255,255,0.14)',
   },
 });

@@ -1,8 +1,10 @@
 import { Search, ScanLine } from 'lucide-react-native';
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput } from 'react-native';
 
-import { colors, fonts, radii, shadows, spacing } from '@/theme';
+import { LiquidGlass } from '@/components/glass';
+
+import { colors, fonts, spacing } from '@/theme';
 
 export interface SearchBarProps {
   placeholder: string;
@@ -14,7 +16,7 @@ export interface SearchBarProps {
 export function SearchBar({ placeholder, value, onChangeText, editable = true }: SearchBarProps) {
   const [focused, setFocused] = useState(false);
   return (
-    <View style={[styles.wrap, focused && styles.focused]}>
+    <LiquidGlass radius="pill" style={[styles.wrap, focused && styles.focused]}>
       <Search size={19} color={focused ? colors.accent : colors.textMuted} strokeWidth={2.2} />
       <TextInput
         value={value}
@@ -30,7 +32,7 @@ export function SearchBar({ placeholder, value, onChangeText, editable = true }:
         accessibilityLabel={placeholder}
       />
       <ScanLine size={19} color={colors.textMuted} strokeWidth={2} />
-    </View>
+    </LiquidGlass>
   );
 }
 
@@ -41,15 +43,9 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     height: 54,
     paddingHorizontal: spacing.lg + 2,
-    borderRadius: radii.pill,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.sm,
   },
   focused: {
-    borderColor: 'rgba(63,102,86,0.45)',
-    boxShadow: '0px 0px 0px 4px rgba(63,102,86,0.12)',
+    boxShadow: '0px 0px 0px 3px rgba(63,102,86,0.18), 0px 10px 26px rgba(40,36,30,0.10)',
   },
   input: {
     flex: 1,

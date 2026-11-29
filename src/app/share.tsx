@@ -23,6 +23,7 @@ import { attachmentLabel } from '@/components/docs/AttachmentStrip';
 import {
   Button,
   ChoiceChip,
+  SegmentedControl,
   ConfirmDialog,
   FadeIn,
   GlassCard,
@@ -51,7 +52,7 @@ import {
 import { releaseTempFile } from '@/features/media/tempFiles';
 import { findItem, useItems } from '@/features/vault/items';
 import { copySecret } from '@/lib/secureClipboard';
-import { colors, fonts, gradients, radii, shadows, spacing, type GradientName } from '@/theme';
+import { colors, fonts, gradients, radii, spacing, type GradientName } from '@/theme';
 
 type Mode = 'text' | 'pdf' | 'files';
 
@@ -61,48 +62,6 @@ const KIND: Record<ShareKind, { icon: LucideIcon; gradient: GradientName }> = {
   note: { icon: NotebookPen, gradient: 'notes' },
   medical: { icon: HeartPulse, gradient: 'medical' },
 };
-
-function ModeTile({
-  icon: Icon,
-  label,
-  hint,
-  selected,
-  onPress,
-}: {
-  icon: LucideIcon;
-  label: string;
-  hint: string;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <PressableScale
-      onPress={onPress}
-      scaleTo={0.95}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      accessibilityLabel={label}
-      accessibilityHint={hint}
-      style={[styles.mode, selected && styles.modeOn]}
-    >
-      {selected ? (
-        <Tint colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.modeIcon}>
-          <Icon size={20} color="#FFFFFF" strokeWidth={2.3} />
-        </Tint>
-      ) : (
-        <View style={[styles.modeIcon, styles.modeIconOff]}>
-          <Icon size={20} color={colors.accentDeep} strokeWidth={2.1} />
-        </View>
-      )}
-      <Text variant="bodyStrong" style={styles.modeLabel}>
-        {label}
-      </Text>
-      <Text variant="caption" tone="muted" numberOfLines={2} align="center">
-        {hint}
-      </Text>
-    </PressableScale>
-  );
-}
 
 function ScanPick({
   a,
@@ -265,11 +224,15 @@ export default function ShareRecord() {
         <Text variant="overline" tone="muted" style={styles.label}>
           {t('share.sendAs')}
         </Text>
-        <View style={styles.modes} accessibilityRole="radiogroup">
-          {modes.map((m) => (
-            <ModeTile key={m} {...modeInfo[m]} selected={mode === m} onPress={() => setMode(m)} />
-          ))}
-        </View>
+        <SegmentedControl
+          segments={modes.map((m) => ({ value: m, label: modeInfo[m].label, icon: modeInfo[m].icon }))}
+          value={mode}
+          onChange={setMode}
+          accessibilityLabel={t('share.sendAs')}
+        />
+        <Text variant="caption" tone="muted" style={styles.modeHint}>
+          {modeInfo[mode].hint}
+        </Text>
       </FadeIn>
 
       {mode !== 'files' && spec.fields.length > 0 && (
@@ -437,22 +400,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, marginBottom: spacing.xxl },
   label: { marginBottom: spacing.sm, marginLeft: spacing.xs },
-  modes: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.xxl },
-  mode: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radii.lg,
-    backgroundColor: 'rgba(255,255,255,0.72)',
-    borderWidth: 1.5,
-    borderColor: colors.hairline,
-  },
-  modeOn: { backgroundColor: '#FFFFFF', borderColor: colors.accent, boxShadow: shadows.glow },
-  modeIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  modeIconOff: { backgroundColor: colors.accentSoft },
-  modeLabel: { marginTop: 2 },
+  modeHint: { marginTop: spacing.sm, marginBottom: spacing.xxl, marginLeft: spacing.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.xxl },
   scans: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginBottom: spacing.sm },
   scan: {

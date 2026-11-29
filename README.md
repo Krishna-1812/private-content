@@ -4,6 +4,8 @@
 
 My Wallet is a calm, beautiful, encrypted vault for iPhone and Android. It keeps your cards, private photos, IDs, passwords, bank details, notes and emergency info in one place. It opens with Face ID in under two seconds, and it's offline by default.
 
+![My Wallet · Liquid Glass](docs/screens/liquid-glass.png)
+
 ![My Wallet · Pearl Glass](docs/screens/pearl-glass.png)
 
 ![My Wallet · New name, new logo & Share](docs/screens/my-wallet.png)
@@ -50,6 +52,7 @@ My Wallet is a calm, beautiful, encrypted vault for iPhone and Android. It keeps
 | 10 | Backup, restore, polish & launch prep | ✅ Done |
 | + | Renamed to **My Wallet**, new wallet logo, Share on everything | ✅ Done |
 | + | **Pearl Glass** redesign: no gradients, Bricolage Grotesque + Geist, rich card finishes | ✅ Done |
+| + | **Liquid Glass**: native iOS 26 glass, ported glass shader elsewhere, tilt light, lifted lenses, morphing dialogs | ✅ Done |
 
 ## Run it on your iPhone
 
@@ -137,7 +140,7 @@ You only need to rebuild (step 5) when a phase adds new native modules. Every ph
 | `npm run lint` | ESLint (Expo config) |
 | `npm test` | Unit tests (Jest) |
 | `npm run format` | Prettier |
-| `npm run export:web` | Web build (used for visual review) |
+| `npm run export:web` | Web build (used for visual review; run `npm run web:skia` once first so the glass shader loads) |
 | `node scripts/generate-icons.mjs` | Re-render the app icon set from SVG |
 
 ## Project structure

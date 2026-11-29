@@ -49,6 +49,7 @@ export function WalletStack({ cards, width }: { cards: CardItem[]; width: number
                 network={card.data.network}
                 kind={t(`cards.kind.${card.data.kind}`)}
                 topRight={`•• ${lastFour(card.data.number)}`}
+                glare
               />
             </PressableScale>
           </Animated.View>

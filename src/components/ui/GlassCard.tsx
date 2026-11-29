@@ -19,9 +19,11 @@ const fill: Record<GlassVariant, string> = {
 };
 
 /**
- * Frosted glass surface. On the airy Soft Light canvas a translucent white
- * fill + bright hairline border + long sky-tinted shadow reads as frosted
- * glass while staying fast on every device.
+ * A calm pearl content surface. Following Apple's rule (and
+ * liquid_glass_widgets' `GlassSurfaceStyle.solid`), content cards stay quiet
+ * so the floating liquid glass reads clearly above them; they borrow its
+ * lighting, though: a bright rim where the light from the top catches the
+ * edge, and a faint shaded rim along the bottom.
  */
 export function GlassCard({
   variant = 'default',
@@ -54,14 +56,14 @@ export function GlassCard({
 }
 
 const styles = StyleSheet.create({
-  base: {
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-  },
+  base: {},
   highlight: {
     ...StyleSheet.absoluteFill,
+    borderWidth: 1,
     borderTopWidth: 1.5,
-    borderColor: 'rgba(255,255,255,1)',
-    opacity: 0.9,
+    borderTopColor: 'rgba(255,255,255,1)',
+    borderLeftColor: 'rgba(255,255,255,0.55)',
+    borderRightColor: 'rgba(255,255,255,0.55)',
+    borderBottomColor: 'rgba(26,25,22,0.05)',
   },
 });

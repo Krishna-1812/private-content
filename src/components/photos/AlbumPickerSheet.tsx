@@ -3,9 +3,10 @@ import { FolderMinus, FolderPlus, Images } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MorphPanel, useMorphPresence } from '@/components/glass';
 import { Button, PressableScale, Text, TextField, Tint } from '@/components/ui';
 import {
   ALBUM_NAME_MAX,
@@ -72,6 +73,10 @@ export function AlbumPickerSheet({
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
 
+  const progress = useSharedValue(0);
+  const { mounted, anchor, onClosed } = useMorphPresence(visible);
+  const backdrop = useAnimatedStyle(() => ({ opacity: Math.min(1, progress.value) }));
+
   const close = () => {
     setCreating(false);
     setName('');
@@ -79,19 +84,24 @@ export function AlbumPickerSheet({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={close} statusBarTranslucent>
-      {visible && (
+    <Modal visible={mounted} transparent animationType="none" onRequestClose={close} statusBarTranslucent>
+      {mounted && (
         <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <Animated.View entering={FadeIn.duration(160)} style={styles.backdrop}>
+          <Animated.View style={[styles.backdrop, backdrop]}>
             <Pressable
               style={StyleSheet.absoluteFill}
               onPress={close}
               accessibilityLabel={t('common.cancel')}
             />
           </Animated.View>
-          <Animated.View
-            entering={SlideInDown.springify().damping(20)}
-            style={[styles.sheet, { paddingBottom: insets.bottom + spacing.lg }]}
+          <MorphPanel
+            open={visible}
+            anchor={anchor}
+            progress={progress}
+            variant="thick"
+            radius={radii.xxl + 4}
+            onClosed={onClosed}
+            style={[styles.sheet, { bottom: Math.max(insets.bottom, spacing.sm) }]}
           >
             <View style={styles.grabber} />
             <Text variant="headline" style={styles.title}>
@@ -180,7 +190,7 @@ export function AlbumPickerSheet({
                 </PressableScale>
               )}
             </ScrollView>
-          </Animated.View>
+          </MorphPanel>
         </KeyboardAvoidingView>
       )}
     </Modal>
@@ -192,14 +202,11 @@ const styles = StyleSheet.create({
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.overlay },
   sheet: {
     position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
+    left: spacing.sm,
+    right: spacing.sm,
     maxHeight: '75%',
-    backgroundColor: '#F7F5F1',
-    borderTopLeftRadius: radii.xxl,
-    borderTopRightRadius: radii.xxl,
     paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
   },
   grabber: {
     alignSelf: 'center',

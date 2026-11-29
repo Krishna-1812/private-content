@@ -2,6 +2,7 @@ import { Landmark } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Image, StyleSheet, View } from 'react-native';
 
+import { GlassRim } from '@/components/glass/GlassRim';
 import { Text, Tint } from '@/components/ui';
 import { BANK_THEMES, bankTitle, type BankData } from '@/features/bank/model';
 import { maskAccount } from '@/features/bank/validators';
@@ -14,10 +15,13 @@ export function BankCard({
   data,
   width,
   revealed = false,
+  glare = false,
 }: {
   data: BankData;
   width: number;
   revealed?: boolean;
+  /** Tilt-following light on the card. */
+  glare?: boolean;
 }) {
   const { t } = useTranslation();
   const s = width / 340;
@@ -66,6 +70,7 @@ export function BankCard({
           </View>
         </View>
         <View style={[StyleSheet.absoluteFill, styles.rim, { borderRadius: 22 * s }]} pointerEvents="none" />
+        {glare ? <GlassRim variant="tinted" radius={22 * s} sheen={0.9} /> : null}
       </View>
     </View>
   );

@@ -110,7 +110,7 @@ export default function BankDetail() {
             delayLongPress={250}
             accessibilityLabel={t('docs.detail.holdToReveal')}
           >
-            <BankCard data={d} width={cardW} revealed={revealed} />
+            <BankCard data={d} width={cardW} revealed={revealed} glare />
           </Pressable>
           <Text variant="caption" tone="muted">
             {t('docs.detail.holdToReveal')}

@@ -1,7 +1,8 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, shadows } from '@/theme';
+import { LiquidGlass } from '@/components/glass';
+import { colors } from '@/theme';
 
 import { PressableScale } from './PressableScale';
 
@@ -15,6 +16,10 @@ export interface IconButtonProps {
   style?: StyleProp<ViewStyle>;
 }
 
+/**
+ * A round control. The glass tone is a floating bead of liquid glass that
+ * swells under the finger like iOS 26 controls (rather than sinking).
+ */
 export function IconButton({
   icon: Icon,
   onPress,
@@ -24,30 +29,26 @@ export function IconButton({
   color = colors.text,
   style,
 }: IconButtonProps) {
+  const glass = tone === 'glass';
   return (
     <PressableScale
       onPress={onPress}
       accessibilityLabel={accessibilityLabel}
-      scaleTo={0.9}
+      scaleTo={glass ? 1.1 : 0.9}
       hitSlop={8}
-      style={[
-        styles.base,
-        { width: size, height: size, borderRadius: size / 2 },
-        tone === 'glass' && styles.glass,
-        style,
-      ]}
+      style={[styles.base, { width: size, height: size, borderRadius: size / 2 }, style]}
     >
-      <Icon size={size * 0.45} color={color} strokeWidth={2} />
+      {glass ? (
+        <LiquidGlass radius={size / 2} interactive style={[StyleSheet.absoluteFill, styles.base]}>
+          <Icon size={size * 0.45} color={color} strokeWidth={2} />
+        </LiquidGlass>
+      ) : (
+        <Icon size={size * 0.45} color={color} strokeWidth={2} />
+      )}
     </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   base: { alignItems: 'center', justifyContent: 'center' },
-  glass: {
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.sm,
-  },
 });

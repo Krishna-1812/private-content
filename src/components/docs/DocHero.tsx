@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { GlassRim } from '@/components/glass/GlassRim';
 import { Text, Tint } from '@/components/ui';
 import { attachmentAsPhoto } from '@/features/docs/attachments';
 import { formatIsoDate } from '@/features/docs/dates';
@@ -50,12 +51,15 @@ export function DocHero({
   width,
   attachment,
   revealed = false,
+  glare = false,
 }: {
   data: DocData;
   width: number;
   /** The side to show; falls back to the designed card. */
   attachment?: DocAttachment | null;
   revealed?: boolean;
+  /** Tilt-following light on the card. */
+  glare?: boolean;
 }) {
   const { t } = useTranslation();
   const height = width / DOC_ASPECT;
@@ -137,6 +141,7 @@ export function DocHero({
           </>
         )}
         <View style={[StyleSheet.absoluteFill, styles.rim, { borderRadius: radius }]} pointerEvents="none" />
+        {glare ? <GlassRim variant="tinted" radius={radius} sheen={0.9} /> : null}
       </View>
     </View>
   );

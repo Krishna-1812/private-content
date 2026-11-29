@@ -148,6 +148,7 @@ export default function CardDetail() {
                 expiry={card.expiry || '—'}
                 network={card.network}
                 kind={kind}
+                glare
               />
             }
             back={
@@ -158,6 +159,7 @@ export default function CardDetail() {
                 revealed={holding}
                 hint={t('cards.holdToReveal').toUpperCase()}
                 network={card.network}
+                glare
               />
             }
           />

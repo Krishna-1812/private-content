@@ -20,6 +20,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { LiquidGlass } from '@/components/glass';
 import { ProgressRing } from '@/components/photos/ProgressRing';
 import {
   ChoiceChip,
@@ -123,26 +124,28 @@ export default function SecurityCenter() {
 
   return (
     <Screen back title={t('stealth.title')} subtitle={t('stealth.subtitle')}>
-      <FadeIn index={1} style={styles.hero}>
-        <ProgressRing size={168} stroke={13} progress={score / 100} colors={BAND_COLORS[band]}>
-          <Text style={styles.score} accessibilityLabel={`${t('stealth.score')}: ${score}`}>
-            {score}
-          </Text>
-          <Text variant="caption" tone="muted">
-            {t('stealth.score')}
-          </Text>
-        </ProgressRing>
-        <View style={styles.heroText}>
-          <Text variant="headline" align="center">
-            {t(`stealth.band_${band}`)}
-          </Text>
-          <Text variant="caption" tone="muted" align="center">
-            {t('stealth.stepsDone', {
-              done: visibleChecks.filter((c) => c.done).length,
-              total: visibleChecks.length,
-            })}
-          </Text>
-        </View>
+      <FadeIn index={1}>
+        <LiquidGlass radius={radii.xxl} sheen={0.9} style={styles.hero}>
+          <ProgressRing size={168} stroke={13} progress={score / 100} colors={BAND_COLORS[band]}>
+            <Text style={styles.score} accessibilityLabel={`${t('stealth.score')}: ${score}`}>
+              {score}
+            </Text>
+            <Text variant="caption" tone="muted">
+              {t('stealth.score')}
+            </Text>
+          </ProgressRing>
+          <View style={styles.heroText}>
+            <Text variant="headline" align="center">
+              {t(`stealth.band_${band}`)}
+            </Text>
+            <Text variant="caption" tone="muted" align="center">
+              {t('stealth.stepsDone', {
+                done: visibleChecks.filter((c) => c.done).length,
+                total: visibleChecks.length,
+              })}
+            </Text>
+          </View>
+        </LiquidGlass>
       </FadeIn>
 
       <Group title={t('stealth.checklist')} index={2}>
@@ -316,7 +319,13 @@ function WipeBadge({ gradient }: { gradient: GradientName }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  hero: { alignItems: 'center', gap: spacing.lg, marginBottom: spacing.xxl },
+  hero: {
+    alignItems: 'center',
+    gap: spacing.lg,
+    marginBottom: spacing.xxl,
+    paddingVertical: spacing.xxl,
+    paddingHorizontal: spacing.xl,
+  },
   heroText: { alignItems: 'center', gap: 2 },
   score: { fontFamily: fonts.extrabold, fontSize: 48, lineHeight: 54, color: colors.text },
   group: { marginBottom: spacing.xxl },

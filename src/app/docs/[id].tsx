@@ -179,7 +179,7 @@ export default function DocDetail() {
             accessibilityLabel={shown ? t('docs.editor.front') : t('docs.detail.holdToReveal')}
           >
             <Animated.View key={shown?.id ?? 'art'} entering={RFadeIn.duration(220)}>
-              <DocHero data={data} width={heroWidth} attachment={shown} revealed={revealed} />
+              <DocHero data={data} width={heroWidth} attachment={shown} revealed={revealed} glare />
             </Animated.View>
           </Pressable>
           {back && (

@@ -90,7 +90,7 @@ export default function MedicalDetail() {
       </View>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.huge }]}>
         <FadeIn index={0} style={styles.hero}>
-          <MedicalCard data={d} width={cardW} />
+          <MedicalCard data={d} width={cardW} glare />
         </FadeIn>
         <FadeIn index={1} style={styles.section}>
           <Button

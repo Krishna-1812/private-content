@@ -39,6 +39,7 @@ export const PRIVACY_POLICY = {
         "• Microphone — only while you record a private video.",
         "• Photos — to import photos and videos you choose, remove the originals from your gallery if you ask, and save items back to your library when you export them.",
         "• Face ID / fingerprint — to unlock My Wallet. Biometric data is handled by your phone's operating system and is never available to My Wallet.",
+        "• Motion (no permission needed) — the glass highlights follow how you tilt your phone. The readings are used live for that effect and are never stored or sent anywhere.",
         "• Notifications — for reminders you set (for example a card or passport expiring). They are scheduled on your phone; nothing is sent to a server."
       ]
     },

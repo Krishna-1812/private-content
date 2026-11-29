@@ -2,12 +2,22 @@ import { HeartPulse } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { GlassRim } from '@/components/glass/GlassRim';
 import { Text, Tint } from '@/components/ui';
 import { ageFrom, type MedicalData } from '@/features/medical/model';
 import { fonts } from '@/theme';
 
 /** A Medical ID: name, age, blood group in a big drop, the most important allergy. */
-export function MedicalCard({ data, width }: { data: MedicalData; width: number }) {
+export function MedicalCard({
+  data,
+  width,
+  glare = false,
+}: {
+  data: MedicalData;
+  width: number;
+  /** Tilt-following light on the card. */
+  glare?: boolean;
+}) {
   const { t } = useTranslation();
   const s = width / 340;
   const age = ageFrom(data.dob);
@@ -55,6 +65,7 @@ export function MedicalCard({ data, width }: { data: MedicalData; width: number 
           </Text>
         </View>
         <View style={[StyleSheet.absoluteFill, styles.rim, { borderRadius: 22 * s }]} pointerEvents="none" />
+        {glare ? <GlassRim variant="tinted" radius={22 * s} sheen={0.9} /> : null}
       </View>
     </View>
   );

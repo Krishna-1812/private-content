@@ -1,10 +1,11 @@
 import { Check } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
+import Animated, { FadeOutUp, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 
-import { radii, shadows, spacing } from '@/theme';
+import { LiquidGlass } from '@/components/glass';
+import { colors, shadows, spacing } from '@/theme';
 
 import { Text } from './Text';
 
@@ -33,7 +34,7 @@ export const useToast = create<ToastState>((set) => ({
 
 export const toast = (message: string, detail?: string) => useToast.getState().show(message, detail);
 
-/** A small floating confirmation pill at the top of the screen. */
+/** A small floating pill of dark liquid glass at the top of the screen; it drops in like a bead. */
 export function ToastHost() {
   const insets = useSafeAreaInsets();
   const { id, message, detail } = useToast();
@@ -42,24 +43,25 @@ export function ToastHost() {
     <View pointerEvents="none" style={[styles.host, { top: insets.top + spacing.sm }]}>
       <Animated.View
         key={id}
-        entering={FadeInUp.springify().damping(16)}
+        entering={ZoomIn.springify().damping(11).stiffness(220)}
         exiting={FadeOutUp.duration(180)}
-        style={styles.pill}
         accessibilityLiveRegion="polite"
       >
-        <View style={styles.check}>
-          <Check size={14} color="#FFFFFF" strokeWidth={3} />
-        </View>
-        <View>
-          <Text variant="label" color="#FFFFFF">
-            {message}
-          </Text>
-          {detail ? (
-            <Text variant="caption" color="rgba(255,255,255,0.72)">
-              {detail}
+        <LiquidGlass variant="tinted" tint={colors.ink} radius="pill" shadow={shadows.lg} style={styles.pill}>
+          <View style={styles.check}>
+            <Check size={14} color="#FFFFFF" strokeWidth={3} />
+          </View>
+          <View>
+            <Text variant="label" color="#FFFFFF">
+              {message}
             </Text>
-          ) : null}
-        </View>
+            {detail ? (
+              <Text variant="caption" color="rgba(255,255,255,0.72)">
+                {detail}
+              </Text>
+            ) : null}
+          </View>
+        </LiquidGlass>
       </Animated.View>
     </View>
   );
@@ -74,9 +76,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     paddingLeft: spacing.md,
     paddingRight: spacing.xl,
-    borderRadius: radii.pill,
-    backgroundColor: 'rgba(26,25,22,0.92)',
-    boxShadow: shadows.lg,
   },
   check: {
     width: 24,
