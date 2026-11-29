@@ -88,7 +88,7 @@ Made with care. No ads. No trackers. Ever.
 
 **App Privacy ("nutrition label")**: choose **Data Not Collected**. My Wallet collects nothing; the optional breach check sends an anonymous 5-character hash prefix to a third party that you don't receive.
 
-**Screenshots**: `docs/store/ios-6.9/01.png` – `06.png` (1290 × 2796, accepted for the 6.9" and 6.7" iPhone sizes; App Store Connect scales them down for smaller iPhones).
+**Screenshots**: `docs/store/ios-6.9/01.png` – `07.png` (1290 × 2796, accepted for the 6.9" and 6.7" iPhone sizes; App Store Connect scales them down for smaller iPhones).
 
 **Notes for App Review** (paste into "App Review Information → Notes")
 
