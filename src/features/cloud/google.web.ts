@@ -23,13 +23,17 @@ export function googleCode(mode: 'user' | 'admin'): Promise<string> {
       else reject(new CloudError(String(e.data.error ?? 'Google sign-in failed'), 0));
     };
     const poll = setInterval(() => {
-      // The popup closes itself right after posting; give the message a moment.
-      if (popup.closed)
+      // Google's pages may cut the link to the popup (Cross-Origin-Opener-
+      // Policy), and then `closed` reads true while the person is still
+      // signing in. So it only counts once this window has the focus back,
+      // which is what closing the popup does. The popup closes itself right
+      // after posting, so give the message a moment.
+      if (popup.closed && document.hasFocus())
         setTimeout(() => {
-          if (settled) return;
+          if (settled || !document.hasFocus()) return;
           done();
           reject(new CloudError('Google sign-in was cancelled', 0));
-        }, 800);
+        }, 1500);
     }, 600);
     window.addEventListener('message', onMessage);
   });
