@@ -48,6 +48,8 @@ import {
 } from '@/features/cards/model';
 import { BILL_LEAD_DAYS } from '@/features/cards/reminders';
 import { requestReminderPermission } from '@/features/cards/reminderSync';
+import { findCatalogCard } from '@/features/cards/catalog';
+import { useDesignPick } from '@/features/cards/designPick';
 import { useScanStore } from '@/features/cards/scanStore';
 import { findItem, useItems } from '@/features/vault/items';
 import { haptics } from '@/lib/haptics';
@@ -144,6 +146,27 @@ export default function CardEditor() {
     }, [t]),
   );
 
+  // The card picked on "Which card is it?".
+  useFocusEffect(
+    useCallback(() => {
+      const picked = useDesignPick.getState().take();
+      if (picked === undefined) return;
+      setDraft((d) => {
+        const found = findCatalogCard(picked);
+        if (!found) return { ...d, variant: '' };
+        const before = findCatalogCard(d.variant)?.bank;
+        const samebank = !d.issuer || d.issuer === before?.name || d.issuer === before?.short;
+        return {
+          ...d,
+          variant: found.card.id,
+          issuer: samebank ? found.bank.name : d.issuer,
+          kind: found.card.kind === 'charge' ? 'credit' : found.card.kind,
+        };
+      });
+    }, []),
+  );
+  const picked = findCatalogCard(draft.variant);
+
   // "Scan a card" shortcuts open the editor with the camera on top.
   useEffect(() => {
     if (scan === '1' && !existing && !scanOpened.current) {
@@ -239,7 +262,9 @@ export default function CardEditor() {
               <PaymentCardArt
                 width={previewWidth}
                 theme={draft.theme}
-                bankName={draft.nickname || draft.issuer || t('cards.fieldIssuer')}
+                design={picked?.card.design}
+                cardName={picked?.card.name}
+                bankName={draft.nickname || picked?.bank.short || draft.issuer || t('cards.fieldIssuer')}
                 holder={draft.holder.toUpperCase() || t('cards.fieldHolder').toUpperCase()}
                 number={draft.number}
                 revealed
@@ -252,6 +277,7 @@ export default function CardEditor() {
               <PaymentCardBack
                 width={previewWidth}
                 theme={draft.theme}
+                design={picked?.card.design}
                 cvv={draft.cvv}
                 revealed={holding}
                 hint={t('cards.holdToReveal').toUpperCase()}
@@ -372,6 +398,39 @@ export default function CardEditor() {
         </Section>
 
         <Section title={t('cards.sectionStyle')} index={3}>
+          <PressableScale
+            onPress={() => router.push({ pathname: '/cards/design', params: { current: draft.variant ?? '' } })}
+            scaleTo={0.98}
+            accessibilityRole="button"
+            accessibilityLabel={t('cards.design.row')}
+            style={styles.designRow}
+          >
+            <View style={styles.designThumb}>
+              {picked ? (
+                <PaymentCardArt
+                  width={64}
+                  design={picked.card.design}
+                  bankName=""
+                  holder=""
+                  last4=""
+                  expiry=""
+                  network={null}
+                  kind=""
+                />
+              ) : (
+                <View style={styles.designThumbEmpty} />
+              )}
+            </View>
+            <View style={styles.flex}>
+              <Text variant="bodyStrong" numberOfLines={1}>
+                {picked ? `${picked.bank.short ?? picked.bank.name} · ${picked.card.name}` : t('cards.design.row')}
+              </Text>
+              <Text variant="caption" tone="muted" numberOfLines={1}>
+                {picked ? t('cards.design.change') : t('cards.design.rowHint')}
+              </Text>
+            </View>
+            <ChevronRight size={16} color={colors.textFaint} strokeWidth={2.2} />
+          </PressableScale>
           <TextField
             label={t('cards.fieldIssuer')}
             value={draft.issuer}
@@ -399,12 +458,14 @@ export default function CardEditor() {
             onChangeText={(v) => update({ nickname: v })}
             placeholder={t('cards.fieldNicknamePlaceholder')}
           />
-          <View style={styles.themeBlock}>
-            <Text variant="overline" tone="muted">
-              {t('cards.fieldTheme')}
-            </Text>
-            <ThemePicker value={draft.theme} onChange={(theme) => update({ theme })} />
-          </View>
+          {!picked ? (
+            <View style={styles.themeBlock}>
+              <Text variant="overline" tone="muted">
+                {t('cards.fieldTheme')}
+              </Text>
+              <ThemePicker value={draft.theme} onChange={(theme) => update({ theme })} />
+            </View>
+          ) : null}
         </Section>
 
         {draft.kind === 'credit' && (
@@ -541,6 +602,15 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   suggestions: { gap: spacing.sm, marginTop: -spacing.sm },
   themeBlock: { gap: spacing.sm },
+  designRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xs },
+  designThumb: { width: 64, height: 40, borderRadius: 7, overflow: 'hidden' },
+  designThumbEmpty: {
+    flex: 1,
+    borderRadius: 7,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colors.hairlineStrong,
+  },
   notes: { height: 100, paddingTop: spacing.md, textAlignVertical: 'top' },
   toggles: { marginHorizontal: -spacing.xs },
   toggleRow: {

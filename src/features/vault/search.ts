@@ -79,7 +79,7 @@ export function buildSearchEntries(items: VaultItem[], label: Label): SearchEntr
           label(`cards.kind.${d.kind}`),
           lastFour(d.number),
         ),
-        meta: { kind: 'card', extra: d.theme },
+        meta: { kind: 'card', extra: d.variant || d.theme },
       });
     } else if (isDocItem(i)) {
       const d = i.data;

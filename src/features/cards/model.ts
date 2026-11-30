@@ -27,6 +27,8 @@ export interface CardData {
   notes: string;
   remindExpiry: boolean;
   remindBill: boolean;
+  /** The real card it is (a catalogue id, e.g. "idfc-hello-cashback"); draws its look-alike design. */
+  variant?: string;
 }
 
 export type CardItem = VaultItem<CardData>;

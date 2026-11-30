@@ -43,7 +43,7 @@ export function expiringSoon(
         days,
         state: days < 0 ? 'expired' : 'soon',
         href: { pathname: '/cards/[id]', params: { id: i.id } },
-        extra: i.data.theme,
+        extra: i.data.variant || i.data.theme,
       });
     } else if (isDocItem(i)) {
       const { state, days } = docExpiry(i.data, now);

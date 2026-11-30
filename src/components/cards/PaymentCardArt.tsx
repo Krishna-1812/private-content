@@ -6,8 +6,10 @@ import Svg, { Circle, Defs, LinearGradient as SvgGradient, Path, Rect, Stop } fr
 import { GlassRim } from '@/components/glass/GlassRim';
 import { Text } from '@/components/ui/Text';
 import { cardGroups } from '@/features/cards/cardNumber';
+import type { CardDesign } from '@/features/cards/catalog/types';
 import { fonts } from '@/theme';
 
+import { CardDesignArt } from './CardDesignArt';
 import { CARD_THEMES, isLightTheme, type CardThemeName } from './cardThemes';
 
 export { CARD_THEMES, type CardThemeName } from './cardThemes';
@@ -34,18 +36,44 @@ export interface PaymentCardArtProps {
   /** Catches the light like a real card: a tilt-following specular and lit rim. */
   glare?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** A look-alike design of the real card (from the catalogue); replaces the theme. */
+  design?: CardDesign | null;
+  /** The card's name, e.g. "Hello Cashback", shown top-right with a design. */
+  cardName?: string;
 }
 
-function EmvChip({ size }: { size: number }) {
+/** Is a colour light (so text on it should be dark)? */
+const isLightInk = (ink: string) => {
+  const m = /^#([0-9a-f]{6})/i.exec(ink);
+  if (!m) return false;
+  const n = parseInt(m[1]!, 16);
+  return ((n >> 16) & 255) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114 > 150;
+};
+
+/** Text colours for a card: the design's, or the theme's. */
+function inkFor(theme: CardThemeName, design?: CardDesign | null) {
+  if (design) {
+    const darkText = !isLightInk(design.ink);
+    return {
+      ink: design.ink,
+      sub: design.sub ?? (darkText ? 'rgba(26,25,22,0.6)' : 'rgba(255,255,255,0.78)'),
+      lightSurface: darkText,
+    };
+  }
+  const light = isLightTheme(theme);
+  return { ink: CARD_THEMES[theme].ink, sub: light ? 'rgba(26,25,22,0.55)' : 'rgba(255,255,255,0.78)', lightSurface: light };
+}
+
+function EmvChip({ size, silver = false }: { size: number; silver?: boolean }) {
   // SVG gradient ids are document-global on web: keep each chip's unique.
   const gradientId = `chip${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <Svg width={size} height={size * 0.76} viewBox="0 0 50 38">
       <Defs>
         <SvgGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#E9D9A8" />
-          <Stop offset="0.5" stopColor="#C9AA66" />
-          <Stop offset="1" stopColor="#E2CC8E" />
+          <Stop offset="0" stopColor={silver ? '#EEF0F2' : '#E9D9A8'} />
+          <Stop offset="0.5" stopColor={silver ? '#B9BEC4' : '#C9AA66'} />
+          <Stop offset="1" stopColor={silver ? '#DDE1E5' : '#E2CC8E'} />
         </SvgGradient>
       </Defs>
       <Rect
@@ -55,12 +83,12 @@ function EmvChip({ size }: { size: number }) {
         height="37"
         rx="7"
         fill={`url(#${gradientId})`}
-        stroke="#C49A45"
+        stroke={silver ? '#9AA0A7' : '#C49A45'}
         strokeWidth="0.8"
       />
       <Path
         d="M0 13 H16 M0 25 H16 M34 13 H50 M34 25 H50 M16 0 V38 M34 0 V38 M16 19 H34"
-        stroke="#B88A3A"
+        stroke={silver ? '#8A9098' : '#B88A3A'}
         strokeWidth="1"
         fill="none"
         opacity="0.7"
@@ -122,18 +150,23 @@ export function CardSurface({
   children,
   style,
   glare = false,
+  design,
+  back = false,
 }: {
   width: number;
   theme: CardThemeName;
   glare?: boolean;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
+  design?: CardDesign | null;
+  /** The back of the card: the colours and finish, without the front's artwork. */
+  back?: boolean;
 }) {
   const t = CARD_THEMES[theme];
   const height = width / CARD_ASPECT;
   const s = width / 340;
   const radius = 22 * s;
-  const light = isLightTheme(theme);
+  const light = inkFor(theme, design).lightSurface;
   return (
     <View
       style={[
@@ -147,9 +180,17 @@ export function CardSurface({
       ]}
     >
       <View style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}>
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: t.colors[0] }]} />
+        {design ? (
+          <CardDesignArt design={design} back={back} />
+        ) : (
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: t.colors[0] }]} />
+        )}
         {/* A fine grain, like printed card stock. */}
-        <Image source={GRAIN} resizeMode="repeat" style={[StyleSheet.absoluteFill, styles.grain]} />
+        <Image
+          source={GRAIN}
+          resizeMode="repeat"
+          style={[StyleSheet.absoluteFill, styles.grain, design && styles.grainLight]}
+        />
         <View style={[styles.border, { borderRadius: radius }, light && styles.borderLight]} />
         {glare ? (
           <GlassRim variant={light ? 'regular' : 'tinted'} radius={radius} sheen={light ? 1.2 : 0.9} />
@@ -175,16 +216,19 @@ export function PaymentCardArt({
   topRight,
   style,
   glare = false,
+  design,
+  cardName,
 }: PaymentCardArtProps) {
-  const t = CARD_THEMES[theme];
+  const { ink, sub } = inkFor(theme, design);
+  const t = { ink };
   const s = width / 340; // scale relative to the design width
-  const sub = isLightTheme(theme) ? 'rgba(26,25,22,0.55)' : 'rgba(255,255,255,0.78)';
+  const label = topRight ?? (design && cardName && design.showName !== false ? cardName : kind).toUpperCase();
   const groups =
     number !== undefined ? cardGroups(number, { masked: !revealed }) : ['••••', '••••', '••••', last4];
   const long = groups.join('').length > 16;
 
   return (
-    <CardSurface width={width} theme={theme} style={style} glare={glare}>
+    <CardSurface width={width} theme={theme} style={style} glare={glare} design={design}>
       <View style={[styles.content, { padding: 20 * s }]}>
         <View style={styles.rowBetween}>
           <Text
@@ -204,12 +248,12 @@ export function PaymentCardArt({
               letterSpacing: topRight ? 1.2 : 1,
             }}
           >
-            {topRight ?? kind.toUpperCase()}
+            {label}
           </Text>
         </View>
 
         <View style={[styles.row, { gap: 12 * s }]}>
-          <EmvChip size={40 * s} />
+          <EmvChip size={40 * s} silver={design?.chip === 'silver'} />
           <Nfc size={22 * s} color={sub} strokeWidth={2} />
         </View>
 
@@ -267,8 +311,10 @@ export function PaymentCardBack({
   network,
   style,
   glare = false,
+  design,
 }: {
   width: number;
+  design?: CardDesign | null;
   theme?: CardThemeName;
   cvv?: string;
   revealed?: boolean;
@@ -277,13 +323,13 @@ export function PaymentCardBack({
   style?: StyleProp<ViewStyle>;
   glare?: boolean;
 }) {
-  const t = CARD_THEMES[theme];
+  const { ink, sub } = inkFor(theme, design);
+  const t = { ink };
   const s = width / 340;
-  const sub = isLightTheme(theme) ? 'rgba(26,25,22,0.55)' : 'rgba(255,255,255,0.78)';
   const shown = cvv ? (revealed ? cvv : '•'.repeat(cvv.length)) : '—';
 
   return (
-    <CardSurface width={width} theme={theme} style={style} glare={glare}>
+    <CardSurface width={width} theme={theme} style={style} glare={glare} design={design} back>
       <View style={[styles.stripe, { top: 22 * s, height: 44 * s }]} />
       <View style={[styles.backBody, { paddingHorizontal: 20 * s, top: 84 * s }]}>
         <View style={[styles.row, { gap: 10 * s }]}>
@@ -321,6 +367,7 @@ export function PaymentCardBack({
 
 const styles = StyleSheet.create({
   grain: { width: '100%', height: '100%', opacity: 0.9 },
+  grainLight: { opacity: 0.45 },
   border: { ...StyleSheet.absoluteFill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
   borderLight: { borderColor: 'rgba(26,25,22,0.08)' },
   content: { flex: 1, justifyContent: 'space-between' },

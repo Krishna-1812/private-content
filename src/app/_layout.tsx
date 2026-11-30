@@ -124,6 +124,10 @@ export default function RootLayout() {
                 options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
               />
               <Stack.Screen
+                name="cards/design"
+                options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+              />
+              <Stack.Screen
                 name="cards/scan"
                 options={{
                   presentation: 'fullScreenModal',

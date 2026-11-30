@@ -8,6 +8,7 @@ import { NETWORKS, lastFour } from '@/features/cards/cardNumber';
 import { cardTitle, type CardItem } from '@/features/cards/model';
 
 import { CARD_ASPECT, PaymentCardArt } from './PaymentCardArt';
+import { designFor, findCatalogCard } from '@/features/cards/catalog';
 
 /**
  * Cards fanned like a physical wallet: each one peeks out above the next,
@@ -42,6 +43,8 @@ export function WalletStack({ cards, width }: { cards: CardItem[]; width: number
               <PaymentCardArt
                 width={width}
                 theme={card.data.theme}
+                design={designFor(card.data.variant)}
+                cardName={findCatalogCard(card.data.variant)?.card.name}
                 bankName={title}
                 holder={card.data.holder || ' '}
                 number={card.data.number}

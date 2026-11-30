@@ -18,6 +18,7 @@ import Animated, {
 import { CARD_THEMES, isCardTheme } from '@/components/cards/cardThemes';
 import { AnimatedNumber, PressableScale, Text } from '@/components/ui';
 import { isBankItem, type BankItem } from '@/features/bank/model';
+import { designFor, designSwatch } from '@/features/cards/catalog';
 import { isCardItem, type CardItem } from '@/features/cards/model';
 import { isContactItem, isMedicalItem, type MedicalItem } from '@/features/medical/model';
 import { isNoteItem, type NoteItem } from '@/features/notes/model';
@@ -140,7 +141,11 @@ function CardFan({ cards }: { cards: CardItem[] }) {
   const finishes = cards.length
     ? cards
         .slice(0, 3)
-        .map((c) => (isCardTheme(c.data.theme) ? CARD_THEMES[c.data.theme].colors[0] : '#1F2F4A'))
+        .map((c) => {
+          const design = designFor(c.data.variant);
+          if (design) return designSwatch(design)[0];
+          return isCardTheme(c.data.theme) ? CARD_THEMES[c.data.theme].colors[0] : '#1F2F4A';
+        })
     : ['#CDB98F', '#1E3A2F', '#EFE8DA'];
   const fan = useSharedValue(reduceMotion ? 1 : 0);
   useEffect(() => {
