@@ -1,5 +1,5 @@
 import { Nfc } from 'lucide-react-native';
-import { useId, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Path, Rect, Stop } from 'react-native-svg';
 
@@ -36,10 +36,10 @@ export interface PaymentCardArtProps {
   /** Catches the light like a real card: a tilt-following specular and lit rim. */
   glare?: boolean;
   style?: StyleProp<ViewStyle>;
-  /** A look-alike design of the real card (from the catalogue); replaces the theme. */
+  /** The chosen real card's colours (from the catalogue); replaces the theme. */
   design?: CardDesign | null;
-  /** The card's name, e.g. "Hello Cashback", shown top-right with a design. */
-  cardName?: string;
+  /** The real card's picture (data: URI or URL). The front then shows just the picture and the last 4 digits. */
+  art?: string | null;
 }
 
 /** Is a colour light (so text on it should be dark)? */
@@ -151,7 +151,8 @@ export function CardSurface({
   style,
   glare = false,
   design,
-  back = false,
+  art,
+  onArtError,
 }: {
   width: number;
   theme: CardThemeName;
@@ -159,8 +160,9 @@ export function CardSurface({
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
   design?: CardDesign | null;
-  /** The back of the card: the colours and finish, without the front's artwork. */
-  back?: boolean;
+  /** The real card's picture: fills the face instead of colours and grain. */
+  art?: string | null;
+  onArtError?: () => void;
 }) {
   const t = CARD_THEMES[theme];
   const height = width / CARD_ASPECT;
@@ -180,18 +182,30 @@ export function CardSurface({
       ]}
     >
       <View style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}>
-        {design ? (
-          <CardDesignArt design={design} back={back} />
+        {art ? (
+          <Image
+            source={{ uri: art }}
+            resizeMode="cover"
+            onError={onArtError}
+            style={StyleSheet.absoluteFill}
+            accessibilityIgnoresInvertColors
+          />
+        ) : design ? (
+          <CardDesignArt design={design} />
         ) : (
           <View style={[StyleSheet.absoluteFill, { backgroundColor: t.colors[0] }]} />
         )}
-        {/* A fine grain, like printed card stock. */}
-        <Image
-          source={GRAIN}
-          resizeMode="repeat"
-          style={[StyleSheet.absoluteFill, styles.grain, design && styles.grainLight]}
+        {/* A fine grain, like printed card stock (not over a real card's picture). */}
+        {art ? null : (
+          <Image
+            source={GRAIN}
+            resizeMode="repeat"
+            style={[StyleSheet.absoluteFill, styles.grain, design && styles.grainLight]}
+          />
+        )}
+        <View
+          style={[styles.border, { borderRadius: radius }, (light || !!art) && styles.borderLight]}
         />
-        <View style={[styles.border, { borderRadius: radius }, light && styles.borderLight]} />
         {glare ? (
           <GlassRim variant={light ? 'regular' : 'tinted'} radius={radius} sheen={light ? 1.2 : 0.9} />
         ) : null}
@@ -217,15 +231,50 @@ export function PaymentCardArt({
   style,
   glare = false,
   design,
-  cardName,
+  art,
 }: PaymentCardArtProps) {
+  const [artFailed, setArtFailed] = useState<string | null>(null);
   const { ink, sub } = inkFor(theme, design);
   const t = { ink };
   const s = width / 340; // scale relative to the design width
-  const label = topRight ?? (design && cardName && design.showName !== false ? cardName : kind).toUpperCase();
+  const label = (topRight ?? kind).toUpperCase();
   const groups =
     number !== undefined ? cardGroups(number, { masked: !revealed }) : ['••••', '••••', '••••', last4];
   const long = groups.join('').length > 16;
+
+  if (art && artFailed !== art) {
+    // The real card's own picture, like Apple Wallet: just a small tag with
+    // the last four digits (the whole number while it's held to reveal).
+    const tail = number !== undefined ? groups[groups.length - 1] : last4;
+    const tag = topRight ?? (revealed && number ? groups.join(' ') : `•• ${tail}`);
+    return (
+      <CardSurface
+        width={width}
+        theme={theme}
+        style={style}
+        glare={glare}
+        design={design}
+        art={art}
+        onArtError={() => setArtFailed(art)}
+      >
+        {tag.trim() && tag !== '•• ' ? (
+          <View
+            style={[
+              styles.tag,
+              { left: 14 * s, bottom: 13 * s, paddingHorizontal: 9 * s, paddingVertical: 4 * s, borderRadius: 99 },
+            ]}
+          >
+            <Text
+              numberOfLines={1}
+              style={{ color: '#FFFFFF', fontFamily: fonts.monoMedium, fontSize: 12 * s, letterSpacing: 1 * s }}
+            >
+              {tag}
+            </Text>
+          </View>
+        ) : null}
+      </CardSurface>
+    );
+  }
 
   return (
     <CardSurface width={width} theme={theme} style={style} glare={glare} design={design}>
@@ -253,7 +302,7 @@ export function PaymentCardArt({
         </View>
 
         <View style={[styles.row, { gap: 12 * s }]}>
-          <EmvChip size={40 * s} silver={design?.chip === 'silver'} />
+          <EmvChip size={40 * s} />
           <Nfc size={22 * s} color={sub} strokeWidth={2} />
         </View>
 
@@ -329,7 +378,7 @@ export function PaymentCardBack({
   const shown = cvv ? (revealed ? cvv : '•'.repeat(cvv.length)) : '—';
 
   return (
-    <CardSurface width={width} theme={theme} style={style} glare={glare} design={design} back>
+    <CardSurface width={width} theme={theme} style={style} glare={glare} design={design}>
       <View style={[styles.stripe, { top: 22 * s, height: 44 * s }]} />
       <View style={[styles.backBody, { paddingHorizontal: 20 * s, top: 84 * s }]}>
         <View style={[styles.row, { gap: 10 * s }]}>
@@ -368,6 +417,7 @@ export function PaymentCardBack({
 const styles = StyleSheet.create({
   grain: { width: '100%', height: '100%', opacity: 0.9 },
   grainLight: { opacity: 0.45 },
+  tag: { position: 'absolute', backgroundColor: 'rgba(12,12,14,0.6)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
   border: { ...StyleSheet.absoluteFill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
   borderLight: { borderColor: 'rgba(26,25,22,0.08)' },
   content: { flex: 1, justifyContent: 'space-between' },

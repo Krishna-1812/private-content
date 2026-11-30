@@ -1,0 +1,188 @@
+BANK	hdfc	HDFC Bank		IN
+CARD	hdfc-infinia	hdfc	Infinia	credit	visa,mastercard
+CARD	hdfc-diners-black	hdfc	Diners Club Black	credit	diners
+CARD	hdfc-regalia-gold	hdfc	Regalia Gold	credit	visa,mastercard
+CARD	hdfc-millennia	hdfc	Millennia	credit	visa,mastercard
+CARD	hdfc-millennia-debit	hdfc	Millennia Debit	debit	visa,mastercard,rupay
+CARD	hdfc-moneyback-plus	hdfc	MoneyBack+	credit	visa,mastercard
+CARD	hdfc-freedom	hdfc	Freedom	credit	visa,mastercard
+CARD	hdfc-tata-neu-infinity	hdfc	Tata Neu Infinity	credit	rupay,visa
+CARD	hdfc-tata-neu-plus	hdfc	Tata Neu Plus	credit	rupay,visa
+CARD	hdfc-swiggy	hdfc	Swiggy	credit	mastercard
+CARD	hdfc-marriott-bonvoy	hdfc	Marriott Bonvoy	credit	diners
+CARD	hdfc-irctc	hdfc	IRCTC	credit	rupay
+CARD	hdfc-pixel-play	hdfc	Pixel Play	credit	rupay,visa
+CARD	hdfc-indianoil	hdfc	IndianOil	credit	rupay,visa
+CARD	hdfc-imperia	hdfc	Imperia Platinum	debit	visa,mastercard
+CARD	hdfc-platinum-debit	hdfc	Platinum Debit	debit	visa,mastercard,rupay
+CARD	hdfc-infiniti-debit	hdfc	Infiniti Debit	debit	visa,mastercard
+CARD	hdfc-regular-debit	hdfc	Regular Debit	debit	rupay,visa,mastercard
+BANK	icici	ICICI Bank		IN
+CARD	icici-sapphiro	icici	Sapphiro	credit	visa,mastercard,amex
+CARD	icici-rubyx	icici	Rubyx	credit	visa,mastercard,amex
+CARD	icici-coral	icici	Coral	credit	visa,mastercard,rupay
+CARD	icici-emeralde	icici	Emeralde Private	credit	visa,mastercard
+CARD	icici-1838-reserve	icici	1838 Reserve	credit	visa
+CARD	icici-amazon-pay	icici	Amazon Pay	credit	visa
+CARD	icici-makemytrip	icici	MakeMyTrip	credit	visa,rupay
+CARD	icici-coral-debit	icici	Coral Debit	debit	visa,mastercard,rupay
+BANK	sbi	SBI Card		IN
+CARD	sbi-simplyclick	sbi	SimplyCLICK	credit	visa,mastercard
+CARD	sbi-simplysave	sbi	SimplySAVE	credit	visa,mastercard,rupay
+CARD	sbi-cashback	sbi	Cashback	credit	visa
+CARD	sbi-elite	sbi	Elite	credit	visa,mastercard
+CARD	sbi-prime	sbi	Prime	credit	visa,mastercard
+CARD	sbi-aurum	sbi	AURUM	credit	visa,mastercard
+CARD	sbi-bpcl-octane	sbi	BPCL Octane	credit	visa,rupay
+CARD	sbi-irctc	sbi	IRCTC	credit	rupay
+CARD	sbi-phonepe-select	sbi	PhonePe SELECT BLACK	credit	rupay,visa
+BANK	axis	Axis Bank		IN
+CARD	axis-atlas	axis	Atlas	credit	visa
+CARD	axis-magnus	axis	Magnus	credit	visa,mastercard
+CARD	axis-reserve	axis	Reserve	credit	visa
+CARD	axis-privilege	axis	Privilege	credit	visa
+CARD	axis-neo	axis	Neo	credit	visa,rupay
+CARD	axis-my-zone	axis	My Zone	credit	visa,rupay
+CARD	axis-flipkart	axis	Flipkart	credit	mastercard,visa
+CARD	axis-ace	axis	ACE	credit	visa
+CARD	axis-select	axis	Select	credit	visa
+CARD	axis-airtel	axis	Airtel	credit	mastercard
+CARD	axis-indigo	axis	IndiGo	credit	rupay,mastercard
+CARD	axis-rewards	axis	Rewards	credit	visa
+CARD	axis-burgundy-debit	axis	Burgundy Debit	debit	visa,mastercard
+BANK	kotak	Kotak Mahindra Bank	Kotak	IN
+CARD	kotak-811	kotak	811 Dream Different	credit	visa,rupay
+CARD	kotak-league	kotak	League Platinum	credit	visa
+CARD	kotak-cashback-plus	kotak	Cashback+	credit	visa
+CARD	kotak-air-plus	kotak	Air+	credit	visa
+CARD	kotak-white-reserve	kotak	White Reserve	credit	visa
+CARD	kotak-solitaire	kotak	Solitaire	credit	visa
+CARD	kotak-royale-signature	kotak	Royale Signature	credit	visa
+CARD	kotak-privy-league	kotak	Privy League	credit	visa
+CARD	kotak-mojo	kotak	Mojo	credit	visa
+CARD	kotak-pvr-inox	kotak	PVR INOX	credit	visa,rupay
+CARD	kotak-myntra	kotak	Myntra	credit	mastercard
+CARD	kotak-indigo	kotak	IndiGo	credit	visa,rupay
+CARD	kotak-urbane	kotak	Urbane Gold	credit	visa
+BANK	idfc	IDFC FIRST Bank	IDFC FIRST	IN
+CARD	idfc-hello-cashback	idfc	Hello Cashback	credit	rupay
+CARD	idfc-millennia	idfc	FIRST Millennia	credit	visa,rupay
+CARD	idfc-classic	idfc	FIRST Classic	credit	visa
+CARD	idfc-select	idfc	FIRST Select	credit	visa
+CARD	idfc-wealth	idfc	FIRST Wealth	credit	visa
+CARD	idfc-mayura	idfc	Mayura	credit	visa
+CARD	idfc-ashva	idfc	Ashva	credit	visa
+CARD	idfc-wow	idfc	FIRST WOW!	credit	visa
+CARD	idfc-wow-black	idfc	WOW! Black	credit	mastercard
+CARD	idfc-power-plus	idfc	FIRST Power+	credit	rupay
+CARD	idfc-private	idfc	FIRST Private	credit	visa
+CARD	idfc-diamond-reserve	idfc	Diamond Reserve	credit	visa
+CARD	idfc-gaj	idfc	Gaj	credit	visa
+CARD	idfc-indigo	idfc	IndiGo	credit	rupay,mastercard
+CARD	idfc-swyp	idfc	FIRST SWYP	credit	rupay
+CARD	idfc-earn	idfc	FIRST EA₹N	credit	rupay
+CARD	idfc-debit	idfc	Debit	debit	visa,rupay,mastercard
+BANK	au	AU Small Finance Bank	AU Bank	IN
+CARD	au-lit	au	LIT	credit	visa
+CARD	au-altura	au	Altura	credit	visa
+CARD	au-vetta	au	Vetta	credit	visa
+CARD	au-zenith-plus	au	Zenith+	credit	visa
+CARD	au-ixigo	au	ixigo	credit	rupay
+BANK	yes	YES BANK		IN
+CARD	yes-marquee	yes	Marquee	credit	visa
+CARD	yes-reserv	yes	Reserv	credit	mastercard
+CARD	yes-elite-plus	yes	Elite+	credit	mastercard
+CARD	yes-ace	yes	ACE	credit	visa,rupay
+BANK	indusind	IndusInd Bank		IN
+CARD	indusind-legend	indusind	Legend	credit	visa
+CARD	indusind-pinnacle	indusind	Pinnacle	credit	visa,mastercard
+CARD	indusind-eazydiner	indusind	EazyDiner	credit	rupay,visa
+CARD	indusind-eazydiner-signature	indusind	EazyDiner Signature	credit	visa
+CARD	indusind-aura-edge	indusind	Aura Edge	credit	visa
+CARD	indusind-tiger	indusind	Tiger	credit	visa
+CARD	indusind-avios	indusind	Avios Visa Infinite	credit	visa
+CARD	indusind-nexxt	indusind	Nexxt	credit	visa
+CARD	indusind-samman	indusind	Samman	credit	rupay
+CARD	indusind-pioneer-heritage	indusind	Pioneer Heritage	credit	visa,mastercard
+BANK	rbl	RBL Bank		IN
+CARD	rbl-shoprite	rbl	ShopRite	credit	mastercard
+CARD	rbl-platinum-maxima-plus	rbl	Platinum Maxima Plus	credit	mastercard,visa
+CARD	rbl-cookies	rbl	Cookies	credit	mastercard
+CARD	rbl-world-safari	rbl	World Safari	credit	mastercard
+CARD	rbl-bookmyshow	rbl	BookMyShow Play	credit	mastercard
+BANK	amex-in	American Express India	American Express	IN
+CARD	amexin-platinum	amex-in	Platinum Card	charge	amex
+CARD	amexin-platinum-travel	amex-in	Platinum Travel	credit	amex
+CARD	amexin-mrcc	amex-in	Membership Rewards	credit	amex
+CARD	amexin-gold	amex-in	Gold Charge	charge	amex
+CARD	amexin-smartearn	amex-in	SmartEarn	credit	amex
+BANK	onecard	OneCard		IN
+CARD	onecard-metal-black	onecard	Metal (Black)	credit	visa
+CARD	onecard-metal-gold	onecard	Metal (Gold)	credit	visa
+CARD	onecard-metal-silver	onecard	Metal (Silver)	credit	visa
+BANK	federal	Federal Bank		IN
+CARD	federal-scapia	federal	Scapia	credit	visa
+CARD	federal-celesta	federal	Celesta	credit	visa
+CARD	federal-imperio	federal	Imperio	credit	visa
+CARD	federal-signet	federal	Signet	credit	visa
+BANK	bob	Bank of Baroda	BOBCARD	IN
+CARD	bob-eterna	bob	Eterna	credit	visa
+CARD	bob-premier	bob	Premier	credit	visa
+CARD	bob-easy	bob	Easy	credit	rupay
+CARD	bob-snapdeal	bob	Snapdeal	credit	visa
+BANK	sc-in	Standard Chartered		IN
+CARD	sc-ultimate	sc-in	Ultimate	credit	mastercard
+CARD	sc-smart	sc-in	Smart	credit	visa
+CARD	sc-rewards	sc-in	Rewards	credit	mastercard
+CARD	sc-easemytrip	sc-in	EaseMyTrip	credit	visa
+BANK	chase	Chase		US
+CARD	chase-sapphire-reserve	chase	Sapphire Reserve	credit	visa
+CARD	chase-sapphire-preferred	chase	Sapphire Preferred	credit	visa
+CARD	chase-freedom-unlimited	chase	Freedom Unlimited	credit	visa
+CARD	chase-freedom-flex	chase	Freedom Flex	credit	mastercard
+BANK	amex-us	American Express		US
+CARD	amex-platinum	amex-us	Platinum Card	charge	amex
+CARD	amex-gold	amex-us	Gold Card	charge	amex
+CARD	amex-green	amex-us	Green Card	charge	amex
+CARD	amex-blue-cash-preferred	amex-us	Blue Cash Preferred	credit	amex
+CARD	amex-centurion	amex-us	Centurion	charge	amex
+BANK	capital-one	Capital One		US
+CARD	c1-venture-x	capital-one	Venture X	credit	visa
+CARD	c1-venture	capital-one	Venture	credit	visa
+CARD	c1-quicksilver	capital-one	Quicksilver	credit	mastercard
+CARD	c1-savor	capital-one	Savor	credit	mastercard
+BANK	citi	Citi		US
+CARD	citi-double-cash	citi	Double Cash	credit	mastercard
+CARD	citi-strata-premier	citi	Strata Premier	credit	mastercard
+CARD	citi-custom-cash	citi	Custom Cash	credit	mastercard
+BANK	apple	Apple Card		US
+CARD	apple-card	apple	Titanium	credit	mastercard
+BANK	discover	Discover		US
+CARD	discover-it	discover	it Cash Back	credit	discover
+BANK	bofa	Bank of America		US
+CARD	bofa-customized-cash	bofa	Customized Cash	credit	visa
+CARD	bofa-premium-rewards	bofa	Premium Rewards	credit	visa
+BANK	wells-fargo	Wells Fargo		US
+CARD	wf-active-cash	wells-fargo	Active Cash	credit	visa
+CARD	wf-autograph	wells-fargo	Autograph	credit	visa
+BANK	revolut	Revolut		EU
+CARD	revolut-standard	revolut	Standard	debit	visa,mastercard
+CARD	revolut-metal	revolut	Metal	debit	visa,mastercard
+CARD	revolut-ultra	revolut	Ultra	debit	visa,mastercard
+BANK	monzo	Monzo		UK
+CARD	monzo-hot-coral	monzo	Hot Coral	debit	mastercard
+BANK	wise	Wise		GLOBAL
+CARD	wise-debit	wise	Wise Card	debit	visa,mastercard
+BANK	n26	N26		EU
+CARD	n26-standard	n26	Standard	debit	mastercard
+CARD	n26-metal	n26	Metal	debit	mastercard
+BANK	hsbc	HSBC		GLOBAL
+CARD	hsbc-premier	hsbc	Premier	credit	mastercard,visa
+CARD	hsbc-live-plus	hsbc	Live+	credit	visa
+BANK	barclays	Barclays		UK
+CARD	barclays-rewards	barclays	Rewards	credit	visa
+BANK	emirates-nbd	Emirates NBD		AE
+CARD	enbd-skywards-infinite	emirates-nbd	Skywards Infinite	credit	visa
+CARD	enbd-duo	emirates-nbd	Duo	credit	mastercard
+BANK	curve	Curve		UK
+CARD	curve-metal	curve	Metal	debit	mastercard

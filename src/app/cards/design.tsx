@@ -7,7 +7,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PaymentCardArt } from '@/components/cards/PaymentCardArt';
 import { AuroraBackground, FadeIn, IconButton, PressableScale, Text } from '@/components/ui';
-import { CATALOG, findBank, findCatalogCard, searchCatalog, type CatalogBank, type CatalogCard } from '@/features/cards/catalog';
+import {
+  CATALOG,
+  cardArtUrl,
+  designFor,
+  findBank,
+  findCatalogCard,
+  searchCatalog,
+  type CatalogBank,
+  type CatalogCard,
+} from '@/features/cards/catalog';
 import { useDesignPick } from '@/features/cards/designPick';
 import { haptics } from '@/lib/haptics';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
@@ -42,8 +51,9 @@ function CardTile({
       <View style={[styles.tileArt, selected && styles.tileArtOn]}>
         <PaymentCardArt
           width={width}
-          design={card.design}
-          cardName={card.name}
+          design={designFor(card.id)}
+          art={cardArtUrl(card.id, true)}
+          topRight=" "
           bankName={bank.short ?? bank.name}
           holder="YOUR NAME"
           last4="4242"
@@ -165,7 +175,9 @@ export default function CardDesignScreen() {
                       <View style={styles.bankThumb}>
                         <PaymentCardArt
                           width={56}
-                          design={b.cards[0]!.design}
+                          design={designFor(b.cards[0]!.id)}
+                          art={cardArtUrl(b.cards[0]!.id, true)}
+                          topRight=" "
                           bankName=""
                           holder=""
                           last4=""

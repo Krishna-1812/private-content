@@ -1,4 +1,10 @@
-import { CATALOG, designFor, designSwatch, findBank, findCatalogCard, searchCatalog } from '../catalog';
+import fs from 'fs';
+import path from 'path';
+
+import { CATALOG, cardArtUrl, designFor, designSwatch, findBank, findCatalogCard, searchCatalog } from '../catalog';
+
+// Hoisted above the imports by Jest.
+jest.mock('@/features/cloud/api', () => ({ cloudBaseUrl: () => 'https://wallet.test' }));
 
 describe('card design catalogue', () => {
   const cards = CATALOG.flatMap((b) => b.cards.map((card) => ({ bank: b, card })));
@@ -19,7 +25,7 @@ describe('card design catalogue', () => {
   it('finds a card and its bank by id', () => {
     for (const { bank, card } of cards) {
       expect(findCatalogCard(card.id)).toEqual({ bank, card });
-      expect(designFor(card.id)).toBe(card.design);
+      expect(designFor(card.id)).toEqual({ bg: { lin: card.colors, angle: 0 }, ink: card.ink });
     }
     expect(findCatalogCard('nope')).toBeNull();
     expect(findCatalogCard(undefined)).toBeNull();
@@ -36,11 +42,26 @@ describe('card design catalogue', () => {
     expect(searchCatalog('zzzz-no-such-card')).toEqual([]);
   });
 
-  it('sums every design up as two solid hex colours', () => {
+  it('sums every card up as two solid hex colours', () => {
     for (const { card } of cards) {
-      const [a, b] = designSwatch(card.design);
+      const [a, b] = designSwatch(card.id)!;
       expect(a).toMatch(/^#[0-9a-f]{6}$/i);
       expect(b).toMatch(/^#[0-9a-f]{6}$/i);
+    }
+  });
+
+  it('points each card at its picture on the server', () => {
+    const id = CATALOG[0]!.cards[0]!.id;
+    expect(cardArtUrl(id)).toBe(`https://wallet.test/card-art/${id}.jpg`);
+    expect(cardArtUrl(id, true)).toBe(`https://wallet.test/card-art/thumb/${id}.jpg`);
+    expect(cardArtUrl('not-a-card')).toBeNull();
+  });
+
+  it('has a picture file for every card', () => {
+    const dir = path.join(__dirname, '../../../../public/card-art');
+    for (const { card } of cards) {
+      expect(fs.existsSync(path.join(dir, `${card.id}.jpg`))).toBe(true);
+      expect(fs.existsSync(path.join(dir, 'thumb', `${card.id}.jpg`))).toBe(true);
     }
   });
 });

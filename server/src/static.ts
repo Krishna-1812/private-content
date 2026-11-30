@@ -58,7 +58,15 @@ export function createStatic(root: string) {
 
   return function serve(req: IncomingMessage, res: ServerResponse, urlPath: string) {
     let file = normalize(join(root, decodeURIComponent(urlPath)));
-    if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) file = index;
+    const cardArt = urlPath.startsWith('/card-art/');
+    if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) {
+      // A missing card picture is a plain 404, never the app's page.
+      if (cardArt) {
+        res.writeHead(404, SECURITY_HEADERS);
+        return res.end('Not found');
+      }
+      file = index;
+    }
     if (!existsSync(file)) {
       res.writeHead(404, SECURITY_HEADERS);
       return res.end('Not found');
@@ -69,7 +77,9 @@ export function createStatic(root: string) {
       'content-type': TYPES[ext] ?? 'application/octet-stream',
       'cache-control': urlPath.startsWith('/_expo/static/')
         ? 'public, max-age=31536000, immutable'
-        : 'no-cache',
+        : cardArt
+          ? 'public, max-age=86400'
+          : 'no-cache',
       vary: 'accept-encoding',
     };
     if (COMPRESSIBLE.has(ext) && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''))) {

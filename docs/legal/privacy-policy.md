@@ -26,6 +26,8 @@ My Wallet works fully offline. One feature can use the internet, and only if you
 
 - **AI assistant (friends test version only).** Smart scan and Ask My Wallet are off unless you turn them on in Settings → AI assistant and sign in with Google. AI only runs when you use one of them. Smart scan sends the photo you choose; Ask My Wallet sends your question and the details your phone looks up to answer it, such as item names, dates and notes. Passwords, PINs, CVVs, card numbers, account numbers and ID numbers are never sent: when an answer needs one, your phone shows it. This goes to Claude, Anthropic's AI, through the developer's server, which does not keep it; the server records only how much AI each person uses, which the developer can see. Anthropic's handling of what it receives is described in its privacy policy at anthropic.com/legal/privacy. You can turn AI off at any time from Settings → AI assistant.
 
+- **Card pictures.** If you pick which real card a card is ("Which card is it?" when adding a card), My Wallet downloads that card's picture from the developer's server once and keeps it inside the encrypted card. The download names the card, not you.
+
 My Wallet makes no other network requests.
 
 ## Permissions

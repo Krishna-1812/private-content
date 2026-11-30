@@ -1,11 +1,12 @@
-import { GLOBAL } from './global';
-import { INDIA } from './india';
+import { cloudBaseUrl } from '@/features/cloud/api';
+
+import { BANKS } from './data';
 import type { CardDesign, CatalogBank, CatalogCard } from './types';
 
 export type { CardDesign, CatalogBank, CatalogCard } from './types';
 
-/** Every bank with look-alike card designs: India first, then the rest of the world. */
-export const CATALOG: CatalogBank[] = [...INDIA, ...GLOBAL];
+/** Every bank with real card pictures: India first, then the rest of the world. */
+export const CATALOG: CatalogBank[] = BANKS;
 
 const BY_ID = new Map<string, { bank: CatalogBank; card: CatalogCard }>();
 for (const bank of CATALOG) for (const card of bank.cards) BY_ID.set(card.id, { bank, card });
@@ -32,13 +33,22 @@ export function searchCatalog(query: string): { bank: CatalogBank; card: Catalog
   return out;
 }
 
-/** Two solid colours that sum up a design, for small tiles and the home fan. */
-export function designSwatch(design: CardDesign): [string, string] {
-  const solid = (p: CardDesign['bg']): string[] =>
-    typeof p === 'string' ? [p] : 'lin' in p ? p.lin : p.rad;
-  const c = solid(design.bg).map((x) => x.slice(0, 7));
-  return [c[0]!, c[c.length - 1]!];
+/** The colours of a chosen card (its back, small tiles and the Home fan), if one was chosen. */
+export function designFor(variant: string | null | undefined): CardDesign | null {
+  const card = findCatalogCard(variant)?.card;
+  return card ? { bg: { lin: card.colors, angle: 0 }, ink: card.ink } : null;
 }
 
-/** The look-alike design for a saved card, if one was chosen. */
-export const designFor = (variant: string | null | undefined) => findCatalogCard(variant)?.card.design ?? null;
+/** Two solid colours that sum up a card, for small tiles and the home fan. */
+export const designSwatch = (variant: string | null | undefined): [string, string] | null =>
+  findCatalogCard(variant)?.card.colors ?? null;
+
+/**
+ * Where the card's picture is served: the My Wallet server (same origin on
+ * the web). `thumb` is a 320 px version for the picker. Null with no server.
+ */
+export function cardArtUrl(id: string, thumb = false): string | null {
+  const base = cloudBaseUrl();
+  if (base === null || !BY_ID.has(id)) return null;
+  return `${base}/card-art/${thumb ? 'thumb/' : ''}${id}.jpg`;
+}

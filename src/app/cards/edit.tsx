@@ -48,7 +48,8 @@ import {
 } from '@/features/cards/model';
 import { BILL_LEAD_DAYS } from '@/features/cards/reminders';
 import { requestReminderPermission } from '@/features/cards/reminderSync';
-import { findCatalogCard } from '@/features/cards/catalog';
+import { cardArtFor, fetchCardArt } from '@/features/cards/cardArt';
+import { designFor, findCatalogCard } from '@/features/cards/catalog';
 import { useDesignPick } from '@/features/cards/designPick';
 import { useScanStore } from '@/features/cards/scanStore';
 import { findItem, useItems } from '@/features/vault/items';
@@ -151,14 +152,21 @@ export default function CardEditor() {
     useCallback(() => {
       const picked = useDesignPick.getState().take();
       if (picked === undefined) return;
+      const found = findCatalogCard(picked);
+      if (found) {
+        // Keep the card's picture inside the vault so it shows offline.
+        void fetchCardArt(found.card.id).then((art) =>
+          setDraft((d) => (d.variant === found.card.id ? { ...d, art: art ?? undefined } : d)),
+        );
+      }
       setDraft((d) => {
-        const found = findCatalogCard(picked);
-        if (!found) return { ...d, variant: '' };
+        if (!found) return { ...d, variant: '', art: undefined };
         const before = findCatalogCard(d.variant)?.bank;
         const samebank = !d.issuer || d.issuer === before?.name || d.issuer === before?.short;
         return {
           ...d,
           variant: found.card.id,
+          art: d.variant === found.card.id ? d.art : undefined,
           issuer: samebank ? found.bank.name : d.issuer,
           kind: found.card.kind === 'charge' ? 'credit' : found.card.kind,
         };
@@ -262,8 +270,8 @@ export default function CardEditor() {
               <PaymentCardArt
                 width={previewWidth}
                 theme={draft.theme}
-                design={picked?.card.design}
-                cardName={picked?.card.name}
+                design={designFor(draft.variant)}
+                art={cardArtFor(draft)}
                 bankName={draft.nickname || picked?.bank.short || draft.issuer || t('cards.fieldIssuer')}
                 holder={draft.holder.toUpperCase() || t('cards.fieldHolder').toUpperCase()}
                 number={draft.number}
@@ -277,7 +285,7 @@ export default function CardEditor() {
               <PaymentCardBack
                 width={previewWidth}
                 theme={draft.theme}
-                design={picked?.card.design}
+                design={designFor(draft.variant)}
                 cvv={draft.cvv}
                 revealed={holding}
                 hint={t('cards.holdToReveal').toUpperCase()}
@@ -409,7 +417,9 @@ export default function CardEditor() {
               {picked ? (
                 <PaymentCardArt
                   width={64}
-                  design={picked.card.design}
+                  design={designFor(picked.card.id)}
+                  art={cardArtFor(draft)}
+                  topRight=" "
                   bankName=""
                   holder=""
                   last4=""

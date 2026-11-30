@@ -1,7 +1,7 @@
 /**
- * Look-alike card designs. Each one is drawn by the app on a 340 × 214 canvas
- * (an ID-1 card at 1×): its colours, finish and motif follow the real card,
- * but no bank's logo or artwork is copied. The bank's name is plain text.
+ * The card catalogue: real cards people can pick on "Which card is it?".
+ * Each card's picture is the bank's own published card image, served by the
+ * My Wallet server at /card-art/<id>.jpg (see docs/CARD_ART.md).
  */
 export type Paint =
   | string
@@ -10,71 +10,36 @@ export type Paint =
   /** Radial gradient from the centre of the shape outwards. */
   | { rad: string[] };
 
-export type Layer =
-  | {
-      t: 'rect';
-      x: number;
-      y: number;
-      w: number;
-      h: number;
-      rx?: number;
-      fill: Paint;
-      stroke?: Paint;
-      sw?: number;
-      o?: number;
-    }
-  | { t: 'circle'; cx: number; cy: number; r: number; fill?: Paint; stroke?: Paint; sw?: number; o?: number }
-  | { t: 'ellipse'; cx: number; cy: number; rx: number; ry: number; fill: Paint; o?: number }
-  | { t: 'path'; d: string; fill?: Paint; stroke?: Paint; sw?: number; o?: number; cap?: 'round' }
-  | {
-      t: 'text';
-      text: string;
-      x: number;
-      y: number;
-      size: number;
-      fill: Paint;
-      weight?: 'regular' | 'bold' | 'heavy';
-      italic?: boolean;
-      ls?: number;
-      rot?: number;
-      o?: number;
-      anchor?: 'start' | 'middle' | 'end';
-    };
-
+/** The colours of a card, for its back and anywhere the picture is too small to show. */
 export interface CardDesign {
-  /** Card background. */
   bg: Paint;
-  /** Text colour on the card. */
+  /** Text colour on those colours. */
   ink: string;
   /** Labels and quiet text; defaults to `ink` at 75%. */
   sub?: string;
-  /** Motif drawn over the background, under the text. */
-  layers?: Layer[];
-  /** Surface: brushed metal lines, a glossy sheen, or plain print. */
-  finish?: 'brushed' | 'gloss' | 'matte';
-  chip?: 'gold' | 'silver';
-  /** Show the card's name in the top-right corner (off when the motif already shows it). */
-  showName?: boolean;
 }
 
 export type CardKindHint = 'credit' | 'debit' | 'charge' | 'prepaid';
 
 export interface CatalogCard {
-  /** Stable id, e.g. "idfc-hello-cashback". */
+  /** Stable id, e.g. "idfc-hello-cashback"; also the picture's file name. */
   id: string;
   /** Name as people say it, e.g. "Hello Cashback". */
   name: string;
   kind: CardKindHint;
   /** Usual network(s); the first is suggested when the number doesn't say. */
   networks?: string[];
-  design: CardDesign;
+  /** The picture's colours, left and right (measured from the image). */
+  colors: [string, string];
+  /** Text colour that reads on those colours. */
+  ink: string;
 }
 
 export interface CatalogBank {
   id: string;
-  /** Shown in the picker and written on the card. */
+  /** Shown in the picker. */
   name: string;
-  /** Short name for the card face, when the full one is long. */
+  /** Short name, when the full one is long. */
   short?: string;
   region: 'IN' | 'US' | 'UK' | 'EU' | 'AE' | 'GLOBAL';
   cards: CatalogCard[];

@@ -9,7 +9,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FlipCard } from '@/components/cards/FlipCard';
 import { PaymentCardArt, PaymentCardBack } from '@/components/cards/PaymentCardArt';
-import { designFor, findCatalogCard } from '@/features/cards/catalog';
+import { cardArtFor } from '@/features/cards/cardArt';
+import { designFor } from '@/features/cards/catalog';
 import {
   AuroraBackground,
   Button,
@@ -143,7 +144,7 @@ export default function CardDetail() {
                 width={cardWidth}
                 theme={card.theme}
                 design={designFor(card.variant)}
-                cardName={findCatalogCard(card.variant)?.card.name}
+                art={cardArtFor(card)}
                 bankName={card.issuer || card.nickname || network?.label || ''}
                 holder={card.holder || ' '}
                 number={card.number}
