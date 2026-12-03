@@ -1,5 +1,6 @@
 import { useRef, type ComponentRef } from 'react';
 import {
+  Platform,
   Pressable,
   StyleSheet,
   type GestureResponderEvent,
@@ -22,6 +23,9 @@ import { springs } from '@/theme/motion';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
+/** Browsers only allow haptics during the tap (click), not when the finger lands. */
+const WEB_TAP_HAPTIC = Platform.OS === 'web';
+
 /** The wobble after release — an underdamped spring, like a drop settling. */
 const JELLY = { damping: 6, stiffness: 280, mass: 0.55 } as const;
 
@@ -29,7 +33,7 @@ export interface PressableScaleProps extends Omit<PressableProps, 'style'> {
   style?: StyleProp<ViewStyle>;
   /** Scale while pressed: below 1 sinks in, above 1 swells like iOS glass controls. */
   scaleTo?: number;
-  /** Haptic feedback on press-in. */
+  /** Haptic feedback on press-in (on the web, on the tap itself). */
   haptic?: 'tap' | 'press' | 'select' | 'none';
   /** Liquid squash-and-stretch while pressed and dragged (0 turns it off). */
   jelly?: number;
@@ -47,6 +51,7 @@ export function PressableScale({
   scaleTo = 0.96,
   haptic = 'tap',
   jelly = 1,
+  onPress,
   onPressIn,
   onPressOut,
   onLayout,
@@ -117,7 +122,8 @@ export function PressableScale({
       onPressIn={(e) => {
         pressed.current = true;
         scale.set(withSpring(scaleTo, springs.press));
-        if (haptic !== 'none') haptics[haptic]();
+        // On the web, a phone only allows haptics from the tap itself (see onPress).
+        if (haptic !== 'none' && !WEB_TAP_HAPTIC) haptics[haptic]();
         const radius = Number(StyleSheet.flatten(style)?.borderRadius ?? 20) || 20;
         ref.current?.measureInWindow?.((x, y, width, height) => {
           if (width > 0) setPressAnchor({ x, y, width, height, radius });
@@ -128,6 +134,14 @@ export function PressableScale({
         release();
         onPressOut?.(e);
       }}
+      onPress={
+        onPress
+          ? (e) => {
+              if (haptic !== 'none' && WEB_TAP_HAPTIC) haptics[haptic]();
+              onPress(e);
+            }
+          : undefined
+      }
       style={[style, animatedStyle, disabled ? { opacity: 0.5 } : null]}
       {...rest}
     >

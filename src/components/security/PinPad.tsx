@@ -10,7 +10,6 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { PressableScale, Text, Tint } from '@/components/ui';
-import { haptics } from '@/lib/haptics';
 import { colors, fonts, gradients, palette, shadows } from '@/theme';
 import { springs } from '@/theme/motion';
 
@@ -145,7 +144,6 @@ export function PinPad({ value, length, onChange, disabled, accessory }: PinPadP
   };
   const del = () => {
     if (disabled || !value) return;
-    haptics.select();
     onChange(value.slice(0, -1));
   };
 
