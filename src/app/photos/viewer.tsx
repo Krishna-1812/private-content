@@ -35,6 +35,7 @@ import Animated, {
 import { FlatList } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { haptics } from '@/lib/haptics';
 import { useMediaActions } from '@/components/photos/useMediaActions';
 import { VideoPage } from '@/components/photos/VideoPage';
 import { ZoomableImage } from '@/components/photos/ZoomableImage';
@@ -160,6 +161,7 @@ export default function ViewerScreen() {
   const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.round(e.nativeEvent.contentOffset.x / width);
     if (i !== index) {
+      haptics.select();
       setIndex(Math.max(0, Math.min(photos.length - 1, i)));
       setInfo(false);
     }
@@ -190,7 +192,10 @@ export default function ViewerScreen() {
     return (
       <View style={[styles.root, styles.empty]}>
         <Pressable
-          onPress={close}
+          onPress={() => {
+            haptics.tap();
+            close();
+          }}
           style={StyleSheet.absoluteFill}
           accessibilityLabel={t('photos.viewer.close')}
         />

@@ -15,6 +15,15 @@ const isIOS =
 
 let label: HTMLLabelElement | null = null;
 
+/** One "result" buzz (success, warning, error) at a time: e.g. a failed save and its field error. */
+let lastResult = 0;
+const fresh = () => {
+  const now = Date.now();
+  if (now - lastResult < 400) return false;
+  lastResult = now;
+  return true;
+};
+
 /** One system "tick" on iPhone: click a hidden switch's label. */
 function iosTick() {
   try {
@@ -63,12 +72,12 @@ export const haptics = {
     buzz(5, 1);
   },
   success() {
-    buzz([12, 60, 18], 2);
+    if (fresh()) buzz([12, 60, 18], 2);
   },
   warning() {
-    buzz([20, 80, 20], 2);
+    if (fresh()) buzz([20, 80, 20], 2);
   },
   error() {
-    buzz([30, 60, 30, 60, 30], 3);
+    if (fresh()) buzz([30, 60, 30, 60, 30], 3);
   },
 };

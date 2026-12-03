@@ -153,7 +153,10 @@ function RestoreSheet({ visible, onClose }: { visible: boolean; onClose: () => v
           <Animated.View style={[styles.backdrop, backdrop]}>
             <Pressable
               style={StyleSheet.absoluteFill}
-              onPress={onClose}
+              onPress={() => {
+                haptics.tap();
+                onClose();
+              }}
               accessibilityLabel={t('common.cancel')}
             />
           </Animated.View>

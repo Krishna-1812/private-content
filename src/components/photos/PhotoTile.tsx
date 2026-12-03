@@ -4,6 +4,7 @@ import { Check, Heart, ImageOff, Play } from 'lucide-react-native';
 import { memo } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { haptics } from '@/lib/haptics';
 import { PressableScale, Text } from '@/components/ui';
 import { formatDuration, type PhotoItem } from '@/features/photos/model';
 import { usePhotoUri } from '@/features/photos/photoCache';
@@ -42,10 +43,17 @@ export const PhotoTile = memo(function PhotoTile({
   return (
     <PressableScale
       onPress={onPress}
-      onLongPress={onLongPress}
+      onLongPress={
+        onLongPress
+          ? () => {
+              haptics.press();
+              onLongPress();
+            }
+          : undefined
+      }
       delayLongPress={320}
       scaleTo={selecting ? 0.97 : 0.94}
-      haptic={selecting ? 'select' : 'none'}
+      haptic={selecting ? 'select' : 'tap'}
       accessibilityRole="imagebutton"
       accessibilityState={selecting ? { selected: !!selected } : undefined}
       accessibilityLabel={accessibilityLabel}

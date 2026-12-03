@@ -15,6 +15,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { haptics } from '@/lib/haptics';
 import { PressableScale, Text } from '@/components/ui';
 import { isVideo, photosIn, selectPhotos, type PhotoItem } from '@/features/photos/model';
 import { loadPhotoUri, usePhotoUri } from '@/features/photos/photoCache';
@@ -100,7 +101,10 @@ export default function Slideshow() {
       {current && <Slide key={`${current.id}-${index}`} photo={current} width={width} height={height} />}
       <Pressable
         style={StyleSheet.absoluteFill}
-        onPress={() => setControls((c) => !c)}
+        onPress={() => {
+          haptics.tap();
+          setControls((c) => !c);
+        }}
         accessibilityLabel={t('photos.slideshow.pause')}
       />
       {controls && (

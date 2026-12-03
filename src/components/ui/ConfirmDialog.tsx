@@ -53,7 +53,14 @@ export function ConfirmDialog({
       {mounted && (
         <View style={styles.root}>
           <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdrop]}>
-            <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} accessibilityLabel={cancelLabel} />
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onPress={() => {
+                haptics.tap();
+                onCancel();
+              }}
+              accessibilityLabel={cancelLabel}
+            />
           </Animated.View>
           <MorphPanel
             open={visible}

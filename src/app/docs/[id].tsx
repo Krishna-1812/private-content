@@ -14,6 +14,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { haptics } from '@/lib/haptics';
 import { useRecordRecent } from '@/features/vault/useRecordRecent';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn as RFadeIn } from 'react-native-reanimated';
@@ -172,8 +173,15 @@ export default function DocDetail() {
 
         <FadeIn index={1} style={styles.hero}>
           <Pressable
-            onPress={() => (shown ? void open(shown) : undefined)}
-            onLongPress={() => setRevealed(true)}
+            onPress={() => {
+              if (!shown) return;
+              haptics.tap();
+              void open(shown);
+            }}
+            onLongPress={() => {
+              haptics.press();
+              setRevealed(true);
+            }}
             onPressOut={() => setRevealed(false)}
             delayLongPress={260}
             accessibilityLabel={shown ? t('docs.editor.front') : t('docs.detail.holdToReveal')}

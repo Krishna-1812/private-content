@@ -6,6 +6,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { haptics } from '@/lib/haptics';
 import { GlassModal, MorphPanel, useMorphPresence } from '@/components/glass';
 import { Button, PressableScale, Text, TextField, Tint } from '@/components/ui';
 import {
@@ -90,7 +91,10 @@ export function AlbumPickerSheet({
           <Animated.View style={[styles.backdrop, backdrop]}>
             <Pressable
               style={StyleSheet.absoluteFill}
-              onPress={close}
+              onPress={() => {
+                haptics.tap();
+                close();
+              }}
               accessibilityLabel={t('common.cancel')}
             />
           </Animated.View>

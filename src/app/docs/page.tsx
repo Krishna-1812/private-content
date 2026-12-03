@@ -14,6 +14,7 @@ import { FlatList } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { haptics } from '@/lib/haptics';
 import { attachmentLabel } from '@/components/docs/AttachmentStrip';
 import { ZoomableImage } from '@/components/photos/ZoomableImage';
 import { useAttachmentShare } from '@/components/share/useAttachmentShare';
@@ -47,8 +48,11 @@ export default function DocPageViewer() {
   const close = useCallback(() => (router.canGoBack() ? router.back() : router.replace('/docs')), []);
   const toggle = useCallback(() => setChrome((c) => !c), []);
 
-  const onEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) =>
-    setIndex(Math.round(e.nativeEvent.contentOffset.x / width));
+  const onEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const i = Math.round(e.nativeEvent.contentOffset.x / width);
+    if (i !== index) haptics.select();
+    setIndex(i);
+  };
   const current: DocAttachment | undefined = pages[Math.min(index, pages.length - 1)];
 
   return (

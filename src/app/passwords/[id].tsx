@@ -13,6 +13,7 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { haptics } from '@/lib/haptics';
 import { useRecordRecent } from '@/features/vault/useRecordRecent';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn as RFadeIn, ZoomIn } from 'react-native-reanimated';
@@ -291,7 +292,10 @@ export default function SecretDetail() {
               <View style={styles.codes}>
                 <Banner tone="warn" icon={ShieldAlert} text={t('passwords.seed.warning')} />
                 <Pressable
-                  onPressIn={() => setRevealSeed(true)}
+                  onPressIn={() => {
+                    haptics.press();
+                    setRevealSeed(true);
+                  }}
                   onPressOut={() => setRevealSeed(false)}
                   accessibilityLabel={t('passwords.seed.reveal')}
                 >

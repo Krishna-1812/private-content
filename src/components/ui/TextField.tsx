@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
+import { haptics } from '@/lib/haptics';
 import { colors, fonts, radii, spacing } from '@/theme';
 
 import { Text } from './Text';
@@ -16,6 +17,12 @@ export interface TextFieldProps extends TextInputProps {
 
 export function TextField({ label, hint, error, warning, mono, style, ...rest }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
+  // A buzz when a field turns invalid (not on every keystroke while it stays invalid).
+  const hadError = useRef(!!error);
+  useEffect(() => {
+    if (error && !hadError.current) haptics.warning();
+    hadError.current = !!error;
+  }, [error]);
   return (
     <View style={styles.wrap}>
       <Text variant="overline" tone={error ? 'danger' : focused ? 'accent' : 'muted'}>

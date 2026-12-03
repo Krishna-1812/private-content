@@ -3,6 +3,7 @@ import { ChevronLeft, Heart, Pencil, Phone, QrCode as QrIcon, Send, Trash2 } fro
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { haptics } from '@/lib/haptics';
 import { useRecordRecent } from '@/features/vault/useRecordRecent';
 import { Linking, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -105,7 +106,10 @@ export default function BankDetail() {
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.huge }]}>
         <FadeIn index={0} style={styles.hero}>
           <Pressable
-            onLongPress={() => setRevealed(true)}
+            onLongPress={() => {
+              haptics.press();
+              setRevealed(true);
+            }}
             onPressOut={() => setRevealed(false)}
             delayLongPress={250}
             accessibilityLabel={t('docs.detail.holdToReveal')}

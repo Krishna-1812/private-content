@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { haptics } from '@/lib/haptics';
 import { BrandMark } from '@/components/brand/BrandLogo';
 import { IntruderCamera, type IntruderCameraHandle } from '@/components/security/IntruderCamera';
 import { PinEntry, type PinResult } from '@/components/security/PinEntry';
@@ -57,6 +58,7 @@ export default function LockScreen() {
     const { service } = await getVault();
     const session = await withAutoLockSuspended(() => service.unlockWithBiometrics(t('lock.unlockPrompt')));
     if (session) {
+      haptics.success();
       unlock(session);
       void afterUnlock(session, 'biometric');
     } else void useSession.getState().refreshBiometric();

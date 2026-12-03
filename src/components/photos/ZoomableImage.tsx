@@ -19,6 +19,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { haptics } from '@/lib/haptics';
 import type { PhotoItem } from '@/features/photos/model';
 import { usePhotoUri } from '@/features/photos/photoCache';
 
@@ -70,6 +71,9 @@ export const ZoomableImage = memo(function ZoomableImage({
   const dragY = useSharedValue(0);
   const zoomed = useSharedValue(false);
   const notZoomed = useSharedValue(true);
+
+  const tick = () => haptics.select();
+  const thud = () => haptics.tap();
 
   const setZoomed = (z: boolean) => {
     'worklet';
@@ -156,6 +160,7 @@ export const ZoomableImage = memo(function ZoomableImage({
       if (e.translationY > 120 || e.velocityY > 900) {
         dragY.value = withTiming(height, { duration: 180 });
         dismiss.value = withTiming(1, { duration: 180 });
+        scheduleOnRN(thud);
         scheduleOnRN(onDismiss);
       } else {
         dragY.value = withSpring(0, SPRING);
@@ -169,6 +174,7 @@ export const ZoomableImage = memo(function ZoomableImage({
     maxDistance: 24,
     onActivate: (e) => {
       'worklet';
+      scheduleOnRN(tick);
       if (savedScale.value > 1.01) {
         settle(1, 0, 0);
       } else {

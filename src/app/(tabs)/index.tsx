@@ -13,6 +13,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { haptics } from '@/lib/haptics';
 import { BrandMark } from '@/components/brand/BrandLogo';
 import { Bento } from '@/components/home/Bento';
 import { SealedPill } from '@/components/home/SealedPill';
@@ -134,6 +135,7 @@ export default function HomeScreen() {
               </Text>
               <Pressable
                 onPress={() => {
+                  haptics.tap();
                   setAlert(null);
                   router.push('/security/activity');
                 }}
@@ -157,7 +159,10 @@ export default function HomeScreen() {
 
       <FadeIn index={2} style={styles.block}>
         <Pressable
-          onPress={() => router.push('/search')}
+          onPress={() => {
+            haptics.tap();
+            router.push('/search');
+          }}
           accessibilityRole="search"
           accessibilityLabel={t('search.placeholder')}
         >
