@@ -191,4 +191,13 @@ describe('card advisor calculator', () => {
     });
     expect(scapia.rewards).toBe(400); // 2,000 coins at 5 = ₹1
   });
+
+  it('Amex India: points in whole ₹50 blocks; Platinum earns 5 per ₹100 on fuel; markup counts abroad', () => {
+    const none = { merchant: null, via: null };
+    expect(evaluate(card('amexin-mrcc'), inr({ amount: 1049 }), none).units).toBe(20);
+    expect(evaluate(card('amexin-platinum'), inr({ amount: 4000, category: 'fuel' }), none).units).toBe(200);
+    const abroad = evaluate(card('amexin-platinum'), inr({ amount: 4000, intl: true }), none);
+    expect(abroad.units).toBe(300);
+    expect(abroad.total).toBe(120 - 140);
+  });
 });
