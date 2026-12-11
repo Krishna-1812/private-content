@@ -147,12 +147,17 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
 
   // UPI on RuPay cards only earns through the card's UPI rules, when it has any.
   const upiRules = spend.upi ? card.rules.filter((r) => r.on.upi) : [];
-  const candidates = spend.upi && upiRules.length ? upiRules : card.rules.filter((r) => !r.on.upi || spend.upi);
+  const candidates =
+    spend.upi && upiRules.length ? upiRules : card.rules.filter((r) => !r.on.upi || spend.upi);
 
   const excludedCat = card.none.includes(spend.category);
   const baseUnits = excludedCat ? 0 : units(card.base, charged, card.blocks);
 
-  let best: { rule: Rule | null; units: number; capped: string | null } = { rule: null, units: baseUnits, capped: null };
+  let best: { rule: Rule | null; units: number; capped: string | null; on?: Rule | null } = {
+    rule: null,
+    units: baseUnits,
+    capped: null,
+  };
 
   // Base-rate caps (e.g. groceries 2,000 points a month).
   if (!excludedCat && !(spend.upi && upiRules.length)) {
@@ -167,19 +172,28 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
   }
 
   // A forced rule (e.g. 1 point per ₹100 on utilities) replaces the base and the other rules.
-  const forced = candidates.filter((r) => r.force && matches(r.on, spend, route) && !(r.min && charged < r.min));
+  const forced = candidates.filter(
+    (r) => r.force && matches(r.on, spend, route) && !(r.min && charged < r.min),
+  );
   if (forced.length) best = { rule: null, units: -1, capped: null };
-  for (const r of forced.length ? forced : candidates) {
-    if (!matches(r.on, spend, route)) continue;
-    if (r.min && charged < r.min) continue;
+  // Rules that replace the rate go first; bonus rules then stack on the best of those
+  // (e.g. 10X on travel + 20% bonus for booking in the bank's app).
+  const pool = (forced.length ? forced : candidates).filter(
+    (r) => matches(r.on, spend, route) && !(r.min && charged < r.min),
+  );
+  const ordered = [...pool.filter((r) => !r.bonus), ...pool.filter((r) => r.bonus)];
+  let stackOn: { rule: Rule | null; units: number } | null = null;
+  for (const r of ordered) {
+    if (r.bonus && !stackOn) stackOn = { rule: best.rule, units: Math.max(0, best.units) };
     let u = units(r.rate, charged, card.blocks);
     let capped: string | null = null;
-    const base = r.bonus ? 0 : excludedCat ? 0 : baseUnits;
-    let total = r.bonus ? baseUnits + u : u;
+    const under = r.bonus ? stackOn!.units : 0;
+    const base = r.bonus ? under : excludedCat ? 0 : baseUnits;
+    let total = r.bonus ? under + u : u;
     const applyCap = (cap: Cap & { what?: 'bonus' | 'total' }, label: string) => {
       const cu = capUnits(cap, card);
       if ((cap.what ?? 'total') === 'bonus') {
-        const bonus = total - (r.bonus ? baseUnits : base);
+        const bonus = total - (r.bonus ? under : base);
         if (bonus > cu) {
           total = total - bonus + cu;
           capped = label;
@@ -195,7 +209,7 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
       applyCap(g, g.label);
     }
     u = total;
-    if (u > best.units) best = { rule: r, units: u, capped };
+    if (u > best.units) best = { rule: r, units: u, capped, on: r.bonus ? stackOn!.rule : null };
   }
 
   let earned = Math.max(0, best.units);
@@ -208,7 +222,8 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
   if (excludedCat && !best.rule) {
     steps.push(`No ${card.unit.name} on ${spend.category.replace(/_/g, ' ')}`);
   } else if (best.rule) {
-    steps.push(`${best.rule.label} → ${fmtUnits(earned, card)}`);
+    const label = best.on ? `${best.on.label} + ${best.rule.label}` : best.rule.label;
+    steps.push(`${label} → ${fmtUnits(earned, card)}`);
   } else {
     const b = card.base;
     const rateText = 'pct' in b ? `${b.pct}%` : `${b.pts} per ${s}${b.per}`;
@@ -221,13 +236,22 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
   const rewards = money(earned * usual);
   const rewardsBest = money(earned * bestVal);
   if (card.unit.kind !== 'cashback' && earned > 0) {
-    steps.push(`${fmtUnits(earned, card)} × ${s}${usual} (${card.unit.usualHow}) = ${s}${rewards.toLocaleString('en-IN')}`);
+    steps.push(
+      `${fmtUnits(earned, card)} × ${s}${usual} (${card.unit.usualHow}) = ${s}${rewards.toLocaleString('en-IN')}`,
+    );
   }
 
   // Fuel surcharge waiver.
   let waiver = 0;
-  const fuelHere = !card.fuel?.merchants?.length || (!!route.merchant && card.fuel.merchants.includes(route.merchant));
-  if (card.fuel && fuelHere && spend.category === 'fuel' && spend.amount >= card.fuel.min && spend.amount <= card.fuel.max) {
+  const fuelHere =
+    !card.fuel?.merchants?.length || (!!route.merchant && card.fuel.merchants.includes(route.merchant));
+  if (
+    card.fuel &&
+    fuelHere &&
+    spend.category === 'fuel' &&
+    spend.amount >= card.fuel.min &&
+    spend.amount <= card.fuel.max
+  ) {
     waiver = money((spend.amount * card.fuel.pct) / 100);
     if (card.fuel.capPerMonth !== undefined) waiver = Math.min(waiver, card.fuel.capPerMonth);
     steps.push(`Fuel surcharge waived: ${s}${waiver.toLocaleString('en-IN')}`);
@@ -275,7 +299,11 @@ export function routes(card: CardRules, spend: Spend, file: Pick<RulesFile, 'alt
 }
 
 /** Ranks the given cards for a spend. */
-export function advise(spend: Spend, cards: CardRules[], file: Pick<RulesFile, 'alternatives'>): CardAdvice[] {
+export function advise(
+  spend: Spend,
+  cards: CardRules[],
+  file: Pick<RulesFile, 'alternatives'>,
+): CardAdvice[] {
   const advice: CardAdvice[] = cards.map((card) => {
     if (card.cur !== spend.cur) {
       return { cardId: card.id, comparable: false, reason: `Billed in ${card.cur}`, best: null, others: [] };

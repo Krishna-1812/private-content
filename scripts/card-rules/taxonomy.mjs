@@ -179,6 +179,7 @@ export const PORTALS = [
   ['google_pay', 'Google Pay', 'pay.google.com'],
   ['paytm_app', 'Paytm app', 'paytm.com'],
   ['kotak_unbox', 'Kotak Unbox', 'kotak.bank.in'],
+  ['idfc_app', 'IDFC FIRST Bank app', 'idfcfirst.bank.in'],
 ];
 
 /** Other places that sell the same thing (the advisor checks them too). */

@@ -126,4 +126,35 @@ describe('card advisor calculator', () => {
     });
     expect(abroad.units).toBe(0);
   });
+
+  it('IDFC: hotels in the app earn 10X plus the 20% bonus; HPCL fuel earns 30X on Power+', () => {
+    const hotel = evaluate(card('idfc-wealth'), inr({ amount: 10000, category: 'hotels' }), {
+      merchant: null,
+      via: 'idfc_app',
+    });
+    expect(hotel.units).toBe(500 + 2000);
+    expect(hotel.rewards).toBe(625);
+    const fuel = evaluate(
+      card('idfc-power-plus'),
+      inr({ amount: 3000, category: 'fuel', channel: 'offline' }),
+      { merchant: 'hpcl', via: null },
+    );
+    expect(fuel.units).toBe(600);
+    const other = evaluate(
+      card('idfc-power-plus'),
+      inr({ amount: 3000, category: 'fuel', channel: 'offline' }),
+      { merchant: 'iocl', via: null },
+    );
+    expect(other.units).toBe(0);
+  });
+
+  it('IDFC Millennia takes 25% off PVR tickets on District', () => {
+    const [a] = advise(
+      inr({ amount: 1000, category: 'movies', merchant: 'pvr' }),
+      [card('idfc-millennia')],
+      file,
+    );
+    expect(a!.best!.route.merchant).toBe('district');
+    expect(a!.best!.total).toBe(100 + 3);
+  });
 });
