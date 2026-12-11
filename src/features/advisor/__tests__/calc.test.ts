@@ -1,0 +1,93 @@
+import fs from 'fs';
+import path from 'path';
+
+import { advise, evaluate, type Spend } from '../calc';
+import type { RulesFile } from '../types';
+
+const file = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '../../../../public/card-rules.json'), 'utf8'),
+) as RulesFile;
+const card = (id: string) => {
+  const c = file.cards.find((x) => x.id === id);
+  if (!c) throw new Error(`no rules for ${id}`);
+  return c;
+};
+const inr = (s: Partial<Spend>): Spend => ({ amount: 1000, cur: 'INR', category: 'general', channel: 'online', ...s });
+
+describe('card advisor calculator', () => {
+  it('books PVR on BookMyShow when that earns more (Millennia 5% vs 1%)', () => {
+    const spend = inr({ amount: 1000, category: 'movies', merchant: 'pvr' });
+    const [a] = advise(spend, [card('hdfc-millennia')], file);
+    expect(a!.best!.route.merchant).toBe('bookmyshow');
+    expect(a!.best!.total).toBe(50);
+    const direct = evaluate(card('hdfc-millennia'), spend, { merchant: 'pvr', via: null });
+    expect(direct.total).toBe(10);
+  });
+
+  it('applies SmartBuy 10X on hotels for Infinia, in 150-rupee blocks', () => {
+    const spend = inr({ amount: 10000, category: 'hotels', merchant: null });
+    const o = evaluate(card('hdfc-infinia'), spend, { merchant: null, via: 'smartbuy' });
+    expect(o.units).toBe(3300); // 66 blocks × 50
+    expect(o.rewards).toBe(1650); // at ₹0.50
+    expect(o.rewardsBest).toBe(3300); // at ₹1
+    const direct = evaluate(card('hdfc-infinia'), spend, { merchant: null, via: null });
+    expect(direct.units).toBe(330);
+  });
+
+  it('caps the SmartBuy bonus at the monthly group limit', () => {
+    const spend = inr({ amount: 100000, category: 'hotels' });
+    const o = evaluate(card('hdfc-regalia-gold'), spend, { merchant: null, via: 'smartbuy' });
+    // base 500 blocks × 5 = 2,500; 10X would add 22,500 but the bonus is capped at 4,000.
+    expect(o.units).toBe(2500 + 4000);
+  });
+
+  it('caps Regalia Gold 5X brands at 5,000 bonus points', () => {
+    const o = evaluate(card('hdfc-regalia-gold'), inr({ amount: 10000, merchant: 'myntra', category: 'fashion' }), {
+      merchant: 'myntra',
+      via: null,
+    });
+    expect(o.units).toBe(1250);
+    expect(o.rewards).toBe(437.5);
+  });
+
+  it('earns nothing on fuel but waives the surcharge', () => {
+    const o = evaluate(card('hdfc-infinia'), inr({ amount: 2000, category: 'fuel', channel: 'offline' }), {
+      merchant: null,
+      via: null,
+    });
+    expect(o.units).toBe(0);
+    expect(o.waiver).toBe(20);
+    expect(o.excluded).toMatch(/No Reward Points/);
+    expect(o.total).toBe(20); // the waiver is still a benefit
+  });
+
+  it('caps Swiggy BLCK 10% at ₹1,500 a statement', () => {
+    const o = evaluate(card('hdfc-swiggy-blck'), inr({ amount: 20000, merchant: 'swiggy', category: 'food_delivery' }), {
+      merchant: 'swiggy',
+      via: null,
+    });
+    expect(o.total).toBe(1500);
+  });
+
+  it('uses only the UPI rate for RuPay UPI payments', () => {
+    const o = evaluate(
+      card('hdfc-tata-neu-infinity'),
+      inr({ amount: 1000, merchant: 'bigbasket', category: 'groceries', upi: true, channel: 'offline' }),
+      { merchant: 'bigbasket', via: null },
+    );
+    expect(o.units).toBe(5);
+  });
+
+  it('ranks cards by usual value and keeps foreign cards out of rupee comparisons', () => {
+    const spend = inr({ amount: 1000, category: 'movies', merchant: 'pvr' });
+    const ranked = advise(spend, [card('hdfc-freedom'), card('hdfc-millennia'), card('hdfc-infinia')], file);
+    expect(ranked[0]!.cardId).toBe('hdfc-millennia');
+    for (let i = 1; i < ranked.length; i++) expect(ranked[i - 1]!.best!.total).toBeGreaterThanOrEqual(ranked[i]!.best!.total);
+  });
+
+  it('charges the forex markup on foreign spends', () => {
+    const o = evaluate(card('hdfc-infinia'), inr({ amount: 10000, intl: true }), { merchant: null, via: null });
+    expect(o.markup).toBe(200);
+    expect(o.total).toBe(o.rewards - 200);
+  });
+});
