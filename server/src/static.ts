@@ -59,9 +59,10 @@ export function createStatic(root: string) {
   return function serve(req: IncomingMessage, res: ServerResponse, urlPath: string) {
     let file = normalize(join(root, decodeURIComponent(urlPath)));
     const cardArt = urlPath.startsWith('/card-art/');
+    const dataFile = cardArt || urlPath === '/card-rules.json';
     if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) {
-      // A missing card picture is a plain 404, never the app's page.
-      if (cardArt) {
+      // A missing card picture or rules file is a plain 404, never the app's page.
+      if (dataFile) {
         res.writeHead(404, SECURITY_HEADERS);
         return res.end('Not found');
       }

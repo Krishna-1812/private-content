@@ -4,7 +4,7 @@ import Anthropic from '@anthropic-ai/sdk';
 
 import { accountSecret, type AccountKeyring } from './accountKeys.ts';
 import { adminPrivateKey, adminState, ensureAdminKey, keepAdminKey, replaceAdminKey } from './adminKey.ts';
-import { AI_CONSENT_VERSION, askWallet, logUsage, scanDocument } from './ai.ts';
+import { AI_CONSENT_VERSION, askWallet, logUsage, parseSpend, scanDocument, type SpendTaxonomy } from './ai.ts';
 import { analyticsOverview, ingestEvents, personActivity, type IncomingDevice, type IncomingEvent } from './analytics.ts';
 import { newToken, rateLimiter, tokenHash, verifyAuthKey } from './auth.ts';
 import type { Sql } from './db.ts';
@@ -23,6 +23,8 @@ export interface ApiConfig {
   ai?: Anthropic | null;
   /** Seals each account's recovery secret (ACCOUNT_KEY_SECRET). Without it, sign-up is off. */
   accountKeys?: AccountKeyring | null;
+  /** Categories and merchants from card-rules.json, for the card advisor. Without it, the advisor's AI is off. */
+  spendTaxonomy?: SpendTaxonomy | null;
 }
 
 /** Bumped when the consent wording changes; friends agree again. */
@@ -141,6 +143,7 @@ export function createApi(cfg: ApiConfig) {
         accounts: !!cfg.accountKeys,
         ai: !!cfg.ai,
         aiConsentVersion: AI_CONSENT_VERSION,
+        advisorAi: !!cfg.ai && !!cfg.spendTaxonomy,
       });
     }
 
@@ -304,6 +307,12 @@ export function createApi(cfg: ApiConfig) {
         const { content, stopReason, usage } = await askWallet(cfg.ai, await readJson(req, 1024 * 1024));
         await logUsage(sql, userId, 'ask', usage);
         return send(res, 200, { content, stopReason });
+      }
+      if (b === 'spend' && m === 'POST') {
+        if (!cfg.spendTaxonomy) throw new HttpError(503, 'The card advisor isn’t set up on this server yet');
+        const { result, usage } = await parseSpend(cfg.ai, cfg.spendTaxonomy, await readJson(req, 16 * 1024));
+        await logUsage(sql, userId, 'advise', usage);
+        return send(res, 200, result);
       }
       throw new HttpError(404, 'Not found');
     }

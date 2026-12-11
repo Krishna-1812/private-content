@@ -7,6 +7,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createKeyring } from '../src/accountKeys.ts';
 import { newAdminPair, x25519Public } from '../src/adminKey.ts';
 import { hashAuthKey } from '../src/auth.ts';
+import { loadTaxonomy } from '../src/ai.ts';
 import { createApi } from '../src/api.ts';
 import { connect, migrate, type Sql } from '../src/db.ts';
 import type { GoogleConfig } from '../src/google.ts';
@@ -97,6 +98,12 @@ before(async () => {
       const reply = (content: unknown[], stop_reason: string) =>
         res.end(JSON.stringify({ id: 'msg_1', type: 'message', role: 'assistant', model: body.model, content, stop_reason, usage }));
       res.writeHead(200, { 'content-type': 'application/json' });
+      if (body.output_config?.format?.schema?.properties?.merchant) {
+        return reply(
+          [{ type: 'text', text: JSON.stringify({ understood: true, amount: 1000, currency: 'INR', category: 'movies', merchant: 'pvr', merchantText: 'PVR', channel: 'online', intl: false, upi: false, summary: '₹1,000 of movie tickets at PVR, online' }) }],
+          'end_turn',
+        );
+      }
       if (body.output_config?.format) {
         return reply(
           [{ type: 'text', text: JSON.stringify({ readable: true, template: 'passport', title: '', owner: 'Asha', fields: [{ key: 'number', value: 'Z1234567' }, { key: 'expiryDate', value: '2031-05-02' }], notes: '' }) }],
@@ -118,7 +125,9 @@ before(async () => {
   });
   await new Promise<void>((r) => claude.listen(0, r));
   const ai = new Anthropic({ apiKey: 'test-key', baseURL: `http://127.0.0.1:${(claude.address() as { port: number }).port}`, maxRetries: 0 });
-  const api = createApi({ sql, google: cfg, adminEmail: 'krishna@example.com', ai, accountKeys: createKeyring('test-account-key-secret-0123456789') });
+  const spendTaxonomy = loadTaxonomy(new URL('../../public/card-rules.json', import.meta.url).pathname);
+  assert.ok(spendTaxonomy, 'public/card-rules.json is built');
+  const api = createApi({ sql, google: cfg, adminEmail: 'krishna@example.com', ai, accountKeys: createKeyring('test-account-key-secret-0123456789'), spendTaxonomy });
   server = createServer((req, res) => {
     const u = new URL(req.url ?? '/', 'http://x');
     void api(req, res, u.pathname.slice(5).split('/').filter(Boolean).map(decodeURIComponent), u.searchParams);
@@ -352,14 +361,31 @@ test('AI works only after the friend turns it on, and stores nothing but token c
   // The thinking block went back to Claude unchanged.
   assert.deepEqual(lastClaude!.body.messages[1].content[0], { type: 'thinking', thinking: '', signature: 'sig' });
 
+  // Card advisor: Claude only reads the question; the app does the maths.
+  assert.equal((await call('GET', '/api/config')).data.advisorAi, true);
+  assert.equal((await call('POST', '/api/ai/spend', { question: '' }, h)).status, 400);
+  assert.equal((await call('POST', '/api/ai/spend', { question: 'x'.repeat(601) }, h)).status, 400);
+  const spend = await call('POST', '/api/ai/spend', { question: 'I have 5 cards, buying PVR tickets worth 1000', currency: 'INR', locale: 'en-IN' }, h);
+  assert.equal(spend.status, 200);
+  assert.deepEqual([spend.data.merchant, spend.data.category, spend.data.amount], ['pvr', 'movies', 1000]);
+  const schema = lastClaude!.body.output_config.format.schema;
+  assert.ok(schema.properties.category.enum.includes('movies'));
+  assert.equal(schema.properties.merchant.enum[0], 'none');
+  assert.ok(schema.properties.merchant.enum.includes('bookmyshow'));
+  assert.equal(lastClaude!.body.output_config.effort, 'low');
+  assert.match(lastClaude!.body.system[1].text, /pvr: PVR/);
+  assert.deepEqual(lastClaude!.body.system[1].cache_control, { type: 'ephemeral' });
+  assert.match(lastClaude!.body.messages[0].content, /Default currency: INR\. Locale: en-IN\.\n\nQuestion: I have 5 cards/);
+
   // Only token counts are kept; the admin sees the spend.
   const rows = await sql`SELECT * FROM ai_usage`;
-  assert.equal(rows.length, 3);
+  assert.equal(rows.length, 4);
+  assert.deepEqual(rows.map((r) => r.feature).sort(), ['advise', 'ask', 'ask', 'scan']);
   assert.deepEqual(Object.keys(rows[0]!).sort(), ['at', 'cache_read_tokens', 'cache_write_tokens', 'feature', 'id', 'input_tokens', 'output_tokens', 'user_id']);
   const overview = await call('GET', '/api/admin/analytics?days=30', undefined, bearer(adminToken));
-  assert.equal(overview.data.ai.requests, 3);
+  assert.equal(overview.data.ai.requests, 4);
   assert.equal(overview.data.ai.enabled, 1);
-  assert.ok(Math.abs(overview.data.ai.costUsd - 3 * (1000 * 2 + 200 * 10) / 1e6) < 1e-9);
+  assert.ok(Math.abs(overview.data.ai.costUsd - 4 * (1000 * 2 + 200 * 10) / 1e6) < 1e-9);
   assert.equal(overview.data.ai.people[0].email, 'asha@example.com');
 
   // Turning AI off stops it.

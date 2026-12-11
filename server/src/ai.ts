@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import Anthropic from '@anthropic-ai/sdk';
 
 import type { Sql } from './db.ts';
@@ -37,7 +39,7 @@ type Usage = Pick<Anthropic.Beta.BetaUsage, 'input_tokens' | 'output_tokens'> & 
   cache_creation_input_tokens?: number | null;
 };
 
-export async function logUsage(sql: Sql, userId: string, feature: 'scan' | 'ask', usage: Usage | undefined) {
+export async function logUsage(sql: Sql, userId: string, feature: 'scan' | 'ask' | 'advise', usage: Usage | undefined) {
   if (!usage) return;
   const n = (v: number | null | undefined) => Math.max(0, Math.round(Number(v) || 0));
   try {
@@ -320,4 +322,123 @@ export async function askWallet(
     messages,
   });
   return { content: msg.content, stopReason: msg.stop_reason, usage: msg.usage };
+}
+
+// ── Card advisor: understand a spend question ──────────────────────────────
+
+/** The spend vocabulary, from the card rules file the app also downloads. */
+export interface SpendTaxonomy {
+  categories: { id: string; label: string }[];
+  merchants: { id: string; label: string; cat: string; aka: string[] }[];
+  portals: { id: string; label: string; site: string }[];
+}
+
+export interface ParsedSpend {
+  understood: boolean;
+  amount: number;
+  currency: 'INR' | 'USD' | 'GBP';
+  category: string;
+  merchant: string;
+  merchantText: string;
+  channel: 'online' | 'offline' | 'unknown';
+  intl: boolean;
+  upi: boolean;
+  summary: string;
+}
+
+const CURRENCIES = ['INR', 'USD', 'GBP'] as const;
+const MAX_QUESTION = 600;
+
+/** Reads the categories, merchants and portals out of card-rules.json; null when the file isn't there. */
+export function loadTaxonomy(file: string): SpendTaxonomy | null {
+  try {
+    const r = JSON.parse(readFileSync(file, 'utf8')) as Partial<SpendTaxonomy>;
+    if (!Array.isArray(r.categories) || !Array.isArray(r.merchants)) return null;
+    return { categories: r.categories, merchants: r.merchants, portals: Array.isArray(r.portals) ? r.portals : [] };
+  } catch {
+    return null;
+  }
+}
+
+const SPEND_SYSTEM = `You turn a question about paying with a credit card into the details of the spend, for My Wallet's card advisor. The app then works out, by exact rules, which of the person's cards earns the most. You never pick a card or quote rewards yourself.
+
+How to fill the fields:
+- understood: false when the message isn't about paying for something (then fill the rest with defaults: amount 0, category "general", merchant "none").
+- amount: the amount to be paid, as a plain number in the spend's currency. "1k" is 1000, "1.5 lakh" is 150000. If several things are bought, add them up. If no amount is given, use 0.
+- currency: the currency written ("₹", "Rs", "rupees" → INR; "$" → USD; "£" → GBP). If none is written, use the default currency given with the question.
+- category: the one category that fits best. Movie tickets are "movies"; flights "flights"; a restaurant meal "dining"; ordering in through an app "food_delivery".
+- merchant: the merchant's id from the list when the person names one of them (or a common spelling of one); otherwise "none". merchantText: the merchant or brand as the person wrote it, or "".
+- channel: "online" for a website or app, "offline" for paying in a shop or in person; "unknown" if it isn't clear. Booking tickets, ordering from an app or shopping on a website is online.
+- intl: true only if the payment is in a foreign currency or abroad (for a person whose default currency is INR, paying in dollars is abroad).
+- upi: true only if the person says they'll pay by UPI or scan a UPI QR code.
+- summary: one short line restating the spend, like "₹1,000 of movie tickets at PVR, online". Use the person's language if they didn't write in English.`;
+
+function spendSchema(t: SpendTaxonomy) {
+  return {
+    type: 'object',
+    additionalProperties: false,
+    required: ['understood', 'amount', 'currency', 'category', 'merchant', 'merchantText', 'channel', 'intl', 'upi', 'summary'],
+    properties: {
+      understood: { type: 'boolean' },
+      amount: { type: 'number' },
+      currency: { type: 'string', enum: [...CURRENCIES] },
+      category: { type: 'string', enum: t.categories.map((c) => c.id) },
+      merchant: { type: 'string', enum: ['none', ...t.merchants.map((m) => m.id)] },
+      merchantText: { type: 'string' },
+      channel: { type: 'string', enum: ['online', 'offline', 'unknown'] },
+      intl: { type: 'boolean' },
+      upi: { type: 'boolean' },
+      summary: { type: 'string' },
+    },
+  };
+}
+
+function taxonomyText(t: SpendTaxonomy) {
+  const cats = t.categories.map((c) => `${c.id}: ${c.label}`).join('\n');
+  const merchants = t.merchants
+    .map((m) => `${m.id}: ${m.label} (${m.cat})${m.aka.length ? ` also written ${m.aka.join(', ')}` : ''}`)
+    .join('\n');
+  return `Categories:\n${cats}\n\nMerchants:\n${merchants}`;
+}
+
+export async function parseSpend(
+  ai: Anthropic,
+  taxonomy: SpendTaxonomy,
+  raw: unknown,
+): Promise<{ result: ParsedSpend; usage: Usage }> {
+  const body = (raw ?? {}) as { question?: unknown; currency?: unknown; locale?: unknown };
+  const question = typeof body.question === 'string' ? body.question.trim() : '';
+  if (!question || question.length > MAX_QUESTION) throw new HttpError(400, 'Ask in a sentence or two');
+  const currency = CURRENCIES.find((c) => c === body.currency) ?? 'INR';
+  const locale = typeof body.locale === 'string' ? body.locale.slice(0, 20) : '';
+  const msg = await ai.beta.messages.create({
+    model: AI_MODEL,
+    max_tokens: 4000,
+    betas: BETAS,
+    fallbacks: 'default',
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: spendSchema(taxonomy) } },
+    system: [
+      { type: 'text', text: SPEND_SYSTEM },
+      // The lists only change when the rules file does: cache them.
+      { type: 'text', text: taxonomyText(taxonomy), cache_control: { type: 'ephemeral' } },
+    ],
+    messages: [
+      {
+        role: 'user',
+        content: `Default currency: ${currency}.${locale ? ` Locale: ${locale}.` : ''}\n\nQuestion: ${question}`,
+      },
+    ],
+  });
+  if (msg.stop_reason === 'refusal') throw refused();
+  if (msg.stop_reason === 'max_tokens') throw new HttpError(502, 'The AI ran out of room. Try again.');
+  const text = msg.content.find((b) => b.type === 'text');
+  let result: ParsedSpend;
+  try {
+    result = JSON.parse(text?.type === 'text' ? text.text : '') as ParsedSpend;
+  } catch {
+    throw new HttpError(502, 'The AI sent back something unreadable. Try again.');
+  }
+  // The schema holds the shape; keep the number sane too.
+  if (!Number.isFinite(result.amount) || result.amount < 0) result.amount = 0;
+  return { result, usage: msg.usage };
 }
