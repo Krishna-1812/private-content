@@ -36,22 +36,22 @@ const LABEL_KEYS: Record<string, 'tabs.home' | 'tabs.cards' | 'tabs.photos' | 't
   settings: 'tabs.settings',
 };
 
-/** Slot index of the centre "+" button. Routes after it shift right by one. */
-const ADD_SLOT = 2;
-const SLOTS = 5;
-const LENS_W = 0.84;
+const SLOTS = 4;
+const LENS_W = 0.9;
 const LENS_H = 54;
+/** Space between the tab capsule and the round + button. */
+const SPLIT_GAP = 10;
 
 /** The lens settles a beat after the finger lifts, so you see it travel. */
 const LENS_SETTLE = { damping: 14, stiffness: 190, mass: 0.7 } as const;
 
 function slotForRoute(routeIndex: number) {
-  return routeIndex < ADD_SLOT ? routeIndex : routeIndex + 1;
+  return routeIndex;
 }
 
 function routeForSlot(slot: number) {
   'worklet';
-  return slot < ADD_SLOT ? slot : slot - 1;
+  return slot;
 }
 
 /** One tab. Icons near the lifted lens are magnified, as if seen through it. */
@@ -78,10 +78,11 @@ function TabSlot({
 }
 
 /**
- * A floating bar of liquid glass. Its highlight is a lens: touch or drag
- * along the bar and it lifts, turns clear, stretches with your speed and
- * magnifies the icon beneath it, then drops into place on the tab you chose
- * (the iOS 26 tab bar, after liquid_glass_widgets' `GlassTabBar`).
+ * The iOS 26 tab bar: a floating capsule of liquid glass for the four tabs,
+ * and a separate round + button beside it. The capsule's highlight is a lens:
+ * touch or drag along the bar and it lifts, turns clear, stretches with your
+ * speed and magnifies the icon beneath it, then drops into place on the tab
+ * you chose (after liquid_glass_widgets' `GlassTabBar`).
  */
 export function FloatingTabBar({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const { t } = useTranslation();
@@ -132,8 +133,7 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
     onDeactivate: () => {
       'worklet';
       if (slotWidth <= 0) return;
-      let slot = Math.round(lensX.value / slotWidth);
-      if (slot === ADD_SLOT) slot = lensX.value / slotWidth < ADD_SLOT ? ADD_SLOT - 1 : ADD_SLOT + 1;
+      const slot = Math.round(lensX.value / slotWidth);
       lensX.set(withSpring(slot * slotWidth, LENS_SETTLE));
       scheduleOnRN(goTo, routeForSlot(slot));
     },
@@ -196,43 +196,38 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
     );
   });
 
-  slots.splice(
-    ADD_SLOT,
-    0,
-    <View key="add" style={styles.slot}>
-      <PressableScale
-        onPress={() => router.push('/add')}
-        haptic="press"
-        scaleTo={1.08}
-        accessibilityLabel={t('tabs.add')}
-        style={styles.addButton}
-      >
-        <GlassRim variant="tinted" radius={26} sheen={0.7} />
-        <Plus size={24} color={colors.onInk} strokeWidth={2.4} />
-      </PressableScale>
-    </View>,
-  );
-
   return (
     <View
       pointerEvents="box-none"
       style={[styles.container, { bottom: Math.max(insets.bottom, spacing.md) + layout.tabBarBottomGap - 8 }]}
     >
-      <GestureDetector gesture={pan}>
-        <LiquidGlass radius="pill" shadow={shadows.lg} style={styles.bar} onLayout={onLayout}>
-          {slotWidth > 0 && (
-            <Animated.View pointerEvents="none" style={[styles.lensWrap, { width: slotWidth }, lensStyle]}>
-              <View style={styles.lens}>
-                <Animated.View style={[StyleSheet.absoluteFill, styles.lensShadow, lensShadow]} />
-                <Animated.View style={[StyleSheet.absoluteFill, styles.lensFill, lensFill]} />
-                <Animated.View style={[StyleSheet.absoluteFill, styles.lensEdge, lensEdge]} />
-                <GlassRim variant="clear" radius="pill" lift={lift} />
-              </View>
-            </Animated.View>
-          )}
-          {slots}
-        </LiquidGlass>
-      </GestureDetector>
+      <View pointerEvents="box-none" style={styles.split}>
+        <GestureDetector gesture={pan}>
+          <LiquidGlass radius="pill" shadow={shadows.lg} style={styles.bar} onLayout={onLayout}>
+            {slotWidth > 0 && (
+              <Animated.View pointerEvents="none" style={[styles.lensWrap, { width: slotWidth }, lensStyle]}>
+                <View style={styles.lens}>
+                  <Animated.View style={[StyleSheet.absoluteFill, styles.lensShadow, lensShadow]} />
+                  <Animated.View style={[StyleSheet.absoluteFill, styles.lensFill, lensFill]} />
+                  <Animated.View style={[StyleSheet.absoluteFill, styles.lensEdge, lensEdge]} />
+                  <GlassRim variant="clear" radius="pill" lift={lift} />
+                </View>
+              </Animated.View>
+            )}
+            {slots}
+          </LiquidGlass>
+        </GestureDetector>
+        <PressableScale
+          onPress={() => router.push('/add')}
+          haptic="press"
+          scaleTo={1.08}
+          accessibilityLabel={t('tabs.add')}
+          style={styles.addButton}
+        >
+          <GlassRim variant="tinted" radius={layout.tabBarHeight / 2} sheen={0.7} />
+          <Plus size={26} color={colors.onInk} strokeWidth={2.4} />
+        </PressableScale>
+      </View>
     </View>
   );
 }
@@ -244,9 +239,15 @@ const styles = StyleSheet.create({
     right: spacing.lg,
     alignItems: 'center',
   },
-  bar: {
+  split: {
     width: '100%',
     maxWidth: layout.maxContentWidth,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPLIT_GAP,
+  },
+  bar: {
+    flex: 1,
     height: layout.tabBarHeight,
     flexDirection: 'row',
     alignItems: 'center',
@@ -284,12 +285,12 @@ const styles = StyleSheet.create({
   slotInner: { alignItems: 'center', justifyContent: 'center', gap: 3 },
   label: { fontSize: 11, lineHeight: 13, fontFamily: 'Geist_600SemiBold' },
   addButton: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: layout.tabBarHeight,
+    height: layout.tabBarHeight,
+    borderRadius: layout.tabBarHeight / 2,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.ink,
-    boxShadow: shadows.glow,
+    boxShadow: shadows.lg,
   },
 });

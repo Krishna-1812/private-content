@@ -1,69 +1,52 @@
-import { StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
+import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 
-import { colors, radii, shadows, spacing } from '@/theme';
+import { ClearGlass, type ClearGlassVariant } from '@/components/glass/ClearGlass';
+import { radii, spacing } from '@/theme';
 
-type GlassVariant = 'default' | 'strong' | 'subtle';
+type GlassVariant = 'default' | 'strong' | 'subtle' | 'clear';
 
 export interface GlassCardProps extends ViewProps {
   variant?: GlassVariant;
   padding?: number;
   radius?: number;
   elevated?: boolean;
+  /** Colours the glass, for tiles that carry a section's colour. */
+  tint?: string;
   style?: StyleProp<ViewStyle>;
 }
 
-const fill: Record<GlassVariant, string> = {
-  default: colors.glass,
-  strong: colors.glassStrong,
-  subtle: colors.glassSubtle,
+const material: Record<GlassVariant, ClearGlassVariant> = {
+  default: 'regular',
+  strong: 'strong',
+  subtle: 'subtle',
+  clear: 'clear',
 };
 
 /**
- * A calm pearl content surface. Following Apple's rule (and
- * liquid_glass_widgets' `GlassSurfaceStyle.solid`), content cards stay quiet
- * so the floating liquid glass reads clearly above them; they borrow its
- * lighting, though: a bright rim where the light from the top catches the
- * edge, and a faint shaded rim along the bottom.
+ * A content surface of clear glass, in the spirit of iOS 26: the colour
+ * behind shows through a real blur, and the edges catch the light (a bright
+ * line along the top, softer rims down the sides). See `ClearGlass`.
  */
 export function GlassCard({
   variant = 'default',
   padding = spacing.lg,
   radius = radii.xl,
   elevated = true,
+  tint,
   style,
   children,
   ...rest
 }: GlassCardProps) {
   return (
-    <View
+    <ClearGlass
       {...rest}
-      style={[
-        styles.base,
-        {
-          backgroundColor: fill[variant],
-          borderRadius: radius,
-          padding,
-          boxShadow: elevated ? shadows.md : undefined,
-        },
-        style,
-      ]}
+      variant={material[variant]}
+      radius={radius}
+      elevated={elevated}
+      tint={tint}
+      style={[{ padding }, style]}
     >
-      {/* Top highlight — the "light catching the glass edge" detail. */}
-      <View pointerEvents="none" style={[styles.highlight, { borderRadius: radius }]} />
       {children}
-    </View>
+    </ClearGlass>
   );
 }
-
-const styles = StyleSheet.create({
-  base: {},
-  highlight: {
-    ...StyleSheet.absoluteFill,
-    borderWidth: 1,
-    borderTopWidth: 1.5,
-    borderTopColor: colors.rimLight,
-    borderLeftColor: colors.rimSide,
-    borderRightColor: colors.rimSide,
-    borderBottomColor: colors.rimShade,
-  },
-});

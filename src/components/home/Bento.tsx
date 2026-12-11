@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -15,9 +15,12 @@ import Animated, {
   ZoomIn,
 } from 'react-native-reanimated';
 
+import { CardArt } from '@/components/advisor/CardArt';
 import { CARD_THEMES, isCardTheme } from '@/components/cards/cardThemes';
+import { ClearGlass } from '@/components/glass/ClearGlass';
 import { AnimatedNumber, PressableScale, Text } from '@/components/ui';
 import { isBankItem, type BankItem } from '@/features/bank/model';
+import { cardArtFor } from '@/features/cards/cardArt';
 import { designSwatch } from '@/features/cards/catalog';
 import { isCardItem, type CardItem } from '@/features/cards/model';
 import { isContactItem, isMedicalItem, type MedicalItem } from '@/features/medical/model';
@@ -30,8 +33,9 @@ import type { ExpiringEntry } from '@/features/vault/expiring';
 import type { VaultItem } from '@/features/vault/repository';
 import { colors, fonts, isDark, radii, spacing, tints } from '@/theme';
 
-const GRAIN = require('../../../assets/textures/grain.png') as number;
 const UNIT = 118;
+/** Width of a fanned card in the Cards tile. */
+const FAN_W = 124;
 const GAP = spacing.md;
 
 const open = (id: CategoryId) => {
@@ -108,45 +112,49 @@ function Tile({
         haptic="tap"
         accessibilityRole="button"
         accessibilityLabel={`${t(`categories.${id}.title`)}, ${t('common.items', { count })}`}
-        style={[styles.tile, { backgroundColor: tint }]}
+        style={styles.flex}
       >
-        <Image source={GRAIN} resizeMode="repeat" style={[StyleSheet.absoluteFill, styles.grain]} />
-        <Shine delay={1200 + index * 900} />
-        <View style={styles.tileTop}>
-          <View style={styles.iconChip}>
-            <Icon size={16} color={colors.onTint} strokeWidth={2.3} />
+        <ClearGlass variant="regular" radius={radii.xl} style={styles.flex}>
+          <View style={styles.tile}>
+            <Shine delay={1200 + index * 900} />
+            <View style={styles.tileTop}>
+              <View style={[styles.iconChip, { backgroundColor: tint }]}>
+                <Icon size={16} color={colors.onTint} strokeWidth={2.3} />
+              </View>
+              <AnimatedNumber value={count} delay={260 + index * 60} style={styles.count} />
+            </View>
+            {children ? <View style={styles.art}>{children}</View> : <View style={styles.flex} />}
+            <View>
+              <Text style={styles.title} numberOfLines={1}>
+                {title}
+              </Text>
+              {sub ? (
+                <Text style={styles.sub} numberOfLines={1}>
+                  {sub}
+                </Text>
+              ) : null}
+            </View>
           </View>
-          <AnimatedNumber value={count} delay={260 + index * 60} style={styles.count} />
-        </View>
-        {children ? <View style={styles.art}>{children}</View> : <View style={styles.flex} />}
-        <View>
-          <Text style={styles.title} numberOfLines={1}>
-            {title}
-          </Text>
-          {sub ? (
-            <Text style={styles.sub} numberOfLines={1}>
-              {sub}
-            </Text>
-          ) : null}
-        </View>
-        <View pointerEvents="none" style={styles.rim} />
+        </ClearGlass>
       </PressableScale>
     </Animated.View>
   );
 }
 
-/** Up to three of your real cards, fanned like a hand. */
+/** Up to three of your real cards, fanned like a hand: their real pictures where we have them. */
 function CardFan({ cards }: { cards: CardItem[] }) {
   const reduceMotion = useReducedMotion();
-  const finishes = cards.length
-    ? cards
-        .slice(0, 3)
-        .map((c) => {
-          const swatch = designSwatch(c.data.variant);
-          if (swatch) return swatch[0];
-          return isCardTheme(c.data.theme) ? CARD_THEMES[c.data.theme].colors[0] : '#1F2F4A';
-        })
-    : ['#CDB98F', '#1E3A2F', '#EFE8DA'];
+  const hand: Fanned[] = cards.length
+    ? cards.slice(0, 3).map((c) => {
+        const swatch = designSwatch(c.data.variant);
+        const color = swatch
+          ? swatch[0]
+          : isCardTheme(c.data.theme)
+            ? CARD_THEMES[c.data.theme].colors[0]
+            : '#1F2F4A';
+        return { color, art: cardArtFor(c.data), catalogId: c.data.variant ?? null };
+      })
+    : ['#CDB98F', '#1E3A2F', '#EFE8DA'].map((color) => ({ color, art: null, catalogId: null }));
   const fan = useSharedValue(reduceMotion ? 1 : 0);
   useEffect(() => {
     if (!reduceMotion)
@@ -154,21 +162,27 @@ function CardFan({ cards }: { cards: CardItem[] }) {
   }, [fan, reduceMotion]);
   return (
     <View style={styles.fan}>
-      {finishes.map((c, i) => (
-        <FanCard key={i} color={c} i={i} n={finishes.length} fan={fan} ghost={!cards.length} />
+      {hand.map((c, i) => (
+        <FanCard key={i} card={c} i={i} n={hand.length} fan={fan} ghost={!cards.length} />
       ))}
     </View>
   );
 }
 
+interface Fanned {
+  color: string;
+  art: string | null;
+  catalogId: string | null;
+}
+
 function FanCard({
-  color,
+  card,
   i,
   n,
   fan,
   ghost,
 }: {
-  color: string;
+  card: Fanned;
   i: number;
   n: number;
   fan: ReturnType<typeof useSharedValue<number>>;
@@ -184,19 +198,28 @@ function FanCard({
   }));
   return (
     <Animated.View
-      style={[styles.fanCard, { backgroundColor: color, zIndex: i }, ghost && styles.ghost, style]}
+      style={[styles.fanCard, { backgroundColor: card.color, zIndex: i }, ghost && styles.ghost, style]}
     >
-      <View style={styles.fanChip} />
-      <View style={styles.fanLine} />
+      {card.art ? (
+        <CardArt art={card.art} catalogId={card.catalogId} width={FAN_W} radius={10} style={StyleSheet.absoluteFill} />
+      ) : (
+        <>
+          <View style={styles.fanChip} />
+          <View style={styles.fanLine} />
+        </>
+      )}
     </Animated.View>
   );
 }
 
-function Mosaic() {
+/** Four little prints: warm, sky, leaf and rose, as if from your album. */
+const PRINTS = isDark ? ['#8A6E52', '#566C78', '#66765A', '#7E5E58'] : ['#C9A27A', '#7E9AA8', '#9DB08A', '#B7897F'];
+
+function Mosaic({ empty }: { empty: boolean }) {
   return (
     <View style={styles.mosaic}>
-      {[0.32, 0.18, 0.5, 0.24].map((a, i) => (
-        <View key={i} style={[styles.mosaicCell, { backgroundColor: `rgba(255,255,255,${a})` }]} />
+      {PRINTS.map((c, i) => (
+        <View key={i} style={[styles.mosaicCell, { backgroundColor: empty ? colors.hairline : c }]} />
       ))}
     </View>
   );
@@ -215,7 +238,8 @@ function Blood({ group }: { group: string }) {
 }
 
 /**
- * The home bento: every section as a solid tile in its own colour, with a
+ * The home bento: every section as a pane of clear glass with its colour in
+ * the icon, and a
  * live glimpse of what's inside (your card finishes, the next ID to renew,
  * password health, your latest note, your blood group).
  */
@@ -285,7 +309,7 @@ export function Bento({ items, expiring }: { items: VaultItem[]; expiring: Expir
         </View>
         <View style={[styles.col, styles.stack]}>
           <Tile id="photos" count={s.photos} index={1} height={UNIT}>
-            <Mosaic />
+            <Mosaic empty={s.photos === 0} />
           </Tile>
           <Tile
             id="ids"
@@ -362,17 +386,6 @@ const styles = StyleSheet.create({
     padding: 14,
     overflow: 'hidden',
     justifyContent: 'space-between',
-    boxShadow: isDark ? '0px 10px 24px rgba(0,0,0,0.4)' : '0px 10px 24px rgba(40,36,30,0.14)',
-  },
-  grain: { opacity: isDark ? 0.18 : 0.22 },
-  rim: {
-    ...StyleSheet.absoluteFill,
-    borderRadius: radii.xl,
-    borderWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.32)',
-    borderLeftColor: 'rgba(255,255,255,0.12)',
-    borderRightColor: 'rgba(255,255,255,0.12)',
-    borderBottomColor: 'rgba(0,0,0,0.12)',
   },
   shine: {
     position: 'absolute',
@@ -380,14 +393,14 @@ const styles = StyleSheet.create({
     bottom: -80,
     left: '35%',
     width: 34,
-    backgroundColor: 'rgba(255,255,255,0.13)',
+    backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.28)',
   },
   tileTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   iconChip: {
-    width: 32,
-    height: 32,
+    width: 34,
+    height: 34,
     borderRadius: 11,
-    backgroundColor: colors.tintWash,
+    boxShadow: isDark ? '0px 3px 8px rgba(0,0,0,0.35)' : '0px 3px 8px rgba(40,36,30,0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -396,21 +409,22 @@ const styles = StyleSheet.create({
     fontSize: 26,
     lineHeight: 30,
     letterSpacing: -0.8,
-    color: colors.onTint,
+    color: colors.text,
   },
   art: { flex: 1, justifyContent: 'center' },
-  title: { fontFamily: fonts.semibold, fontSize: 15.5, lineHeight: 20, color: colors.onTint },
-  sub: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 16, color: colors.onTintSoft, marginTop: 1 },
+  title: { fontFamily: fonts.semibold, fontSize: 15.5, lineHeight: 20, color: colors.text },
+  sub: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 16, color: colors.textSecondary, marginTop: 1 },
   fan: { height: 120, marginTop: 4 },
   fanCard: {
     position: 'absolute',
     left: 2,
     top: 10,
-    width: '86%',
+    width: FAN_W,
     aspectRatio: 1.586,
-    borderRadius: 11,
+    borderRadius: 10,
     padding: 10,
-    boxShadow: '0px 6px 14px rgba(0,0,0,0.28)',
+    overflow: 'hidden',
+    boxShadow: '0px 8px 18px rgba(0,0,0,0.3)',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(255,255,255,0.22)',
   },
@@ -440,7 +454,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: -2,
     fontFamily: fonts.monoMedium,
-    color: colors.onTintSoft,
+    color: colors.textMuted,
     letterSpacing: 1,
   },
   blood: {
@@ -451,7 +465,7 @@ const styles = StyleSheet.create({
     height: 30,
     paddingHorizontal: 8,
     borderRadius: 15,
-    backgroundColor: colors.tintWash,
+    backgroundColor: tints.medical,
     alignItems: 'center',
     justifyContent: 'center',
   },

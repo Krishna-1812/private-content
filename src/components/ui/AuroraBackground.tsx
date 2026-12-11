@@ -168,5 +168,5 @@ export function AuroraBackground({ world = 'home' }: { world?: World }) {
 
 const styles = StyleSheet.create({
   blob: { position: 'absolute' },
-  veil: { backgroundColor: isDark ? 'rgba(19,18,16,0.12)' : 'rgba(251,250,247,0.12)' },
+  veil: { backgroundColor: isDark ? 'rgba(19,18,16,0.08)' : 'rgba(251,250,247,0.06)' },
 });

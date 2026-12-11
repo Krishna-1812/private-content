@@ -184,18 +184,19 @@ export type World =
  * using a gradient on a surface.
  */
 const lightWorlds: Record<World, readonly [string, string, string]> = {
-  home: ['#BFD0BE', '#E6C8B0', '#C3CCDB'],
-  settings: ['#D4CFC5', '#C3CCDB', '#BFD0BE'],
-  cards: ['#C3CCDB', '#D9CBA8', '#B7C2D6'],
-  photos: ['#D8C6D8', '#E6C8B0', '#C9BBD6'],
-  ids: ['#BFD0BE', '#D3DDC6', '#C3CCDB'],
-  passwords: ['#B9D0D2', '#C3CCDB', '#BFD0BE'],
-  bank: ['#CFD3B6', '#E2D4B4', '#BFD0BE'],
-  notes: ['#E8D2B2', '#E6C8B0', '#DCD3BE'],
-  medical: ['#E8C4BE', '#E6C8B0', '#D8C6D8'],
+  // A step deeper than the old pearl light, so clear glass has colour to catch. Still muted.
+  home: ['#A3C1AE', '#E3B59C', '#A9B8D2'],
+  settings: ['#C9C2B5', '#A9B8D2', '#A3C1AE'],
+  cards: ['#A9B8D2', '#D6C08E', '#9DADCC'],
+  photos: ['#CDB0CD', '#E3B59C', '#B6A3CE'],
+  ids: ['#A3C1AE', '#C2D2AE', '#A9B8D2'],
+  passwords: ['#9CC2C5', '#A9B8D2', '#A3C1AE'],
+  bank: ['#BEC59A', '#DCC69A', '#A3C1AE'],
+  notes: ['#E3C394', '#E3B59C', '#D2C5A4'],
+  medical: ['#E3ABA3', '#E3B59C', '#CDB0CD'],
 };
 const darkWorlds: Record<World, readonly [string, string, string]> = {
-  home: ['#1E3A2F', '#4A2A22', '#1F2F4A'],
+  home: ['#22443A', '#4E2E25', '#24365A'],
   settings: ['#2A2722', '#1F2F4A', '#1E3A2F'],
   cards: ['#1F2F4A', '#3D3320', '#22304F'],
   photos: ['#3A2440', '#4A2A22', '#2E2448'],
