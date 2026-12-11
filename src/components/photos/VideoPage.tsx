@@ -26,6 +26,7 @@ import { b64 } from '@/features/security/crypto/bytes';
 import { currentVaultId } from '@/features/photos/library';
 import { exportName, formatDuration, type PhotoItem } from '@/features/photos/model';
 import { usePhotoUri } from '@/features/photos/photoCache';
+import { haptics } from '@/lib/haptics';
 import { fonts } from '@/theme';
 
 import { ProgressRing } from './ProgressRing';
@@ -82,6 +83,9 @@ function VideoInner({ photo, width, height, active, dismiss, onTap, onDismiss }:
   });
   const fit = containSize(photo.data.display.width, photo.data.display.height, width, height);
   const dragY = useSharedValue(0);
+  /** Past the point where letting go closes the video: a tick going over, a softer one coming back. */
+  const armed = useSharedValue(false);
+  const arm = (on: boolean) => (on ? haptics.detent() : haptics.dragEnd());
 
   useEffect(() => {
     const uri = state.uri;
@@ -123,10 +127,17 @@ function VideoInner({ photo, width, height, active, dismiss, onTap, onDismiss }:
       'worklet';
       dragY.set(Math.max(0, e.translationY));
       dismiss.set(Math.min(1, dragY.value / (height * 0.45)));
+      const over = e.translationY > 120;
+      if (over !== armed.value) {
+        armed.set(over);
+        scheduleOnRN(arm, over);
+      }
     },
     onDeactivate: (e) => {
       'worklet';
+      armed.set(false);
       if (e.translationY > 120 || e.velocityY > 900) {
+        scheduleOnRN(haptics.tap);
         dismiss.set(withTiming(1, { duration: 180 }));
         scheduleOnRN(onDismiss);
       } else {

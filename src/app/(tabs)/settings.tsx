@@ -11,6 +11,7 @@ import {
   Sparkles,
   SunMoon,
   Timer,
+  Vibrate,
   WifiOff,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -26,6 +27,7 @@ import { useSession } from '@/features/security/session';
 import { useBiometricLabel } from '@/features/security/useBiometricLabel';
 import { useSecurityScore } from '@/features/security/useSecurityScore';
 import { agoKey } from '@/features/backup/when';
+import { useHapticLevel } from '@/lib/useHapticLevel';
 import { spacing } from '@/theme';
 
 function Group({ title, children, index }: { title: string; children: React.ReactNode; index: number }) {
@@ -51,6 +53,7 @@ export default function SettingsScreen() {
   const cloudOn = !!useSessionCloud();
   const look = useAppearance((st) => st.pref);
   const aiOn = !!useSessionAi();
+  const haptic = useHapticLevel();
 
   return (
     <Screen withTabBar world="settings" title={t('settings.title')} subtitle={t('settings.subtitle')}>
@@ -136,6 +139,13 @@ export default function SettingsScreen() {
           title={t('settings.appearance')}
           value={t(`appearance.value_${look}`)}
           onPress={() => router.push('/appearance')}
+        />
+        <ListRow
+          icon={Vibrate}
+          gradient="photos"
+          title={t('settings.haptics')}
+          value={t(`haptics.value_${haptic}`)}
+          onPress={() => router.push('/haptics')}
         />
         <ListRow
           icon={Languages}

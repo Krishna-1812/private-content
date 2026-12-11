@@ -1,11 +1,11 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { glassFace } from '@/components/glass/ClearGlass';
 import { colors, radii, shadows, spacing } from '@/theme';
 
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
-import { glassFace } from '@/components/glass/ClearGlass';
 
 export interface ChoiceChipProps {
   label: string;

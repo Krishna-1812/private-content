@@ -34,7 +34,7 @@ export const useCelebration = create<CelebrationState>((set) => ({
  * success haptic. Nothing at all under Reduce Motion (the haptic still plays).
  */
 export const celebrate = (origin?: { x: number; y: number }) => {
-  haptics.success();
+  haptics.celebrate();
   useCelebration.getState().fire(origin);
 };
 

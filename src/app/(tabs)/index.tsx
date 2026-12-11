@@ -115,7 +115,7 @@ export default function HomeScreen() {
               {t('common.appName')}
             </Text>
           </View>
-          <IconButton icon={Lock} accessibilityLabel={t('security.lockNow')} onPress={lock} />
+          <IconButton icon={Lock} haptic="lock" accessibilityLabel={t('security.lockNow')} onPress={lock} />
         </View>
         <Text style={styles.hello} accessibilityRole="header">
           {firstName ? `${t(greetingKey)},\n${firstName}` : t(greetingKey)}

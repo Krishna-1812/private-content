@@ -142,7 +142,7 @@ export default function SecuritySettings() {
       </Group>
 
       <FadeIn index={5}>
-        <Button label={t('security.lockNow')} icon={Lock} variant="secondary" onPress={lock} />
+        <Button label={t('security.lockNow')} icon={Lock} variant="secondary" haptic="lock" onPress={lock} />
       </FadeIn>
     </Screen>
   );

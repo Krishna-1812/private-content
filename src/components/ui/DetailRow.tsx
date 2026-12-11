@@ -75,7 +75,7 @@ export function DetailRow({
           style={styles.flex}
           delayLongPress={200}
           onLongPress={() => {
-            haptics.press();
+            haptics.reveal();
             setRevealed(true);
           }}
           onPressOut={() => setRevealed(false)}

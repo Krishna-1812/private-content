@@ -50,7 +50,7 @@ export default function DocPageViewer() {
 
   const onEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.round(e.nativeEvent.contentOffset.x / width);
-    if (i !== index) haptics.select();
+    if (i !== index) haptics.detent();
     setIndex(i);
   };
   const current: DocAttachment | undefined = pages[Math.min(index, pages.length - 1)];

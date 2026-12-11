@@ -108,7 +108,7 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
     if (!focused && !event.defaultPrevented) navigateToTab(route.key);
     if (focused && slotWidth > 0) lensX.set(withSpring(slotForRoute(routeIndex) * slotWidth, LENS_SETTLE));
   };
-  const tick = () => haptics.select();
+  const tick = () => haptics.detent();
 
   const pan = usePanGesture({
     activeOffsetX: [-8, 8],

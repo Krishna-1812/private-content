@@ -161,7 +161,7 @@ export default function ViewerScreen() {
   const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.round(e.nativeEvent.contentOffset.x / width);
     if (i !== index) {
-      haptics.select();
+      haptics.detent();
       setIndex(Math.max(0, Math.min(photos.length - 1, i)));
       setInfo(false);
     }

@@ -41,9 +41,14 @@ export function Switch({
   }, [value, t, dragging]);
 
   const set = (next: boolean) => {
-    haptics.select();
-    if (next !== value) onValueChange(next);
-    else t.set(withSpring(value ? 1 : 0, springs.gentle));
+    if (next !== value) {
+      if (next) haptics.toggleOn();
+      else haptics.toggleOff();
+      onValueChange(next);
+    } else {
+      haptics.select();
+      t.set(withSpring(value ? 1 : 0, springs.gentle));
+    }
   };
 
   const pan = usePanGesture({

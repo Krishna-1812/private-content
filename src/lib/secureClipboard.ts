@@ -1,6 +1,8 @@
 import * as Clipboard from 'expo-clipboard';
 import { AppState, Platform } from 'react-native';
 
+import { haptics } from './haptics';
+
 /**
  * Copies a secret and wipes it from the clipboard after a short time —
  * unless something else has been copied since.
@@ -51,6 +53,8 @@ function ensureListeners() {
 }
 
 export async function copySecret(value: string, clearAfterMs = CLIPBOARD_CLEAR_MS): Promise<void> {
+  // First, while still inside the tap (the web only allows haptics there).
+  haptics.copy();
   ensureListeners();
   if (pending) clearTimeout(pending.timer);
   ignoreChangesUntil = Date.now() + 500;

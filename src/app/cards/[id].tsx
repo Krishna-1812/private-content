@@ -64,7 +64,6 @@ export default function CardDetail() {
 
   const copy = async (field: string, value: string) => {
     await copySecret(value);
-    haptics.success();
     toast(t('cards.copied', { field }), t('cards.clipboardClears'));
   };
 
@@ -76,7 +75,6 @@ export default function CardDetail() {
   const doDelete = async () => {
     setDeleting(true);
     await remove(item.id);
-    haptics.success();
     toast(t('cards.deleted'));
     router.back();
   };

@@ -111,7 +111,7 @@ function Key({
     <PressableScale
       onPress={onPress}
       disabled={disabled}
-      haptic="tap"
+      haptic="key"
       scaleTo={0.88}
       accessibilityLabel={accessibilityLabel}
       style={[styles.key, Icon && styles.keyPlain]}

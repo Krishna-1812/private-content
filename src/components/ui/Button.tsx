@@ -1,11 +1,12 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { glassFace } from '@/components/glass/ClearGlass';
+import type { HapticName } from '@/lib/haptics';
 import { colors, radii, shadows, spacing } from '@/theme';
 
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
-import { glassFace } from '@/components/glass/ClearGlass';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type Size = 'md' | 'lg';
@@ -21,6 +22,8 @@ export interface ButtonProps {
   fullWidth?: boolean;
   style?: StyleProp<ViewStyle>;
   accessibilityHint?: string;
+  /** Override the press feel (e.g. `lock` for Lock now). */
+  haptic?: HapticName | 'none';
 }
 
 const heights: Record<Size, number> = { md: 48, lg: 58 };
@@ -36,6 +39,7 @@ export function Button({
   fullWidth,
   style,
   accessibilityHint,
+  haptic,
 }: ButtonProps) {
   const isPrimary = variant === 'primary';
   const textColor = variant === 'primary' ? colors.onInk : variant === 'danger' ? colors.danger : colors.text;
@@ -44,7 +48,7 @@ export function Button({
     <PressableScale
       onPress={onPress}
       disabled={disabled || loading}
-      haptic={isPrimary ? 'press' : 'tap'}
+      haptic={haptic ?? (isPrimary ? 'press' : 'tap')}
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       style={[

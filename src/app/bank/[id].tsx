@@ -107,7 +107,7 @@ export default function BankDetail() {
         <FadeIn index={0} style={styles.hero}>
           <Pressable
             onLongPress={() => {
-              haptics.press();
+              haptics.reveal();
               setRevealed(true);
             }}
             onPressOut={() => setRevealed(false)}

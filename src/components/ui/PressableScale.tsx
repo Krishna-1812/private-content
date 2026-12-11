@@ -18,7 +18,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { setPressAnchor } from '@/components/glass/anchor';
-import { haptics } from '@/lib/haptics';
+import { haptics, type HapticName } from '@/lib/haptics';
 import { springs } from '@/theme/motion';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -34,7 +34,7 @@ export interface PressableScaleProps extends Omit<PressableProps, 'style'> {
   /** Scale while pressed: below 1 sinks in, above 1 swells like iOS glass controls. */
   scaleTo?: number;
   /** Haptic feedback on press-in (on the web, on the tap itself). */
-  haptic?: 'tap' | 'press' | 'select' | 'none';
+  haptic?: HapticName | 'none';
   /** Liquid squash-and-stretch while pressed and dragged (0 turns it off). */
   jelly?: number;
 }
@@ -59,6 +59,7 @@ export function PressableScale({
   onTouchMove,
   disabled,
   children,
+  onLongPress,
   ...rest
 }: PressableScaleProps) {
   const ref = useRef<ComponentRef<typeof Pressable>>(null);
@@ -123,7 +124,7 @@ export function PressableScale({
         pressed.current = true;
         scale.set(withSpring(scaleTo, springs.press));
         // On the web, a phone only allows haptics from the tap itself (see onPress).
-        if (haptic !== 'none' && !WEB_TAP_HAPTIC) haptics[haptic]();
+        if (haptic !== 'none' && !WEB_TAP_HAPTIC) haptics.play(haptic);
         const radius = Number(StyleSheet.flatten(style)?.borderRadius ?? 20) || 20;
         ref.current?.measureInWindow?.((x, y, width, height) => {
           if (width > 0) setPressAnchor({ x, y, width, height, radius });
@@ -137,8 +138,17 @@ export function PressableScale({
       onPress={
         onPress
           ? (e) => {
-              if (haptic !== 'none' && WEB_TAP_HAPTIC) haptics[haptic]();
+              if (haptic !== 'none' && WEB_TAP_HAPTIC) haptics.play(haptic);
               onPress(e);
+            }
+          : undefined
+      }
+      onLongPress={
+        onLongPress
+          ? (e) => {
+              // A firmer press as the hold lands, like iOS context menus.
+              if (haptic !== 'none') haptics.longPress();
+              onLongPress(e);
             }
           : undefined
       }

@@ -86,11 +86,9 @@ export function ConfirmDialog({
               <Button
                 label={confirmLabel}
                 variant={destructive ? 'danger' : 'primary'}
+                haptic={destructive ? 'delete' : undefined}
                 loading={loading}
-                onPress={() => {
-                  if (destructive) haptics.warning();
-                  onConfirm();
-                }}
+                onPress={onConfirm}
                 fullWidth
               />
               <Button

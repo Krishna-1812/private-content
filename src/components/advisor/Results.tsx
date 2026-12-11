@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 
+import { glassFace } from '@/components/glass/ClearGlass';
 import { AnimatedNumber, GlassCard, PressableScale, Text } from '@/components/ui';
 import type { CardAdvice, Spend } from '@/features/advisor/calc';
 import { money, percent, reasonText, routeText } from '@/features/advisor/format';
@@ -11,7 +12,6 @@ import type { WalletCard } from '@/features/advisor/wallet';
 import { colors, fonts, isDark, radii, shadows, spacing } from '@/theme';
 
 import { CardArt } from './CardArt';
-import { glassFace } from '@/components/glass/ClearGlass';
 
 export interface Ranked {
   card: WalletCard;

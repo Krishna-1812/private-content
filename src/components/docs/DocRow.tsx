@@ -4,6 +4,7 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { glassFace } from '@/components/glass/ClearGlass';
 import { PressableScale, Text } from '@/components/ui';
 import { attachmentAsPhoto } from '@/features/docs/attachments';
 import { docNumber, frontImage, type DocItem } from '@/features/docs/model';
@@ -12,7 +13,6 @@ import { colors, fonts, palette, radii, shadows, spacing } from '@/theme';
 
 import { TemplateBadge } from './TemplateBadge';
 import { useDocExpiryLabel } from './useDocExpiry';
-import { glassFace } from '@/components/glass/ClearGlass';
 
 function Thumb({ doc }: { doc: DocItem }) {
   const front = frontImage(doc.data);

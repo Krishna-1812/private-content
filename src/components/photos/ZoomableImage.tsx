@@ -72,8 +72,11 @@ export const ZoomableImage = memo(function ZoomableImage({
   const zoomed = useSharedValue(false);
   const notZoomed = useSharedValue(true);
 
-  const tick = () => haptics.select();
+  const tick = () => haptics.detent();
   const thud = () => haptics.tap();
+  /** Past the point where letting go closes the viewer: a tick going over, a softer one coming back. */
+  const armed = useSharedValue(false);
+  const arm = (on: boolean) => (on ? haptics.detent() : haptics.dragEnd());
 
   const setZoomed = (z: boolean) => {
     'worklet';
@@ -154,9 +157,15 @@ export const ZoomableImage = memo(function ZoomableImage({
       'worklet';
       dragY.value = Math.max(0, e.translationY);
       dismiss.value = Math.min(1, dragY.value / (height * 0.45));
+      const over = e.translationY > 120;
+      if (over !== armed.value) {
+        armed.value = over;
+        scheduleOnRN(arm, over);
+      }
     },
     onDeactivate: (e) => {
       'worklet';
+      armed.value = false;
       if (e.translationY > 120 || e.velocityY > 900) {
         dragY.value = withTiming(height, { duration: 180 });
         dismiss.value = withTiming(1, { duration: 180 });

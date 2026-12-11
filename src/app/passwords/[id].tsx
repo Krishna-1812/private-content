@@ -293,7 +293,7 @@ export default function SecretDetail() {
                 <Banner tone="warn" icon={ShieldAlert} text={t('passwords.seed.warning')} />
                 <Pressable
                   onPressIn={() => {
-                    haptics.press();
+                    haptics.reveal();
                     setRevealSeed(true);
                   }}
                   onPressOut={() => setRevealSeed(false)}

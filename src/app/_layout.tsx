@@ -263,6 +263,7 @@ export default function RootLayout() {
               <Stack.Screen name="privacy" />
               <Stack.Screen name="cloud" />
               <Stack.Screen name="appearance" />
+              <Stack.Screen name="haptics" />
               <Stack.Screen name="ai" />
               <Stack.Screen name="ask" />
               <Stack.Screen name="advisor" />

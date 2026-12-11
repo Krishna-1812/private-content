@@ -98,7 +98,7 @@ export function SegmentedControl<T extends string>({
     if (s.value !== value) onChange(s.value);
     else lensX.set(withSpring(i * segW, SETTLE));
   };
-  const tick = () => haptics.select();
+  const tick = () => haptics.detent();
 
   const pan = usePanGesture({
     activeOffsetX: [-6, 6],

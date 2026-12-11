@@ -58,7 +58,7 @@ export default function LockScreen() {
     const { service } = await getVault();
     const session = await withAutoLockSuspended(() => service.unlockWithBiometrics(t('lock.unlockPrompt')));
     if (session) {
-      haptics.success();
+      haptics.unlock();
       unlock(session);
       void afterUnlock(session, 'biometric');
     } else void useSession.getState().refreshBiometric();
@@ -145,6 +145,7 @@ export default function LockScreen() {
             title={t('lock.title')}
             subtitle={t('lock.subtitle')}
             onComplete={onComplete}
+            successHaptic="unlock"
             disabled={remaining > 0}
             statusOverride={countdown}
             accessory={

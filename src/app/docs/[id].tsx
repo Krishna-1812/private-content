@@ -179,7 +179,7 @@ export default function DocDetail() {
               void open(shown);
             }}
             onLongPress={() => {
-              haptics.press();
+              haptics.reveal();
               setRevealed(true);
             }}
             onPressOut={() => setRevealed(false)}

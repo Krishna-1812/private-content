@@ -22,6 +22,8 @@ export interface PinEntryProps {
   disabled?: boolean;
   /** Replaces the status line (e.g. a lockout countdown). */
   statusOverride?: ReactNode;
+  /** What a right PIN feels like: `unlock` on the lock screen, a plain success elsewhere. */
+  successHaptic?: 'success' | 'unlock';
 }
 
 /** Title + dots + status + keypad. Shared by onboarding, lock and settings. */
@@ -35,6 +37,7 @@ export function PinEntry({
   accessory,
   disabled,
   statusOverride,
+  successHaptic = 'success',
 }: PinEntryProps) {
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
@@ -62,11 +65,12 @@ export function PinEntry({
     } catch {
       result = { ok: false };
     }
+    // Before the mounted check: a right PIN on the lock screen unmounts it at once.
+    if (result.ok) haptics.play(successHaptic);
     if (!mounted.current) return;
     setBusy(false);
     if (result.ok) {
       setState('success');
-      haptics.success();
       setMessage(null);
       return;
     }

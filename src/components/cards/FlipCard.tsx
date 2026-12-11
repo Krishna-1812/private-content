@@ -83,7 +83,7 @@ export function FlipCard({
       }}
       onLongPress={() => {
         holding.current = true;
-        haptics.press();
+        haptics.reveal();
         onHoldChange?.(true);
       }}
       onPressOut={() => {
