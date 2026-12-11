@@ -208,4 +208,24 @@ describe('card advisor calculator', () => {
     expect(evaluate(p, inr({ amount: 10000, category: 'flights' }), none).units).toBe(150);
     expect(evaluate(p, inr({ amount: 100000, category: 'rent' }), none).units).toBe(500);
   });
+
+  it('Chase Freedom Flex: the quarterly 5% stops at $1,500 and ends with its quarter', () => {
+    const flex = card('chase-freedom-flex');
+    const none = { merchant: null, via: null };
+    const usd = (amount: number) => inr({ amount, cur: 'USD', category: 'groceries', channel: 'offline' });
+    jest.useFakeTimers().setSystemTime(new Date('2026-12-15T12:00:00Z'));
+    try {
+      expect(evaluate(flex, usd(1000), none).total).toBe(50);
+      expect(evaluate(flex, usd(2000), none).total).toBe(80); // 5% on $1,500, then 1%
+      jest.setSystemTime(new Date('2027-01-02T12:00:00Z'));
+      expect(evaluate(flex, usd(1000), none).total).toBe(10);
+    } finally {
+      jest.useRealTimers();
+    }
+    const reserve = card('chase-sapphire-reserve');
+    const flights = inr({ amount: 1000, cur: 'USD', category: 'flights' });
+    expect(evaluate(reserve, flights, { merchant: null, via: 'chase_travel' }).units).toBe(8000);
+    expect(evaluate(reserve, flights, { merchant: null, via: null }).units).toBe(4000);
+    expect(evaluate(reserve, flights, { merchant: 'expedia', via: null }).units).toBe(1000);
+  });
 });

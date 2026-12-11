@@ -44,6 +44,8 @@ export interface Rule {
   group?: string;
   /** Smallest transaction that qualifies. */
   min?: number;
+  /** Last day it applies (YYYY-MM-DD), e.g. a quarterly 5% category. */
+  until?: string;
   /** Always applies when it matches, even if it earns less than the base (e.g. 1 point on utilities). */
   force?: boolean;
   note?: string;

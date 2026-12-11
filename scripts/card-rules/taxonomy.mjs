@@ -92,6 +92,8 @@ export const MERCHANTS = [
   ['cleartrip', 'Cleartrip', 'travel', []],
   ['easemytrip', 'EaseMyTrip', 'travel', []],
   ['yatra', 'Yatra', 'travel', []],
+  ['expedia', 'Expedia', 'travel', []],
+  ['hotels_com', 'Hotels.com', 'hotels', []],
   ['ixigo', 'ixigo', 'travel', []],
   ['agoda', 'Agoda', 'hotels', []],
   ['booking_com', 'Booking.com', 'hotels', []],

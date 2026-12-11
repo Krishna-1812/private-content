@@ -100,16 +100,26 @@ const PERIOD_WORD: Record<string, string> = {
 function capLabel(cap: Cap, card: CardRules) {
   const amount =
     cap.unit === 'money'
-      ? `${card.cur === 'INR' ? '₹' : card.cur === 'USD' ? '$' : '£'}${cap.max.toLocaleString('en-IN')}`
-      : `${cap.max.toLocaleString('en-IN')} ${card.unit.name}`;
+      ? `${sym(card.cur)}${cash(cap.max, card.cur)}`
+      : `${count(cap.max, card.cur)} ${card.unit.name}`;
   return `${amount} ${PERIOD_WORD[cap.per] ?? ''}`.trim();
 }
 
 function fmtUnits(n: number, card: CardRules) {
-  if (card.unit.kind === 'cashback') return `${sym(card.cur)}${money(n).toLocaleString('en-IN')}`;
-  return `${Math.floor(n).toLocaleString('en-IN')} ${card.unit.name}`;
+  if (card.unit.kind === 'cashback') return `${sym(card.cur)}${cash(n, card.cur)}`;
+  return `${count(Math.floor(n), card.cur)} ${card.unit.name}`;
 }
 const sym = (cur: string) => (cur === 'INR' ? '₹' : cur === 'USD' ? '$' : '£');
+/** A money amount for the working: Indian grouping for rupees, cents shown when there are any. */
+const cash = (n: number, cur: string) => {
+  const v = money(n);
+  const frac = Number.isInteger(v) ? 0 : 2;
+  return v.toLocaleString(cur === 'INR' ? 'en-IN' : 'en-US', {
+    minimumFractionDigits: frac,
+    maximumFractionDigits: 2,
+  });
+};
+const count = (n: number, cur: string) => n.toLocaleString(cur === 'INR' ? 'en-IN' : 'en-US');
 
 function offerDiscount(o: Offer, amount: number): number {
   if (o.min && amount < o.min) return 0;
@@ -140,7 +150,7 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
     }
   }
   if (offer) {
-    steps.push(`${offer.label}: ${s}${discount.toLocaleString('en-IN')} off`);
+    steps.push(`${offer.label}: ${s}${cash(discount, card.cur)} off`);
     if (offer.needs) caps.push(`Offer needs ${offer.needs}`);
     if (offer.limit) caps.push(`Offer usable ${offer.limit.count}× ${PERIOD_WORD[offer.limit.per]}`);
   }
@@ -154,8 +164,10 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
   const excludedCat = card.none.includes(spend.category);
   // On an excluded category, only rules that name it (or a merchant) earn; a plain
   // "online" or "international" rule doesn't bring points back.
+  const today = new Date().toISOString().slice(0, 10);
   const reaches = (r: Rule) =>
-    !excludedCat || !!r.on.categories?.includes(spend.category) || !!r.on.merchants?.length;
+    !(r.until && today > r.until) &&
+    (!excludedCat || !!r.on.categories?.includes(spend.category) || !!r.on.merchants?.length);
   const baseUnits = excludedCat ? 0 : units(card.base, charged, card.blocks);
 
   let best: { rule: Rule | null; units: number; capped: string | null; on?: Rule | null } = {
@@ -220,7 +232,7 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
   let earned = Math.max(0, best.units);
   if (card.statementCap && earned > card.statementCap) {
     earned = card.statementCap;
-    best.capped = `At most ${card.statementCap.toLocaleString('en-IN')} ${card.unit.name} a statement`;
+    best.capped = `At most ${count(card.statementCap, card.cur)} ${card.unit.name} a statement`;
   }
 
   // Steps for the rewards.
@@ -242,7 +254,7 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
   const rewardsBest = money(earned * bestVal);
   if (card.unit.kind !== 'cashback' && earned > 0) {
     steps.push(
-      `${fmtUnits(earned, card)} × ${s}${usual} (${card.unit.usualHow}) = ${s}${rewards.toLocaleString('en-IN')}`,
+      `${fmtUnits(earned, card)} × ${s}${usual} (${card.unit.usualHow}) = ${s}${cash(rewards, card.cur)}`,
     );
   }
 
@@ -259,14 +271,14 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
   ) {
     waiver = money((spend.amount * card.fuel.pct) / 100);
     if (card.fuel.capPerMonth !== undefined) waiver = Math.min(waiver, card.fuel.capPerMonth);
-    steps.push(`Fuel surcharge waived: ${s}${waiver.toLocaleString('en-IN')}`);
+    steps.push(`Fuel surcharge waived: ${s}${cash(waiver, card.cur)}`);
   }
 
   // Foreign currency markup.
   let markup = 0;
   if (spend.intl && card.forex) {
     markup = money((spend.amount * card.forex) / 100);
-    steps.push(`Foreign currency markup ${card.forex}%: −${s}${markup.toLocaleString('en-IN')}`);
+    steps.push(`Foreign currency markup ${card.forex}%: −${s}${cash(markup, card.cur)}`);
   }
 
   const total = money(rewards + discount + waiver - markup);
