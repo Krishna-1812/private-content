@@ -18,6 +18,8 @@ export interface Cap {
 export interface Match {
   categories?: string[];
   merchants?: string[];
+  /** Not when bought from these sellers (e.g. travel aggregators), nor through any portal. */
+  notMerchants?: string[];
   channel?: 'online' | 'offline';
   /** Only when bought through this portal/app (an id from the taxonomy's portals). */
   via?: string;

@@ -25,7 +25,8 @@ const PERIODS = new Set(['txn', 'day', 'month', 'statement', 'quarter', 'year'])
 
 function checkMatch(card, where, on) {
   for (const c of on.categories ?? []) if (!cats.has(c)) err(card, `${where}: unknown category "${c}"`);
-  for (const m of on.merchants ?? []) if (!merchants.has(m)) err(card, `${where}: unknown merchant "${m}"`);
+  for (const m of [...(on.merchants ?? []), ...(on.notMerchants ?? [])])
+    if (!merchants.has(m)) err(card, `${where}: unknown merchant "${m}"`);
   if (on.via && !portals.has(on.via)) err(card, `${where}: unknown portal "${on.via}"`);
   if (on.channel && !['online', 'offline'].includes(on.channel)) err(card, `${where}: bad channel`);
 }

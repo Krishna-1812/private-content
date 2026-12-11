@@ -80,6 +80,7 @@ export function matches(on: Match, spend: Spend, route: Route): boolean {
   if (on.via && on.via !== route.via) return false;
   if (on.categories?.length && !on.categories.includes(spend.category)) return false;
   if (on.merchants?.length && !(merchant && on.merchants.includes(merchant))) return false;
+  if (on.notMerchants?.length && (route.via || (merchant && on.notMerchants.includes(merchant)))) return false;
   if (on.channel && spend.channel && on.channel !== spend.channel) return false;
   if (on.channel && !spend.channel && !route.via) return false;
   if (on.intl !== undefined && !!on.intl !== !!spend.intl) return false;

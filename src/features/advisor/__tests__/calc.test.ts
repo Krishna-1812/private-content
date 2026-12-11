@@ -157,4 +157,16 @@ describe('card advisor calculator', () => {
     expect(a!.best!.route.merchant).toBe('district');
     expect(a!.best!.total).toBe(100 + 3);
   });
+
+  it('SC EaseMyTrip: 10X only direct with the airline, and the 10% code wins on EaseMyTrip', () => {
+    const spend = inr({ amount: 10000, category: 'flights', merchant: 'indigo' });
+    const emt = card('sc-easemytrip');
+    expect(evaluate(emt, spend, { merchant: 'indigo', via: null }).units).toBe(1000);
+    expect(evaluate(emt, spend, { merchant: 'makemytrip', via: null }).units).toBe(200);
+    const [a] = advise(spend, [emt], file);
+    expect(a!.best!.route.merchant).toBe('easemytrip');
+    expect(a!.best!.total).toBe(1000 + 45); // ₹1,000 off, then 180 points on ₹9,000 at ₹0.25
+    const smart = evaluate(card('sc-smart'), inr({ amount: 80000 }), { merchant: null, via: null });
+    expect(smart.total).toBe(1000); // 2% online, capped at ₹1,000 a statement
+  });
 });
