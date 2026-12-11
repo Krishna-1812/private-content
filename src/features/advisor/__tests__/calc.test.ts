@@ -169,4 +169,12 @@ describe('card advisor calculator', () => {
     const smart = evaluate(card('sc-smart'), inr({ amount: 80000 }), { merchant: null, via: null });
     expect(smart.total).toBe(1000); // 2% online, capped at ₹1,000 a statement
   });
+
+  it('RBL: ShopRite grocery points stop at 1,000 a month; World Safari earns nothing abroad except travel', () => {
+    const groc = evaluate(card('rbl-shoprite'), inr({ amount: 10000, category: 'groceries' }), { merchant: null, via: null });
+    expect(groc.units).toBe(1000 + 50);
+    const ws = card('rbl-world-safari');
+    expect(evaluate(ws, inr({ amount: 10000, intl: true }), { merchant: null, via: null }).units).toBe(0);
+    expect(evaluate(ws, inr({ amount: 10000, category: 'hotels', intl: true }), { merchant: null, via: null }).units).toBe(500);
+  });
 });
