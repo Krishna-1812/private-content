@@ -12,7 +12,13 @@ const card = (id: string) => {
   if (!c) throw new Error(`no rules for ${id}`);
   return c;
 };
-const inr = (s: Partial<Spend>): Spend => ({ amount: 1000, cur: 'INR', category: 'general', channel: 'online', ...s });
+const inr = (s: Partial<Spend>): Spend => ({
+  amount: 1000,
+  cur: 'INR',
+  category: 'general',
+  channel: 'online',
+  ...s,
+});
 
 describe('card advisor calculator', () => {
   it('books PVR on BookMyShow when that earns more (Millennia 5% vs 1%)', () => {
@@ -42,10 +48,14 @@ describe('card advisor calculator', () => {
   });
 
   it('caps Regalia Gold 5X brands at 5,000 bonus points', () => {
-    const o = evaluate(card('hdfc-regalia-gold'), inr({ amount: 10000, merchant: 'myntra', category: 'fashion' }), {
-      merchant: 'myntra',
-      via: null,
-    });
+    const o = evaluate(
+      card('hdfc-regalia-gold'),
+      inr({ amount: 10000, merchant: 'myntra', category: 'fashion' }),
+      {
+        merchant: 'myntra',
+        via: null,
+      },
+    );
     expect(o.units).toBe(1250);
     expect(o.rewards).toBe(437.5);
   });
@@ -62,10 +72,14 @@ describe('card advisor calculator', () => {
   });
 
   it('caps Swiggy BLCK 10% at ₹1,500 a statement', () => {
-    const o = evaluate(card('hdfc-swiggy-blck'), inr({ amount: 20000, merchant: 'swiggy', category: 'food_delivery' }), {
-      merchant: 'swiggy',
-      via: null,
-    });
+    const o = evaluate(
+      card('hdfc-swiggy-blck'),
+      inr({ amount: 20000, merchant: 'swiggy', category: 'food_delivery' }),
+      {
+        merchant: 'swiggy',
+        via: null,
+      },
+    );
     expect(o.total).toBe(1500);
   });
 
@@ -82,12 +96,34 @@ describe('card advisor calculator', () => {
     const spend = inr({ amount: 1000, category: 'movies', merchant: 'pvr' });
     const ranked = advise(spend, [card('hdfc-freedom'), card('hdfc-millennia'), card('hdfc-infinia')], file);
     expect(ranked[0]!.cardId).toBe('hdfc-millennia');
-    for (let i = 1; i < ranked.length; i++) expect(ranked[i - 1]!.best!.total).toBeGreaterThanOrEqual(ranked[i]!.best!.total);
+    for (let i = 1; i < ranked.length; i++)
+      expect(ranked[i - 1]!.best!.total).toBeGreaterThanOrEqual(ranked[i]!.best!.total);
   });
 
   it('charges the forex markup on foreign spends', () => {
-    const o = evaluate(card('hdfc-infinia'), inr({ amount: 10000, intl: true }), { merchant: null, via: null });
+    const o = evaluate(card('hdfc-infinia'), inr({ amount: 10000, intl: true }), {
+      merchant: null,
+      via: null,
+    });
     expect(o.markup).toBe(200);
     expect(o.total).toBe(o.rewards - 200);
+  });
+
+  it('takes the Kotak Cashback+ PVR buy-one-get-one, then 5% on what is charged', () => {
+    const spend = inr({ amount: 1000, category: 'movies', merchant: 'pvr' });
+    const o = evaluate(card('kotak-cashback-plus'), spend, { merchant: 'pvr', via: null });
+    expect(o.total).toBe(250 + 37.5);
+  });
+
+  it('gives Kotak Air 3 miles per ₹100 on Unbox flights, and none on Air+ abroad', () => {
+    const flight = inr({ amount: 10000, category: 'flights' });
+    const air = evaluate(card('kotak-air'), flight, { merchant: null, via: 'kotak_unbox' });
+    expect(air.units).toBe(300);
+    expect(air.rewards).toBe(150);
+    const abroad = evaluate(card('kotak-air-plus'), inr({ amount: 10000, intl: true, channel: 'offline' }), {
+      merchant: null,
+      via: null,
+    });
+    expect(abroad.units).toBe(0);
   });
 });
