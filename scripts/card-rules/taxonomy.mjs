@@ -149,6 +149,15 @@ export const MERCHANTS = [
   ['doordash', 'DoorDash', 'food_delivery', []],
   ['uber_eats', 'Uber Eats', 'food_delivery', []],
   ['lyft', 'Lyft', 'cabs', []],
+  ['disney_plus', 'Disney+', 'entertainment', ['disney plus']],
+  ['hulu', 'Hulu', 'entertainment', []],
+  ['hbo_max', 'HBO Max', 'entertainment', ['max']],
+  ['peacock', 'Peacock', 'entertainment', []],
+  ['paramount_plus', 'Paramount+', 'entertainment', ['paramount plus']],
+  ['apple_tv', 'Apple TV+', 'entertainment', ['apple tv plus']],
+  ['apple_music', 'Apple Music', 'entertainment', []],
+  ['prime_video', 'Prime Video', 'entertainment', ['amazon prime video']],
+  ['sirius_xm', 'SiriusXM', 'entertainment', ['sirius']],
 ];
 
 /**

@@ -228,4 +228,21 @@ describe('card advisor calculator', () => {
     expect(evaluate(reserve, flights, { merchant: null, via: null }).units).toBe(4000);
     expect(evaluate(reserve, flights, { merchant: 'expedia', via: null }).units).toBe(1000);
   });
+
+  it('Amex US: supermarket bonuses skip warehouse clubs and stop at their yearly cap; streaming is by service', () => {
+    const none = { merchant: null, via: null };
+    const usd = (o: Partial<Spend>) => inr({ cur: 'USD', channel: 'offline', ...o });
+    const bcp = card('amex-blue-cash-preferred');
+    expect(evaluate(bcp, usd({ amount: 10000, category: 'groceries' }), none).total).toBe(400);
+    expect(evaluate(bcp, usd({ category: 'groceries' }), { merchant: 'costco', via: null }).total).toBe(10);
+    expect(evaluate(bcp, usd({ amount: 20, category: 'entertainment' }), { merchant: 'netflix', via: null }).total).toBe(1.2);
+    expect(evaluate(bcp, usd({ amount: 20, category: 'entertainment' }), none).total).toBe(0.2);
+    const gold = evaluate(card('amex-gold'), usd({ category: 'dining' }), none);
+    expect(gold.units).toBe(4000);
+    expect(gold.rewards).toBe(24);
+    expect(gold.rewardsBest).toBe(40);
+    const plat = card('amex-platinum');
+    expect(evaluate(plat, usd({ category: 'hotels' }), none).units).toBe(1000);
+    expect(evaluate(plat, usd({ category: 'hotels' }), { merchant: null, via: 'amex_travel' }).units).toBe(5000);
+  });
 });

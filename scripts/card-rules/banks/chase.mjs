@@ -1,5 +1,6 @@
 // Chase (US). Checked 2026-12-11 against each card's page on creditcards.chase.com (rendered) and
 // the Freedom Unlimited pricing and terms. Amounts in USD.
+import { AGGREGATORS, NOT_SUPERMARKETS, STREAMING } from '../us-common.mjs';
 
 const CHECKED = '2026-12-11';
 const page = (title, path) => ({ title, url: `https://creditcards.chase.com/${path}` });
@@ -16,8 +17,6 @@ const CASH = {
   usual: 1,
   usualHow: 'statement credit or deposit (no minimum)',
 };
-/** Sellers that aren't the airline or hotel itself. */
-const AGGREGATORS = ['expedia', 'hotels_com', 'booking_com', 'agoda', 'airbnb', 'makemytrip', 'cleartrip', 'easemytrip'];
 const TRAVEL = ['flights', 'hotels', 'travel'];
 const chaseTravel = (pts, label) => ({
   id: 'chase-travel',
@@ -65,14 +64,20 @@ export default [
       chaseTravel(5, '5x on Chase Travel'),
       {
         id: '3x',
-        label: '3x on dining, gas and EV charging, and top streaming services',
-        on: { categories: ['dining', 'food_delivery', 'fuel', 'entertainment'] },
+        label: '3x on dining, and on gas and EV charging',
+        on: { categories: ['dining', 'food_delivery', 'fuel'] },
+        rate: { pts: 3, per: 1 },
+      },
+      {
+        id: 'streaming',
+        label: '3x on top streaming services',
+        on: { merchants: STREAMING },
         rate: { pts: 3, per: 1 },
       },
       {
         id: 'online-grocery',
         label: '3x on online groceries (not Target, Walmart or wholesale clubs)',
-        on: { categories: ['groceries'], channel: 'online' },
+        on: { categories: ['groceries'], channel: 'online', notMerchants: NOT_SUPERMARKETS },
         rate: { pts: 3, per: 1 },
       },
       { id: 'travel', label: '2x on other travel', on: { categories: [...TRAVEL, 'cabs', 'transit', 'rail', 'bus'] }, rate: { pts: 2, per: 1 } },
@@ -81,7 +86,7 @@ export default [
     forex: 0,
     fee: { joining: 0, annual: 95 },
     perks: ['$100 a year for hotels booked through Chase Travel', 'DashPass membership'],
-    notes: ['“Streaming” means the top services Chase lists; other entertainment earns 1x.', '5x on Lyft through 30 Sep 2027.'],
+    notes: ['“Streaming” means the major services (Netflix, Hulu, Disney+ and the like); other entertainment earns 1x.', '5x on Lyft through 30 Sep 2027.'],
   },
   {
     id: 'chase-freedom-unlimited',
@@ -117,11 +122,11 @@ export default [
       {
         id: 'q4-2026',
         label: '5% on groceries and dining (Oct–Dec 2026, once activated)',
-        on: { categories: ['groceries', 'dining', 'food_delivery'] },
+        on: { categories: ['groceries', 'dining', 'food_delivery'], notMerchants: NOT_SUPERMARKETS },
         rate: { pct: 5 },
         cap: { max: 60, unit: 'money', per: 'quarter', what: 'bonus' },
         until: '2026-12-31',
-        note: 'Activate the quarter first. 5% on the first $1,500 of combined purchases; Walmart and Target don’t count as grocery stores.',
+        note: 'Activate the quarter first. 5% on the first $1,500 of combined purchases; Walmart, Target and warehouse clubs don’t count as grocery stores.',
       },
     ],
     none: [],
@@ -140,7 +145,7 @@ export default [
       {
         id: 'amazon',
         label: '5% at Amazon, Prime Video and Whole Foods',
-        on: { merchants: ['amazon'] },
+        on: { merchants: ['amazon', 'whole_foods', 'prime_video'] },
         rate: { pct: 5 },
       },
       chaseTravel({ pct: 5 }, '5% on Chase Travel'),
@@ -154,6 +159,5 @@ export default [
     none: [],
     forex: 0,
     fee: { joining: 0, annual: 0, waiver: 'Needs an Amazon Prime membership; without it, 3% instead of 5%' },
-    notes: ['Whole Foods and Prime Video purchases also earn 5%.'],
   },
 ];
