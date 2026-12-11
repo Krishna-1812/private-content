@@ -167,6 +167,7 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
   const today = new Date().toISOString().slice(0, 10);
   const reaches = (r: Rule) =>
     !(r.until && today > r.until) &&
+    !(r.from && today < r.from) &&
     (!excludedCat || !!r.on.categories?.includes(spend.category) || !!r.on.merchants?.length);
   const baseUnits = excludedCat ? 0 : units(card.base, charged, card.blocks);
 

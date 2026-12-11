@@ -57,6 +57,7 @@ for (const f of readdirSync(join(here, 'banks')).filter((f) => f.endsWith('.mjs'
       checkCap(c.id, `rule ${r.id}`, r.cap);
       if (r.group && !c.groups?.[r.group]) err(c.id, `rule ${r.id}: unknown group ${r.group}`);
       if (r.until && !/^\d{4}-\d{2}-\d{2}$/.test(r.until)) err(c.id, `rule ${r.id}: until date`);
+      if (r.from && !/^\d{4}-\d{2}-\d{2}$/.test(r.from)) err(c.id, `rule ${r.id}: from date`);
     }
     for (const g of Object.values(c.groups ?? {})) checkCap(c.id, 'group', g);
     for (const b of c.baseCaps ?? []) (checkMatch(c.id, 'baseCap', b.on), checkCap(c.id, 'baseCap', b.cap));

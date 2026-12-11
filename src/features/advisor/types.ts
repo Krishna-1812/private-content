@@ -46,6 +46,8 @@ export interface Rule {
   min?: number;
   /** Last day it applies (YYYY-MM-DD), e.g. a quarterly 5% category. */
   until?: string;
+  /** First day the rule applies (YYYY-MM-DD), e.g. next quarter's bonus categories. */
+  from?: string;
   /** Always applies when it matches, even if it earns less than the base (e.g. 1 point on utilities). */
   force?: boolean;
   note?: string;

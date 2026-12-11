@@ -245,4 +245,21 @@ describe('card advisor calculator', () => {
     expect(evaluate(plat, usd({ category: 'hotels' }), none).units).toBe(1000);
     expect(evaluate(plat, usd({ category: 'hotels' }), { merchant: null, via: 'amex_travel' }).units).toBe(5000);
   });
+
+  it('Discover it: the 5% moves from restaurants to groceries on 1 January', () => {
+    const d = card('discover-it');
+    const none = { merchant: null, via: null };
+    const usd = (category: string) => inr({ amount: 100, cur: 'USD', category, channel: 'offline' });
+    jest.useFakeTimers().setSystemTime(new Date('2026-12-20T12:00:00Z'));
+    try {
+      expect(evaluate(d, usd('dining'), none).total).toBe(5);
+      expect(evaluate(d, usd('groceries'), none).total).toBe(1);
+      jest.setSystemTime(new Date('2027-01-05T12:00:00Z'));
+      expect(evaluate(d, usd('dining'), none).total).toBe(1);
+      expect(evaluate(d, usd('groceries'), none).total).toBe(5);
+      expect(evaluate(d, usd('groceries'), { merchant: 'walmart', via: null }).total).toBe(1);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });
