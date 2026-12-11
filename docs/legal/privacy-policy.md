@@ -2,7 +2,7 @@
 
 **My Wallet** (on the App Store and Google Play)
 
-_Effective 29 November 2026_
+_Effective 11 December 2026_
 
 ## The short version
 
@@ -24,7 +24,7 @@ My Wallet works fully offline. One feature can use the internet, and only if you
 
 - **Your account and cloud copy (friends test version).** You sign in with Google to create your vault, and a copy of your vault is kept on the developer's server from then on, so you can get back in on a new phone or after forgetting your PIN. Your vault is encrypted on your phone before upload. The server keeps a recovery key for your Google account (itself stored encrypted); signing in with that account is what lets your phone open the vault again. The developer (the admin) can see everything you store and how you use the app. The developer also receives your Google name, email and profile photo, and usage information: when you open the app and for how long, which screens and features you use, your device, system and app version, errors, and sync statistics. You can delete your account, your cloud copy and this information at any time from Settings → Cloud copy.
 
-- **AI assistant (friends test version only).** Smart scan and Ask My Wallet are off unless you turn them on in Settings → AI assistant and sign in with Google. AI only runs when you use one of them. Smart scan sends the photo you choose; Ask My Wallet sends your question and the details your phone looks up to answer it, such as item names, dates and notes. Passwords, PINs, CVVs, card numbers, account numbers and ID numbers are never sent: when an answer needs one, your phone shows it. This goes to Claude, Anthropic's AI, through the developer's server, which does not keep it; the server records only how much AI each person uses, which the developer can see. Anthropic's handling of what it receives is described in its privacy policy at anthropic.com/legal/privacy. You can turn AI off at any time from Settings → AI assistant.
+- **AI assistant (friends test version only).** Smart scan, Ask My Wallet and typed questions in Which card? are off unless you turn them on in Settings → AI assistant and sign in with Google. AI only runs when you use one of them. Smart scan sends the photo you choose; Ask My Wallet sends your question and the details your phone looks up to answer it, such as item names, dates and notes; Which card? sends only the question you type, and works out the best card on your phone without sending which cards you have. Passwords, PINs, CVVs, card numbers, account numbers and ID numbers are never sent: when an answer needs one, your phone shows it. This goes to Claude, Anthropic's AI, through the developer's server, which does not keep it; the server records only how much AI each person uses, which the developer can see. Anthropic's handling of what it receives is described in its privacy policy at anthropic.com/legal/privacy. You can turn AI off at any time from Settings → AI assistant.
 
 - **Card pictures.** If you pick which real card a card is ("Which card is it?" when adding a card), My Wallet downloads that card's picture from the developer's server once and keeps it inside the encrypted card. The download names the card, not you.
 

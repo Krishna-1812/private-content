@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import {
+  BadgePercent,
   Image as ImageIcon,
   LockKeyhole,
   LogIn,
@@ -121,6 +122,12 @@ export default function AiScreen() {
             gradient="passwords"
             title={t('ai.featureAskTitle')}
             body={t('ai.featureAskBody')}
+          />
+          <Feature
+            icon={BadgePercent}
+            gradient="cards"
+            title={t('ai.featureAdvisorTitle')}
+            body={t('ai.featureAdvisorBody')}
           />
         </GlassCard>
       </FadeIn>

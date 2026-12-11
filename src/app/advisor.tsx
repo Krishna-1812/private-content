@@ -118,40 +118,44 @@ function NeedsPick({ cards, prominent }: { cards: WalletCard[]; prominent: boole
   const { t } = useTranslation();
   if (!cards.length) return null;
   return (
-    <GlassCard variant={prominent ? 'strong' : 'default'} padding={0} radius={22} style={styles.pickCard}>
-      {prominent ? (
-        <View style={styles.pickHead}>
-          <Text variant="headline" style={styles.display}>
-            {t('advisor.pickTitle')}
-          </Text>
-          <Text variant="callout" tone="secondary">
-            {t('advisor.pickBody')}
-          </Text>
-        </View>
-      ) : null}
-      {cards.map((c, i) => (
-        <PressableScale
-          key={c.item.id}
-          disabled={c.status !== 'pick'}
-          onPress={() => router.push({ pathname: '/cards/edit', params: { id: c.item.id, design: '1' } })}
-          scaleTo={0.98}
-          haptic="tap"
-          accessibilityRole="button"
-          accessibilityLabel={`${c.title}, ${c.status === 'pick' ? t('advisor.pickRow') : t('advisor.unknownRow')}`}
-          style={[styles.pickRow, (i > 0 || prominent) && styles.rule]}
-        >
-          <CardArt art={c.art} catalogId={c.catalogId} width={44} />
-          <View style={styles.flex}>
-            <Text variant="label" style={styles.semibold} numberOfLines={1}>
-              {c.model ?? c.title}
+    <GlassCard variant={prominent ? 'strong' : 'default'} padding={0} radius={22}>
+      <View style={styles.pickCard}>
+        {prominent ? (
+          <View style={styles.pickHead}>
+            <Text variant="headline" style={styles.display}>
+              {t('advisor.pickTitle')}
             </Text>
-            <Text variant="caption" tone={c.status === 'pick' ? 'accent' : 'muted'}>
-              {c.status === 'pick' ? t('advisor.pickRow') : t('advisor.unknownRow')}
+            <Text variant="callout" tone="secondary">
+              {t('advisor.pickBody')}
             </Text>
           </View>
-          {c.status === 'pick' ? <ChevronRight size={16} color={colors.textFaint} strokeWidth={2.2} /> : null}
-        </PressableScale>
-      ))}
+        ) : null}
+        {cards.map((c, i) => (
+          <PressableScale
+            key={c.item.id}
+            disabled={c.status !== 'pick'}
+            onPress={() => router.push({ pathname: '/cards/edit', params: { id: c.item.id, design: '1' } })}
+            scaleTo={0.98}
+            haptic="tap"
+            accessibilityRole="button"
+            accessibilityLabel={`${c.title}, ${c.status === 'pick' ? t('advisor.pickRow') : t('advisor.unknownRow')}`}
+            style={[styles.pickRow, (i > 0 || prominent) && styles.rule]}
+          >
+            <CardArt art={c.art} catalogId={c.catalogId} width={44} />
+            <View style={styles.flex}>
+              <Text variant="label" style={styles.semibold} numberOfLines={1}>
+                {c.model ?? c.title}
+              </Text>
+              <Text variant="caption" tone={c.status === 'pick' ? 'accent' : 'muted'}>
+                {c.status === 'pick' ? t('advisor.pickRow') : t('advisor.unknownRow')}
+              </Text>
+            </View>
+            {c.status === 'pick' ? (
+              <ChevronRight size={16} color={colors.textFaint} strokeWidth={2.2} />
+            ) : null}
+          </PressableScale>
+        ))}
+      </View>
     </GlassCard>
   );
 }
@@ -218,7 +222,11 @@ export default function AdvisorScreen() {
       if (id !== run.current) return;
       setPhase({ kind: 'ask' });
       setText(question);
-      setNotice(e instanceof CloudError && (e.status === 503 || e.status === 404) ? t('advisor.unavailable') : (e as Error).message);
+      setNotice(
+        e instanceof CloudError && (e.status === 503 || e.status === 404)
+          ? t('advisor.unavailable')
+          : (e as Error).message,
+      );
     }
   };
 
@@ -236,11 +244,16 @@ export default function AdvisorScreen() {
       ready.map((c) => c.rules!),
       file,
     ).map((advice) => ({ advice, card: byId.get(advice.cardId)! }));
-    return { comparable: all.filter((r) => r.advice.comparable && r.advice.best), other: all.filter((r) => !r.advice.comparable) };
+    return {
+      comparable: all.filter((r) => r.advice.comparable && r.advice.best),
+      other: all.filter((r) => !r.advice.comparable),
+    };
   }, [spend, ready, file]);
 
-  const sheetCard = sheet ? ready.find((c) => c.catalogId === sheet.cardId) ?? null : null;
-  const sheetAdvice = sheet ? ranked.comparable.find((r) => r.card.catalogId === sheet.cardId)?.advice ?? null : null;
+  const sheetCard = sheet ? (ready.find((c) => c.catalogId === sheet.cardId) ?? null) : null;
+  const sheetAdvice = sheet
+    ? (ranked.comparable.find((r) => r.card.catalogId === sheet.cardId)?.advice ?? null)
+    : null;
   const openSheet = (kind: 'working' | 'benefits', cardId: string) => {
     haptics.tap();
     setSheet({ kind, cardId });
@@ -255,7 +268,11 @@ export default function AdvisorScreen() {
     const chips = [
       `${SYMBOL[spend.cur]}${cash(spend.amount, spend.cur)}`,
       labels.merchant ? `${labels.category} · ${labels.merchant}` : labels.category,
-      spend.channel === 'online' ? t('advisor.editor.online') : spend.channel === 'offline' ? t('advisor.editor.offline') : null,
+      spend.channel === 'online'
+        ? t('advisor.editor.online')
+        : spend.channel === 'offline'
+          ? t('advisor.editor.offline')
+          : null,
       spend.intl ? t('advisor.editor.abroad') : null,
       spend.upi ? 'UPI' : null,
     ].filter(Boolean) as string[];
@@ -322,19 +339,21 @@ export default function AdvisorScreen() {
             <Text variant="overline" tone="muted">
               {t('advisor.others')}
             </Text>
-            <GlassCard variant="strong" padding={0} radius={22} style={styles.list}>
-              {rest.map((r, i) => (
-                <RankRow
-                  key={r.advice.cardId}
-                  item={r}
-                  max={max}
-                  spend={spend}
-                  file={file}
-                  first={i === 0}
-                  index={i}
-                  onPress={() => openSheet('working', r.advice.cardId)}
-                />
-              ))}
+            <GlassCard variant="strong" padding={0} radius={22}>
+              <View style={styles.list}>
+                {rest.map((r, i) => (
+                  <RankRow
+                    key={r.advice.cardId}
+                    item={r}
+                    max={max}
+                    spend={spend}
+                    file={file}
+                    first={i === 0}
+                    index={i}
+                    onPress={() => openSheet('working', r.advice.cardId)}
+                  />
+                ))}
+              </View>
             </GlassCard>
           </View>
         ) : null}
@@ -342,7 +361,10 @@ export default function AdvisorScreen() {
         {ranked.other.length ? (
           <Text variant="caption" tone="muted">
             {ranked.other
-              .map((r) => `${r.card.model ?? r.card.title}: ${t('advisor.otherCurrency', { cur: r.card.rules!.cur })}`)
+              .map(
+                (r) =>
+                  `${r.card.model ?? r.card.title}: ${t('advisor.otherCurrency', { cur: r.card.rules!.cur })}`,
+              )
               .join('\n')}
           </Text>
         ) : null}
@@ -400,7 +422,12 @@ export default function AdvisorScreen() {
           {presetList.map((p, i) => {
             const Icon = categoryIcon(p.icon);
             return (
-              <Animated.View key={p.label} entering={FadeInDown.delay(100 + i * 40).springify().damping(18)}>
+              <Animated.View
+                key={p.label}
+                entering={FadeInDown.delay(100 + i * 40)
+                  .springify()
+                  .damping(18)}
+              >
                 <PressableScale
                   onPress={() => show(p.spend, null)}
                   scaleTo={0.95}
@@ -427,7 +454,12 @@ export default function AdvisorScreen() {
             const Icon = id === 'more' ? Sparkles : categoryIcon(id);
             const tile = (contentWidth - 9 * 3) / 4;
             return (
-              <Animated.View key={id} entering={FadeInDown.delay(160 + i * 30).springify().damping(18)}>
+              <Animated.View
+                key={id}
+                entering={FadeInDown.delay(160 + i * 30)
+                  .springify()
+                  .damping(18)}
+              >
                 <PressableScale
                   onPress={() => openEditor({ amount: 0, cur, category: id === 'more' ? 'general' : id })}
                   scaleTo={0.94}
@@ -476,7 +508,11 @@ export default function AdvisorScreen() {
       <AuroraBackground world="cards" />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={[styles.bar, { paddingTop: insets.top + spacing.md }]}>
-          <IconButton icon={ChevronLeft} accessibilityLabel={t('common.back')} onPress={() => router.back()} />
+          <IconButton
+            icon={ChevronLeft}
+            accessibilityLabel={t('common.back')}
+            onPress={() => router.back()}
+          />
           <Text variant="headline" align="center" numberOfLines={1} style={[styles.flex, styles.display]}>
             {t('advisor.title')}
           </Text>
@@ -537,7 +573,14 @@ export default function AdvisorScreen() {
 
         {phase.kind === 'result' && ai ? (
           <View style={[styles.bottom, { paddingBottom: insets.bottom + spacing.md }]}>
-            <Composer value={text} onChange={setText} onSend={() => void ask(text)} placeholder={t('advisor.another')} busy={false} floating />
+            <Composer
+              value={text}
+              onChange={setText}
+              onSend={() => void ask(text)}
+              placeholder={t('advisor.another')}
+              busy={false}
+              floating
+            />
           </View>
         ) : null}
       </KeyboardAvoidingView>
@@ -562,7 +605,12 @@ export default function AdvisorScreen() {
         file={file}
         onBenefits={() => sheet && setSheet({ kind: 'benefits', cardId: sheet.cardId })}
       />
-      <BenefitsSheet visible={sheet?.kind === 'benefits'} onClose={() => setSheet(null)} card={sheetCard} file={file} />
+      <BenefitsSheet
+        visible={sheet?.kind === 'benefits'}
+        onClose={() => setSheet(null)}
+        card={sheetCard}
+        file={file}
+      />
     </View>
   );
 }
@@ -651,10 +699,9 @@ const styles = StyleSheet.create({
   },
   questionText: { color: colors.onInk },
   thinking: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  // Longhands: on the web the card's own `padding` beats a shorthand here.
-  list: { paddingLeft: spacing.lg, paddingRight: spacing.lg, paddingTop: 2, paddingBottom: 2 },
+  list: { paddingHorizontal: spacing.lg, paddingVertical: 2 },
   rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.hairlineStrong },
-  pickCard: { paddingLeft: spacing.lg, paddingRight: spacing.lg },
+  pickCard: { paddingHorizontal: spacing.lg },
   pickHead: { gap: 4, paddingVertical: spacing.lg },
   pickRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 12 },
   emptyCard: { alignItems: 'center', gap: spacing.md },
