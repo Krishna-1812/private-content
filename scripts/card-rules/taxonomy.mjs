@@ -180,6 +180,7 @@ export const PORTALS = [
   ['paytm_app', 'Paytm app', 'paytm.com'],
   ['kotak_unbox', 'Kotak Unbox', 'kotak.bank.in'],
   ['idfc_app', 'IDFC FIRST Bank app', 'idfcfirst.bank.in'],
+  ['scapia_app', 'Scapia app', 'scapia.cards'],
 ];
 
 /** Other places that sell the same thing (the advisor checks them too). */

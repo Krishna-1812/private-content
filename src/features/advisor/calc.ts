@@ -152,6 +152,10 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
     spend.upi && upiRules.length ? upiRules : card.rules.filter((r) => !r.on.upi || spend.upi);
 
   const excludedCat = card.none.includes(spend.category);
+  // On an excluded category, only rules that name it (or a merchant) earn; a plain
+  // "online" or "international" rule doesn't bring points back.
+  const reaches = (r: Rule) =>
+    !excludedCat || !!r.on.categories?.includes(spend.category) || !!r.on.merchants?.length;
   const baseUnits = excludedCat ? 0 : units(card.base, charged, card.blocks);
 
   let best: { rule: Rule | null; units: number; capped: string | null; on?: Rule | null } = {
@@ -174,13 +178,13 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
 
   // A forced rule (e.g. 1 point per ₹100 on utilities) replaces the base and the other rules.
   const forced = candidates.filter(
-    (r) => r.force && matches(r.on, spend, route) && !(r.min && charged < r.min),
+    (r) => r.force && reaches(r) && matches(r.on, spend, route) && !(r.min && charged < r.min),
   );
   if (forced.length) best = { rule: null, units: -1, capped: null };
   // Rules that replace the rate go first; bonus rules then stack on the best of those
   // (e.g. 10X on travel + 20% bonus for booking in the bank's app).
   const pool = (forced.length ? forced : candidates).filter(
-    (r) => matches(r.on, spend, route) && !(r.min && charged < r.min),
+    (r) => reaches(r) && matches(r.on, spend, route) && !(r.min && charged < r.min),
   );
   const ordered = [...pool.filter((r) => !r.bonus), ...pool.filter((r) => r.bonus)];
   let stackOn: { rule: Rule | null; units: number } | null = null;

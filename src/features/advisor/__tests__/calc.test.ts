@@ -177,4 +177,18 @@ describe('card advisor calculator', () => {
     expect(evaluate(ws, inr({ amount: 10000, intl: true }), { merchant: null, via: null }).units).toBe(0);
     expect(evaluate(ws, inr({ amount: 10000, category: 'hotels', intl: true }), { merchant: null, via: null }).units).toBe(500);
   });
+
+  it('BOBCARD Eterna: 5X online up to 5,000 points, nothing on excluded supermarkets even online', () => {
+    const e = card('bob-eterna');
+    const none = { merchant: null, via: null };
+    expect(evaluate(e, inr({ amount: 10000 }), none).units).toBe(1500);
+    expect(evaluate(e, inr({ amount: 50000 }), none).units).toBe(5000 + 500);
+    expect(evaluate(e, inr({ amount: 10000, category: 'groceries' }), none).units).toBe(0);
+    expect(evaluate(e, inr({ amount: 10000, category: 'utilities' }), none).units).toBe(300);
+    const scapia = evaluate(card('bob-scapia'), inr({ amount: 10000, category: 'flights' }), {
+      merchant: null,
+      via: 'scapia_app',
+    });
+    expect(scapia.rewards).toBe(400); // 2,000 coins at 5 = ₹1
+  });
 });
