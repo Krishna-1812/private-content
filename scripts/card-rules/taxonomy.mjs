@@ -174,6 +174,7 @@ export const PORTALS = [
   ['amex_travel', 'Amex Travel', 'americanexpress.com/travel'],
   ['chase_travel', 'Chase Travel', 'chase.com/travel'],
   ['capital_one_travel', 'Capital One Travel', 'travel.capitalone.com'],
+  ['capital_one_entertainment', 'Capital One Entertainment', 'capitalone.com/entertainment'],
   ['citi_travel', 'Citi Travel', 'travel.citi.com'],
   ['bofa_travel', 'Bank of America Travel Center', 'bankofamerica.com/travelcenter'],
   ['igp_app', 'IGP', 'igp.com'],
