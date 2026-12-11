@@ -41,6 +41,7 @@ import type { SearchEntry } from '@/features/vault/search';
 import { useSearchIndex } from '@/features/vault/useSearchIndex';
 import { greetingKeyForHour } from '@/lib/greeting';
 import { colors, fonts, isDark, radii, shadows, spacing } from '@/theme';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 function FavoriteTile({ e }: { e: SearchEntry }) {
   return (
@@ -377,10 +378,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: 4,
     borderRadius: radii.lg,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.xs,
+    ...glassFace('strong', shadows.xs),
   },
   favTitle: { marginTop: spacing.xs },
   expiring: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
@@ -426,10 +424,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.lg,
     borderRadius: radii.lg,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.sm,
+    ...glassFace('strong', shadows.sm),
   },
   nudgeCta: {
     paddingHorizontal: spacing.md,

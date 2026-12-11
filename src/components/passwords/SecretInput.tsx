@@ -2,6 +2,7 @@ import { Dices, Eye, EyeOff } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
+import { glassFace } from '@/components/glass/ClearGlass';
 import { PressableScale, Text } from '@/components/ui';
 import { colors, fonts, radii, spacing } from '@/theme';
 
@@ -83,9 +84,9 @@ const styles = StyleSheet.create({
     paddingLeft: spacing.lg,
     paddingRight: 6,
     borderRadius: radii.md,
-    backgroundColor: colors.glassStrong,
+    ...glassFace('strong'),
     borderWidth: 1,
-    borderColor: colors.hairlineStrong,
+    borderColor: 'transparent',
     gap: 4,
   },
   focused: { borderColor: colors.accent },

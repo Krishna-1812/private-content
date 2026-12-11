@@ -41,6 +41,7 @@ import { useSearchIndex } from '@/features/vault/useSearchIndex';
 import { haptics } from '@/lib/haptics';
 import { copySecret } from '@/lib/secureClipboard';
 import { colors, fonts, isDark, layout, radii, shadows, spacing } from '@/theme';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 /** The mark, breathing gently while the AI works. */
 function Breathing({ active, size }: { active: boolean; size: number }) {
@@ -418,9 +419,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: 14,
     borderRadius: radii.lg,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
+    ...glassFace('strong'),
   },
   turn: { gap: spacing.md },
   question: {
@@ -473,10 +472,7 @@ const styles = StyleSheet.create({
     paddingRight: 6,
     paddingVertical: 6,
     borderRadius: 27,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.md,
+    ...glassFace('strong', shadows.md),
     maxWidth: layout.maxContentWidth,
     width: '100%',
     alignSelf: 'center',

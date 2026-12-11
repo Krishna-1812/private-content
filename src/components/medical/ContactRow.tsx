@@ -6,6 +6,7 @@ import { PressableScale, Text, Tint } from '@/components/ui';
 import { telUri, type ContactItem } from '@/features/medical/model';
 import { monogramHue } from '@/features/passwords/model';
 import { colors, fonts, radii, shadows, spacing } from '@/theme';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 export function initials(name: string) {
   return (
@@ -76,10 +77,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.md,
     borderRadius: radii.lg,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.xs,
+    ...glassFace('strong', shadows.xs),
   },
   avatar: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   initials: { color: '#FFFFFF', fontFamily: fonts.bold },

@@ -25,6 +25,7 @@ import { DOC_GROUPS, getTemplate } from '@/features/docs/templates';
 import { useItems } from '@/features/vault/items';
 import { colors, layout, spacing } from '@/theme';
 import { useSessionCloud } from '@/features/cloud/sync';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 const POPULAR_IN = ['aadhaar', 'pan', 'passport', 'driving_licence', 'vehicle_rc', 'health_insurance'];
 const POPULAR = [
@@ -267,9 +268,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.sm,
     borderRadius: 18,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
+    ...glassFace('strong'),
   },
   attentionHead: {
     flexDirection: 'row',

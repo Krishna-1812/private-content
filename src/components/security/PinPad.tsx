@@ -12,6 +12,7 @@ import Animated, {
 import { PressableScale, Text, Tint } from '@/components/ui';
 import { colors, fonts, gradients, palette, shadows } from '@/theme';
 import { springs } from '@/theme/motion';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 const LETTERS: Record<string, string> = {
   '2': 'ABC',
@@ -208,10 +209,7 @@ const styles = StyleSheet.create({
     borderRadius: KEY / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.sm,
+    ...glassFace('strong', shadows.sm),
   },
   keyPlain: { backgroundColor: 'transparent', borderColor: 'transparent', boxShadow: undefined },
   keyLabel: { fontFamily: fonts.semibold, fontSize: 30, lineHeight: 34, color: colors.text },

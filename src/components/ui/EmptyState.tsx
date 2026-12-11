@@ -10,7 +10,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { colors, gradients, spacing, type GradientName } from '@/theme';
+import { glassFace } from '@/components/glass/ClearGlass';
+import { gradients, isDark, spacing, type GradientName } from '@/theme';
 
 import { Button } from './Button';
 import { hexToRgba } from '@/lib/color';
@@ -115,10 +116,7 @@ const styles = StyleSheet.create({
     width: 140,
     height: 140,
     borderRadius: 70,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.rimLight,
-    boxShadow: '0px 16px 40px rgba(40,36,30,0.10)',
+    ...glassFace('regular', isDark ? '0px 16px 40px rgba(0,0,0,0.35)' : '0px 16px 40px rgba(40,36,30,0.10)'),
   },
   ring: { position: 'absolute', width: 210, height: 210, borderRadius: 105, borderWidth: 1.5 },
   sparkle: { position: 'absolute', width: 10, height: 10, borderRadius: 5, opacity: 0.8 },

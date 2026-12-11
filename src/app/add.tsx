@@ -8,6 +8,7 @@ import { AuroraBackground, FadeIn, GradientIcon, IconButton, PressableScale, Tex
 import { startPhotoImport } from '@/features/photos/startImport';
 import { CATEGORY_LIST } from '@/features/vault/categories';
 import { colors, radii, shadows, spacing } from '@/theme';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 export default function AddSheet() {
   const { t } = useTranslation();
@@ -87,9 +88,6 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
     padding: spacing.md + 2,
     borderRadius: radii.lg,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.sm,
+    ...glassFace('strong', shadows.sm),
   },
 });

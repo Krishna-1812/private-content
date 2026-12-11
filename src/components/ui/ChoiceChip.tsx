@@ -5,6 +5,7 @@ import { colors, radii, shadows, spacing } from '@/theme';
 
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 export interface ChoiceChipProps {
   label: string;
@@ -50,10 +51,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   off: {
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.xs,
+    ...glassFace('strong', shadows.xs),
   },
   on: { backgroundColor: colors.ink, borderWidth: 1, borderColor: colors.ink, boxShadow: shadows.sm },
 });

@@ -134,7 +134,7 @@ Redesigned after the 10 phases: the first look (sky→mint gradients) read as ge
 
 Built from a study of [liquid_glass_widgets](https://github.com/sdegenaar/liquid_glass_widgets) (Flutter) and [liquidGL](https://github.com/naughtyduk/liquidGL) (WebGL). Neither runs in React Native, so their ideas were ported (credits in `THIRD_PARTY_NOTICES.md`).
 
-- **Where**: Apple's rule. Liquid glass is for the floating layer (tab bar, round header buttons, search, segmented controls, toasts, the photo selection bar, dialogs and sheets) plus the hero surfaces (Home's "vault is sealed" slab in forest glass, the Security score). Lists and cards stay calm so content reads first.
+- **Where**: Apple's rule. Liquid glass is for the floating layer (tab bar, round header buttons, search, segmented controls, toasts, the photo selection bar, dialogs and sheets) plus the hero surfaces (Home's "vault is sealed" slab in forest glass, the Security score). Content (tiles, lists, fields) sits on lighter clear glass, below.
 - **Engine** (`src/components/glass`):
   - iOS 26+: Apple's real Liquid Glass (`expo-glass-effect`), with true refraction and the system's touch response.
   - Android, older iOS and web: a real backdrop blur, a warm frost, and our GPU shader on top (Skia SkSL, `shader.ts`).
@@ -145,6 +145,17 @@ Built from a study of [liquid_glass_widgets](https://github.com/sdegenaar/liquid
   - Glass buttons swell rather than sink.
   - The tab bar, switches and segmented controls lift into a clear lens that magnifies what's under it and can be dragged.
   - Dialogs and sheets grow out of the button that opened them and shrink back into it.
+
+### Clear glass (the Apple-style look)
+
+Screenshot: `docs/screens/apple-glass.png`. Content sits on clear glass too, like iOS 26, so the colour of each section shows through everything.
+
+- **Clear panes** (`ClearGlass`, and `GlassCard` on top of it): Home tiles, grouped lists and cards. A real blur of the page behind (CSS backdrop blur on web, the system's thinnest material on iOS, the screen's blur target on Android 12+), a mostly see-through fill, a bright lit top edge, softer side and bottom rims and a faint inner glow. No shader, so a screen can hold many. Android 11 and older get a denser frost.
+- **Small surfaces** (`glassFace()`): chips, buttons, text fields, search rows and pills share the same rims and fill as a plain style, with a real blur on web.
+- **Background light**: each section's three colour pools are a step deeper and the white veil is thinner, so the glass has colour to catch.
+- **Icons**: solid squircles in the section's tint with a light icon, like the iOS Settings app.
+- **Home**: clear tiles, each with its solid icon; the Cards tile fans your real card pictures.
+- **Tab bar**: the iOS 26 split, a glass capsule for Home, Cards, Photos and Settings with the active tab in a lifted lens, and a separate round + button for adding.
 
 ---
 
@@ -252,6 +263,7 @@ Each phase ends with: working code on the branch, tests/typecheck/lint passing, 
 - **Pearl Glass redesign**: see §4. No gradients; Bricolage Grotesque + Geist; muted category tints; rich solid card finishes.
 - Share on everything: photos and videos (one or many), every scan and PDF, IDs & documents (as text, a tidy PDF with the scans, or the original files), cards (no CVV/PIN, ever), notes and Medical IDs.
 - **Liquid Glass**: see §4. Apple's native glass on iOS 26 and a ported glass shader elsewhere, tilt-reactive light, jelly presses, lifted lenses and morphing dialogs.
+- **Clear glass** (screenshot: `docs/screens/apple-glass.png`): see §4. Every tile, list, field and chip is now see-through glass over deeper section colours, icons are solid iOS-style squircles, and the tab bar is the iOS 26 split with a separate + button.
 
 ## 7. How you'll test on your iPhone
 

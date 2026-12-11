@@ -10,6 +10,7 @@ import {
   suggestWords,
 } from '@/features/security/crypto/recovery';
 import { colors, fonts, radii, shadows, spacing } from '@/theme';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 /** Text + parsed words for the 12-word Recovery Kit input. */
 export function usePhrase() {
@@ -97,10 +98,7 @@ const styles = StyleSheet.create({
     minHeight: 120,
     padding: spacing.lg,
     borderRadius: radii.lg,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.sm,
+    ...glassFace('strong', shadows.sm),
     fontFamily: fonts.semibold,
     fontSize: 17,
     lineHeight: 26,

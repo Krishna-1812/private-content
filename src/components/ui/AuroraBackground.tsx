@@ -1,5 +1,5 @@
 import { BlurTargetView } from 'expo-blur';
-import { useEffect, useRef, type ComponentRef } from 'react';
+import { useEffect, useId, useRef, type ComponentRef } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
@@ -92,6 +92,9 @@ function Blob({
   animate: boolean;
 }) {
   const t = useSharedValue(0);
+  // Unique per instance: two screens with the same world are both mounted
+  // during a push, and a shared SVG id can resolve to the hidden one on web.
+  const gid = `blob-${spec.id}-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   useEffect(() => {
     if (!animate) return;
@@ -114,13 +117,13 @@ function Blob({
     >
       <Svg width={size} height={size}>
         <Defs>
-          <RadialGradient id={`blob-${spec.id}-${color.slice(1)}`} cx="50%" cy="50%" r="50%">
+          <RadialGradient id={gid} cx="50%" cy="50%" r="50%">
             <Stop offset="0%" stopColor={color} stopOpacity={spec.opacity} />
             <Stop offset="55%" stopColor={color} stopOpacity={spec.opacity * 0.45} />
             <Stop offset="100%" stopColor={color} stopOpacity={0} />
           </RadialGradient>
         </Defs>
-        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#blob-${spec.id}-${color.slice(1)})`} />
+        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#${gid})`} />
       </Svg>
     </Animated.View>
   );

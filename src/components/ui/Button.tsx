@@ -5,6 +5,7 @@ import { colors, radii, shadows, spacing } from '@/theme';
 
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type Size = 'md' | 'lg';
@@ -88,10 +89,7 @@ const styles = StyleSheet.create({
     boxShadow: shadows.glow,
   },
   secondary: {
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.sm,
+    ...glassFace('strong', shadows.sm),
   },
   danger: {
     backgroundColor: colors.dangerSoft,

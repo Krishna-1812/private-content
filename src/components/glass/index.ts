@@ -1,7 +1,7 @@
 export { GlassBackdrop, useGlassBackdrop, type GlassTarget } from './backdrop';
 export { GlassLightProvider, useGlassLight } from './light';
 export { recentPressAnchor, type Anchor } from './anchor';
-export { ClearGlass, GLASS_DROP, GLASS_RIMS, type ClearGlassVariant } from './ClearGlass';
+export { ClearGlass, GLASS_DROP, GLASS_RIMS, glassFace, type ClearGlassVariant } from './ClearGlass';
 export { GlassRim } from './GlassRim';
 export { GlassModal, OverlayHost } from './GlassModal';
 export { MorphPanel } from './MorphPanel';

@@ -8,6 +8,7 @@ import { PressableScale, Text } from '@/components/ui';
 import { cloudAvailable } from '@/features/cloud/api';
 import type { CategoryId } from '@/features/vault/categories';
 import { colors, fonts, radii, shadows, spacing, tints, type GradientName } from '@/theme';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 interface Action {
   key: 'actionScanCard' | 'actionPrivateCamera' | 'actionScanDocument' | 'actionNewNote';
@@ -109,10 +110,7 @@ const styles = StyleSheet.create({
     paddingLeft: 6,
     paddingRight: spacing.lg,
     borderRadius: radii.pill,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.sm,
+    ...glassFace('strong', shadows.sm),
   },
   dot: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   label: { fontFamily: fonts.semibold },

@@ -15,6 +15,7 @@ import Animated, {
 import { AnimatedNumber, PressableScale, Text } from '@/components/ui';
 import { useSessionCloud } from '@/features/cloud/sync';
 import { colors, fonts, radii, shadows, spacing } from '@/theme';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 /** "Sealed · 184 things · on this phone", with a softly breathing light. */
 export function SealedPill({ count }: { count: number }) {
@@ -73,10 +74,7 @@ const styles = StyleSheet.create({
     height: 34,
     paddingHorizontal: spacing.md,
     borderRadius: radii.pill,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.xs,
+    ...glassFace('strong', shadows.xs),
     marginBottom: spacing.xl,
   },
   light: { width: 8, height: 8, alignItems: 'center', justifyContent: 'center', marginRight: 2 },

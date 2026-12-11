@@ -33,6 +33,7 @@ import { CloudError, cloudAvailable } from '@/features/cloud/api';
 import { useItems } from '@/features/vault/items';
 import { haptics } from '@/lib/haptics';
 import { colors, fonts, isDark, layout, palette, radii, shadows, spacing } from '@/theme';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 type Phase =
   | { kind: 'ask' }
@@ -650,9 +651,7 @@ const styles = StyleSheet.create({
     height: 36,
     paddingHorizontal: 13,
     borderRadius: radii.pill,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
+    ...glassFace('strong'),
   },
   chipIcon: { width: 36, paddingHorizontal: 0, justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
@@ -662,10 +661,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.xs,
+    ...glassFace('strong', shadows.xs),
   },
   strip: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   fan: { flexDirection: 'row' },
@@ -676,9 +672,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.md,
     borderRadius: 22,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
+    ...glassFace('strong'),
   },
   notice: {
     flexDirection: 'row',
@@ -713,10 +707,7 @@ const styles = StyleSheet.create({
     paddingLeft: spacing.lg,
     paddingRight: 6,
     paddingVertical: 6,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.md,
+    ...glassFace('strong', shadows.md),
   },
   composerInline: { borderRadius: 24, minHeight: 112, paddingTop: spacing.sm },
   composerFloating: {

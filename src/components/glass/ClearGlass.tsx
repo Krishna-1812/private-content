@@ -115,3 +115,28 @@ const styles = StyleSheet.create({
   // without this the glass would paint over them.
   behind: { overflow: 'hidden', zIndex: -1 },
 });
+
+/** Fill for a small surface on native, where it isn't blurred: frosted but still see-through. */
+const FACE_NATIVE: Record<ClearGlassVariant, string> = isDark
+  ? { clear: 'rgba(255,255,255,0.06)', regular: 'rgba(255,255,255,0.08)', strong: 'rgba(255,255,255,0.11)', subtle: 'rgba(255,255,255,0.045)' }
+  : { clear: 'rgba(255,255,255,0.46)', regular: 'rgba(255,255,255,0.56)', strong: 'rgba(255,255,255,0.74)', subtle: 'rgba(255,255,255,0.34)' };
+
+/** Web fill is lighter: the blur behind does the frosting. */
+const FACE_WEB: Record<ClearGlassVariant, string> = isDark
+  ? { clear: 'rgba(255,255,255,0.055)', regular: 'rgba(255,255,255,0.075)', strong: 'rgba(255,255,255,0.11)', subtle: 'rgba(255,255,255,0.045)' }
+  : { clear: 'rgba(255,255,255,0.3)', regular: 'rgba(255,255,255,0.42)', strong: 'rgba(255,255,255,0.6)', subtle: 'rgba(255,255,255,0.24)' };
+
+/**
+ * The look of clear glass as a plain style, for small surfaces such as chips,
+ * fields and rows where a full `ClearGlass` per item would be heavy: the same
+ * rims, a see-through fill and, on web, a real backdrop blur.
+ * `shadow` adds a drop shadow (a `shadows.*` token) under the rims.
+ */
+export function glassFace(variant: ClearGlassVariant = 'regular', shadow?: string): ViewStyle {
+  const web = Platform.OS === 'web';
+  return {
+    backgroundColor: (web ? FACE_WEB : FACE_NATIVE)[variant],
+    boxShadow: shadow ? `${GLASS_RIMS}, ${shadow}` : GLASS_RIMS,
+    ...(web ? ({ backdropFilter: 'blur(18px) saturate(180%)' } as ViewStyle) : null),
+  };
+}

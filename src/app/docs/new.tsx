@@ -23,6 +23,7 @@ import { prefersIndia } from '@/features/docs/locale';
 import { scanPages } from '@/features/docs/pickers';
 import { DOC_GROUPS, templatesIn } from '@/features/docs/templates';
 import { colors, fonts, palette, radii, spacing } from '@/theme';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 /** Pick what kind of document to add (after scanning it, if you came from "Scan a document"). */
 export default function NewDocScreen() {
@@ -189,9 +190,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.lg,
     borderRadius: radii.lg,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
+    ...glassFace('strong'),
   },
   thumbs: { flexDirection: 'row' },
   thumb: {
@@ -211,9 +210,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.sm,
     borderRadius: radii.lg,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
+    ...glassFace('strong'),
   },
   tileText: { gap: 2 },
   flag: {

@@ -12,6 +12,7 @@ import { colors, fonts, palette, radii, shadows, spacing } from '@/theme';
 
 import { TemplateBadge } from './TemplateBadge';
 import { useDocExpiryLabel } from './useDocExpiry';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 function Thumb({ doc }: { doc: DocItem }) {
   const front = frontImage(doc.data);
@@ -99,10 +100,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.md,
     borderRadius: radii.lg,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.sm,
+    ...glassFace('strong', shadows.sm),
   },
   text: { flex: 1, gap: 2 },
   share: {

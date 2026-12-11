@@ -57,6 +57,7 @@ import { haptics } from '@/lib/haptics';
 import { colors, layout, palette, spacing } from '@/theme';
 import { celebrate } from '@/components/ui/Celebration';
 import { withAlpha } from '@/components/glass/presets';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 type Field = 'number' | 'holder' | 'expiry' | 'cvv' | 'pin' | 'other';
 
@@ -608,9 +609,7 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
     padding: spacing.md + 2,
     borderRadius: 22,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
+    ...glassFace('strong'),
     boxShadow: '0px 10px 26px rgba(40,36,30,0.10)',
   },
   section: { marginTop: spacing.xxl },

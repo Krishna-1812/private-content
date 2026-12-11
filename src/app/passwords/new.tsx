@@ -7,7 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SecretBadge } from '@/components/passwords/SecretBadge';
 import { AuroraBackground, FadeIn, IconButton, PressableScale, Text } from '@/components/ui';
 import { SECRET_KINDS, emptySecret } from '@/features/passwords/model';
-import { colors, radii, spacing } from '@/theme';
+import { radii, spacing } from '@/theme';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 export default function NewSecretScreen() {
   const { t } = useTranslation();
@@ -56,8 +57,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.lg,
     borderRadius: radii.lg,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
+    ...glassFace('strong'),
   },
 });

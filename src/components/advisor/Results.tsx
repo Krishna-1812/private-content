@@ -11,6 +11,7 @@ import type { WalletCard } from '@/features/advisor/wallet';
 import { colors, fonts, isDark, radii, shadows, spacing } from '@/theme';
 
 import { CardArt } from './CardArt';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 export interface Ranked {
   card: WalletCard;
@@ -224,10 +225,7 @@ const styles = StyleSheet.create({
     gap: 6,
     height: 44,
     borderRadius: radii.pill,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.xs,
+    ...glassFace('strong', shadows.xs),
   },
   smallBtnText: { fontFamily: fonts.semibold },
   nothing: { alignItems: 'center', gap: spacing.sm },

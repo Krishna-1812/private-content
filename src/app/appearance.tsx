@@ -13,32 +13,50 @@ import type { AppearancePref } from '@/theme/preference';
 const LOOKS = {
   light: {
     bg: '#F2EFE9',
-    card: '#FFFFFF',
+    pools: ['#A3C1AE', '#E3B59C', '#A9B8D2'],
+    glass: 'rgba(255,255,255,0.5)',
+    rim: 'inset 0px 1px 0px rgba(255,255,255,0.95), inset 0px 0px 0px 0.5px rgba(255,255,255,0.6)',
     line: '#1A1916',
     tiles: ['#5C6F86', '#86698A', '#5F8270', '#4F7F84'],
   },
   dark: {
     bg: '#131210',
-    card: '#26231F',
+    pools: ['#22443A', '#4E2E25', '#24365A'],
+    glass: 'rgba(255,255,255,0.08)',
+    rim: 'inset 0px 1px 0px rgba(255,255,255,0.3), inset 0px 0px 0px 0.5px rgba(255,255,255,0.1)',
     line: '#F2EFE9',
     tiles: ['#5E7290', '#8C6E91', '#5F8672', '#4F8388'],
   },
 } as const;
 
+/** A tiny Home: colour pools behind clear glass tiles, each with its solid icon, and the split tab bar. */
 function MiniPhone({ look }: { look: keyof typeof LOOKS }) {
   const l = LOOKS[look];
+  const pane = { backgroundColor: l.glass, boxShadow: l.rim };
+  const tile = (i: number, style: object) => (
+    <View style={[style, pane]}>
+      <View style={[styles.miniIcon, { backgroundColor: l.tiles[i] }]} />
+    </View>
+  );
   return (
     <View style={[styles.mini, { backgroundColor: l.bg }]}>
+      <View style={[styles.pool, styles.poolA, { backgroundColor: l.pools[0] }]} />
+      <View style={[styles.pool, styles.poolB, { backgroundColor: l.pools[1] }]} />
+      <View style={[styles.pool, styles.poolC, { backgroundColor: l.pools[2] }]} />
       <View style={[styles.miniTitle, { backgroundColor: l.line }]} />
-      <View style={[styles.miniSearch, { backgroundColor: l.card }]} />
+      <View style={[styles.miniSearch, pane]} />
       <View style={styles.miniGrid}>
-        <View style={[styles.miniTall, { backgroundColor: l.tiles[0] }]} />
+        {tile(0, styles.miniTall)}
         <View style={styles.miniCol}>
-          <View style={[styles.miniTile, { backgroundColor: l.tiles[1] }]} />
-          <View style={[styles.miniTile, { backgroundColor: l.tiles[2] }]} />
+          {tile(1, styles.miniTile)}
+          {tile(2, styles.miniTile)}
         </View>
       </View>
-      <View style={[styles.miniWide, { backgroundColor: l.tiles[3] }]} />
+      {tile(3, styles.miniWide)}
+      <View style={styles.miniTabs}>
+        <View style={[styles.miniBar, pane]} />
+        <View style={[styles.miniAdd, { backgroundColor: l.line }]} />
+      </View>
     </View>
   );
 }
@@ -162,6 +180,14 @@ const styles = StyleSheet.create({
   mini: { flex: 1, borderRadius: 17, padding: 9, gap: 6, overflow: 'hidden' },
   miniTitle: { width: '62%', height: 7, borderRadius: 4, marginTop: 6, opacity: 0.9 },
   miniSearch: { height: 12, borderRadius: 6 },
+  pool: { position: 'absolute', width: '90%', aspectRatio: 1, borderRadius: 999, opacity: 0.6, filter: 'blur(14px)' } as object,
+  poolA: { top: '-10%', left: '-30%' },
+  poolB: { top: '30%', right: '-40%' },
+  poolC: { bottom: '-20%', left: '-20%' },
+  miniIcon: { width: 9, height: 9, borderRadius: 3, margin: 5 },
+  miniTabs: { flexDirection: 'row', gap: 4, height: 14 },
+  miniBar: { flex: 1, borderRadius: 7 },
+  miniAdd: { width: 14, borderRadius: 7 },
   miniGrid: { flexDirection: 'row', gap: 5, flex: 1 },
   miniTall: { flex: 1, borderRadius: 9 },
   miniCol: { flex: 1, gap: 5 },

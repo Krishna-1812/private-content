@@ -18,6 +18,7 @@ import { useRecents } from '@/features/vault/recents';
 import { searchEntries, type SearchEntry } from '@/features/vault/search';
 import { useSearchIndex } from '@/features/vault/useSearchIndex';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 function Row({ e, onPress }: { e: SearchEntry; onPress: () => void }) {
   return (
@@ -227,14 +228,11 @@ const styles = StyleSheet.create({
     height: 48,
     paddingHorizontal: spacing.lg,
     borderRadius: radii.pill,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.sm,
+    ...glassFace('strong', shadows.sm),
   },
   input: { flex: 1, height: '100%', fontFamily: fonts.semibold, fontSize: 16, color: colors.text },
   // The browser preview draws a focus ring; the field has its own frame.
-  noOutline: { outlineWidth: 0 },
+  noOutline: { outlineWidth: 0, outlineStyle: 'none' } as object,
   content: {
     paddingHorizontal: spacing.gutter,
     paddingTop: spacing.lg,
@@ -254,9 +252,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.md,
     borderRadius: radii.lg,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
+    ...glassFace('strong'),
   },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   shrink: { flexShrink: 1 },

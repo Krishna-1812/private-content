@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
+import { GLASS_RIMS, glassFace } from '@/components/glass/ClearGlass';
 import { haptics } from '@/lib/haptics';
-import { colors, fonts, radii, spacing } from '@/theme';
+import { colors, fonts, isDark, radii, spacing } from '@/theme';
 
 import { Text } from './Text';
 
@@ -71,9 +72,9 @@ const styles = StyleSheet.create({
     height: 54,
     paddingHorizontal: spacing.lg,
     borderRadius: radii.md,
-    backgroundColor: colors.glassStrong,
+    ...glassFace('strong'),
     borderWidth: 1,
-    borderColor: colors.hairlineStrong,
+    borderColor: 'transparent',
     fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.text,
@@ -82,7 +83,7 @@ const styles = StyleSheet.create({
   mono: { fontFamily: fonts.monoMedium, letterSpacing: 2 },
   focused: {
     borderColor: colors.accent,
-    boxShadow: '0px 0px 0px 4px rgba(63,102,86,0.12)',
+    boxShadow: `${GLASS_RIMS}, 0px 0px 0px 4px ${isDark ? 'rgba(140,190,165,0.16)' : 'rgba(63,102,86,0.12)'}`,
   },
   error: { borderColor: colors.danger },
 });

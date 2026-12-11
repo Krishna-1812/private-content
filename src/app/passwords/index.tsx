@@ -31,6 +31,7 @@ import {
 import { useItems } from '@/features/vault/items';
 import { colors, fonts, radii, shadows, spacing } from '@/theme';
 import { KeyringArt } from '@/components/illustrations';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 function Row({ s, flagged, onPress }: { s: SecretItem; flagged: boolean; onPress: () => void }) {
   const { t } = useTranslation();
@@ -254,9 +255,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.md,
     borderRadius: radii.lg,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.xs,
+    ...glassFace('strong', shadows.xs),
   },
 });

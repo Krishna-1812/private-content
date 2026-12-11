@@ -20,6 +20,7 @@ import {
 import { useDesignPick } from '@/features/cards/designPick';
 import { haptics } from '@/lib/haptics';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
+import { glassFace } from '@/components/glass/ClearGlass';
 
 const REGION_ORDER: { key: 'india' | 'world'; match: (b: CatalogBank) => boolean }[] = [
   { key: 'india', match: (b) => b.region === 'IN' },
@@ -238,10 +239,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
     paddingHorizontal: spacing.lg,
     borderRadius: radii.pill,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    boxShadow: shadows.sm,
+    ...glassFace('strong', shadows.sm),
     maxWidth: layout.maxContentWidth - spacing.gutter * 2,
     alignSelf: 'center',
     width: '100%',
@@ -265,9 +263,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.md,
     borderRadius: radii.lg,
-    backgroundColor: colors.glassStrong,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
+    ...glassFace('strong'),
   },
   bankThumb: { width: 56, height: 36, borderRadius: 6, overflow: 'hidden' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
