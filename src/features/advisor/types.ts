@@ -114,8 +114,12 @@ export interface CardRules {
 }
 
 export interface RulesFile {
+  /** The newest "checked" date of any card. */
   version: string;
+  /** When the rules last changed (ISO time, UTC); newer wins on the phone. */
   built: string;
+  /** Content hash of everything below. */
+  hash?: string;
   /** Other ways to buy the same thing, e.g. PVR tickets on BookMyShow. */
   alternatives: Record<string, string[]>;
   categories: { id: string; label: string }[];

@@ -1,6 +1,8 @@
 import { track } from '@/features/analytics/track';
 import { CloudError, cloudJson } from '@/features/cloud/api';
 
+import type { ParsedSpend } from '@/features/advisor/spend';
+
 import { aiToken, markAiSignedOut } from './account';
 
 /** Content blocks as the Messages API returns them; kept and sent back unchanged. */
@@ -55,3 +57,10 @@ export async function aiScan(input: {
 }
 
 export const aiAsk = (messages: AiMessage[]) => call<AiReply>('ai/ask', { messages });
+
+/** The card advisor's reading of a spend question (see features/advisor/spend). */
+export async function aiSpendParse(input: { question: string; currency: string; locale?: string }) {
+  const reply = await call<ParsedSpend>('ai/spend', input);
+  track('ai_advise', { understood: reply.understood });
+  return reply;
+}

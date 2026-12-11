@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Camera, FileText, NotebookPen, ScanLine, type LucideIcon } from 'lucide-react-native';
+import { BadgePercent, Camera, FileText, NotebookPen, ScanLine, type LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -48,6 +48,21 @@ export function QuickActions() {
           </Text>
         </PressableScale>
       ) : null}
+      <PressableScale
+        onPress={() => router.push('/advisor')}
+        scaleTo={1.06}
+        haptic="press"
+        accessibilityRole="button"
+        accessibilityLabel={t('home.actionAdvisor')}
+        style={styles.pill}
+      >
+        <View style={[styles.dot, { backgroundColor: tints.cards }]}>
+          <BadgePercent size={16} color={colors.onTint} strokeWidth={2.4} />
+        </View>
+        <Text variant="label" numberOfLines={1} style={styles.label}>
+          {t('home.actionAdvisor')}
+        </Text>
+      </PressableScale>
       {ACTIONS.map((a) => {
         const Icon = a.icon;
         return (

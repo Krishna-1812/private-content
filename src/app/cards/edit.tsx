@@ -101,7 +101,7 @@ function ToggleRow({
 
 export default function CardEditor() {
   const { t } = useTranslation();
-  const { id, scan } = useLocalSearchParams<{ id?: string; scan?: string }>();
+  const { id, scan, design } = useLocalSearchParams<{ id?: string; scan?: string; design?: string }>();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const items = useItems((s) => s.items);
@@ -182,6 +182,15 @@ export default function CardEditor() {
       router.push('/cards/scan');
     }
   }, [scan, existing]);
+
+  // The card advisor's "Which card is it?" opens the editor with the card picker on top.
+  useEffect(() => {
+    if (design === '1' && !scanOpened.current) {
+      scanOpened.current = true;
+      router.push({ pathname: '/cards/design', params: { current: draft.variant ?? '' } });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [design]);
 
   const network = detectNetwork(draft.number);
   const requireLuhn = draft.kind !== 'other';

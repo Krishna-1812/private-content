@@ -265,6 +265,7 @@ export default function RootLayout() {
               <Stack.Screen name="appearance" />
               <Stack.Screen name="ai" />
               <Stack.Screen name="ask" />
+              <Stack.Screen name="advisor" />
             </Stack.Protected>
           </Stack>
         </BlurTargetView>

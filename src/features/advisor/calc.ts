@@ -111,7 +111,11 @@ function fmtUnits(n: number, card: CardRules) {
 }
 const sym = (cur: string) => (cur === 'INR' ? '₹' : cur === 'USD' ? '$' : '£');
 /** A money amount for the working: Indian grouping for rupees, cents shown when there are any. */
-const cash = (n: number, cur: string) => {
+/** A per-unit value: whole numbers as they are, otherwise at least two decimals (0.2 → "0.20"). */
+const rateOf = (v: number) =>
+  Number.isInteger(v) ? String(v) : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+
+export const cash = (n: number, cur: string) => {
   const v = money(n);
   const frac = Number.isInteger(v) ? 0 : 2;
   return v.toLocaleString(cur === 'INR' ? 'en-IN' : 'en-US', {
@@ -119,7 +123,7 @@ const cash = (n: number, cur: string) => {
     maximumFractionDigits: 2,
   });
 };
-const count = (n: number, cur: string) => n.toLocaleString(cur === 'INR' ? 'en-IN' : 'en-US');
+export const count = (n: number, cur: string) => n.toLocaleString(cur === 'INR' ? 'en-IN' : 'en-US');
 
 function offerDiscount(o: Offer, amount: number): number {
   if (o.min && amount < o.min) return 0;
@@ -151,7 +155,7 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
   }
   if (offer) {
     steps.push(`${offer.label}: ${s}${cash(discount, card.cur)} off`);
-    if (offer.needs) caps.push(`Offer needs ${offer.needs}`);
+    if (offer.needs) caps.push(`Offer terms: ${offer.needs}`);
     if (offer.limit) caps.push(`Offer usable ${offer.limit.count}× ${PERIOD_WORD[offer.limit.per]}`);
   }
   const charged = money(spend.amount - discount);
@@ -255,7 +259,7 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
   const rewardsBest = money(earned * bestVal);
   if (card.unit.kind !== 'cashback' && earned > 0) {
     steps.push(
-      `${fmtUnits(earned, card)} × ${s}${usual} (${card.unit.usualHow}) = ${s}${cash(rewards, card.cur)}`,
+      `${fmtUnits(earned, card)} at ${s}${rateOf(usual)} each, as ${card.unit.usualHow} = ${s}${cash(rewards, card.cur)}`,
     );
   }
 

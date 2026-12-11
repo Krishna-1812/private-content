@@ -4,7 +4,8 @@
  * every rule against the taxonomy and the card catalogue.
  * Run: node scripts/card-rules/build.mjs
  */
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -74,14 +75,23 @@ if (errors.length) {
   process.exit(1);
 }
 
-const out = {
-  version: cards.map((c) => c.checked).sort().at(-1),
-  built: new Date().toISOString().slice(0, 10),
+const body = {
   alternatives: ALTERNATIVES,
   categories: CATEGORIES.map(([id, label]) => ({ id, label })),
   merchants: MERCHANTS.map(([id, label, cat, aka]) => ({ id, label, cat, aka })),
   portals: PORTALS.map(([id, label, site]) => ({ id, label, site })),
   cards,
 };
-writeFileSync(join(root, 'public/card-rules.json'), JSON.stringify(out));
+// `built` only moves when the rules change, so phones fetch a fix made later the same day
+// and rebuilding without changes leaves the file as it was.
+const hash = createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 16);
+const outPath = join(root, 'public/card-rules.json');
+const prev = existsSync(outPath) ? JSON.parse(readFileSync(outPath, 'utf8')) : null;
+const out = {
+  version: cards.map((c) => c.checked).sort().at(-1),
+  built: prev?.hash === hash ? prev.built : new Date().toISOString().slice(0, 19) + 'Z',
+  hash,
+  ...body,
+};
+writeFileSync(outPath, JSON.stringify(out));
 console.log(`card-rules.json: ${cards.length} cards, ${(JSON.stringify(out).length / 1024).toFixed(0)} KB`);
