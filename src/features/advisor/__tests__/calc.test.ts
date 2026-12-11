@@ -200,4 +200,12 @@ describe('card advisor calculator', () => {
     expect(abroad.units).toBe(300);
     expect(abroad.total).toBe(120 - 140);
   });
+
+  it('IndusInd Pinnacle: 2.5 online, but online travel is 1.5 and rent stops at 500 points', () => {
+    const p = card('indusind-pinnacle');
+    const none = { merchant: null, via: null };
+    expect(evaluate(p, inr({ amount: 10000 }), none).units).toBe(250);
+    expect(evaluate(p, inr({ amount: 10000, category: 'flights' }), none).units).toBe(150);
+    expect(evaluate(p, inr({ amount: 100000, category: 'rent' }), none).units).toBe(500);
+  });
 });
