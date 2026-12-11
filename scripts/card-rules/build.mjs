@@ -45,6 +45,7 @@ for (const f of readdirSync(join(here, 'banks')).filter((f) => f.endsWith('.mjs'
     if (!/^\d{4}-\d{2}-\d{2}$/.test(c.checked)) err(c.id, 'checked date');
     if (!c.sources?.length) err(c.id, 'no sources');
     if (!(c.unit?.usual >= 0)) err(c.id, 'unit.usual');
+    for (const f of c.fuel?.merchants ?? []) if (!merchants.has(f)) err(c.id, `fuel: unknown merchant ${f}`);
     checkRate(c.id, 'base', c.base);
     const ids = new Set();
     for (const r of c.rules) {

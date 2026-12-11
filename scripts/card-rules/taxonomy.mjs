@@ -176,6 +176,8 @@ export const PORTALS = [
   ['eazydiner_app', 'EazyDiner app', 'eazydiner.com'],
   ['district_app', 'District app', 'district.in'],
   ['bookmyshow_app', 'BookMyShow', 'bookmyshow.com'],
+  ['google_pay', 'Google Pay', 'pay.google.com'],
+  ['paytm_app', 'Paytm app', 'paytm.com'],
 ];
 
 /** Other places that sell the same thing (the advisor checks them too). */

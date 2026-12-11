@@ -133,10 +133,14 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
   for (const o of card.offers ?? []) {
     if (!matches(o.on, spend, route)) continue;
     const d = offerDiscount(o, spend.amount);
-    if (d > discount) ((discount = d), (offer = o));
+    if (d > discount) {
+      discount = d;
+      offer = o;
+    }
   }
   if (offer) {
     steps.push(`${offer.label}: ${s}${discount.toLocaleString('en-IN')} off`);
+    if (offer.needs) caps.push(`Offer needs ${offer.needs}`);
     if (offer.limit) caps.push(`Offer usable ${offer.limit.count}× ${PERIOD_WORD[offer.limit.per]}`);
   }
   const charged = money(spend.amount - discount);
@@ -162,7 +166,10 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
     best = { rule: null, units: 0, capped: null };
   }
 
-  for (const r of candidates) {
+  // A forced rule (e.g. 1 point per ₹100 on utilities) replaces the base and the other rules.
+  const forced = candidates.filter((r) => r.force && matches(r.on, spend, route) && !(r.min && charged < r.min));
+  if (forced.length) best = { rule: null, units: -1, capped: null };
+  for (const r of forced.length ? forced : candidates) {
     if (!matches(r.on, spend, route)) continue;
     if (r.min && charged < r.min) continue;
     let u = units(r.rate, charged, card.blocks);
@@ -173,10 +180,14 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
       const cu = capUnits(cap, card);
       if ((cap.what ?? 'total') === 'bonus') {
         const bonus = total - (r.bonus ? baseUnits : base);
-        if (bonus > cu) ((total = total - bonus + cu), (capped = label));
-        else caps.push(label);
-      } else if (total > cu) ((total = cu), (capped = label));
-      else caps.push(label);
+        if (bonus > cu) {
+          total = total - bonus + cu;
+          capped = label;
+        } else caps.push(label);
+      } else if (total > cu) {
+        total = cu;
+        capped = label;
+      } else caps.push(label);
     };
     if (r.cap) applyCap(r.cap, `${r.label}: capped at ${capLabel(r.cap, card)}`);
     if (r.group && card.groups?.[r.group]) {
@@ -187,7 +198,7 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
     if (u > best.units) best = { rule: r, units: u, capped };
   }
 
-  let earned = best.units;
+  let earned = Math.max(0, best.units);
   if (card.statementCap && earned > card.statementCap) {
     earned = card.statementCap;
     best.capped = `At most ${card.statementCap.toLocaleString('en-IN')} ${card.unit.name} a statement`;
@@ -215,7 +226,8 @@ export function evaluate(card: CardRules, spend: Spend, route: Route): Outcome {
 
   // Fuel surcharge waiver.
   let waiver = 0;
-  if (card.fuel && spend.category === 'fuel' && spend.amount >= card.fuel.min && spend.amount <= card.fuel.max) {
+  const fuelHere = !card.fuel?.merchants?.length || (!!route.merchant && card.fuel.merchants.includes(route.merchant));
+  if (card.fuel && fuelHere && spend.category === 'fuel' && spend.amount >= card.fuel.min && spend.amount <= card.fuel.max) {
     waiver = money((spend.amount * card.fuel.pct) / 100);
     if (card.fuel.capPerMonth !== undefined) waiver = Math.min(waiver, card.fuel.capPerMonth);
     steps.push(`Fuel surcharge waived: ${s}${waiver.toLocaleString('en-IN')}`);

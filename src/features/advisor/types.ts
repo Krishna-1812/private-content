@@ -42,6 +42,8 @@ export interface Rule {
   group?: string;
   /** Smallest transaction that qualifies. */
   min?: number;
+  /** Always applies when it matches, even if it earns less than the base (e.g. 1 point on utilities). */
+  force?: boolean;
   note?: string;
 }
 
@@ -59,6 +61,8 @@ export interface Offer {
   min?: number;
   /** How to get it, e.g. "Book on BookMyShow". */
   how?: string;
+  /** A condition to qualify, e.g. "₹25,000 spent in the previous quarter". */
+  needs?: string;
 }
 
 export interface CardRules {
@@ -92,7 +96,7 @@ export interface CardRules {
   /** Most units in a statement cycle, whatever the spend. */
   statementCap?: number;
   offers?: Offer[];
-  fuel?: { pct: number; min: number; max: number; capPerMonth?: number };
+  fuel?: { pct: number; min: number; max: number; capPerMonth?: number; merchants?: string[] };
   /** Foreign currency markup, %. */
   forex?: number;
   fee?: { joining: number; annual: number; waiver?: string };

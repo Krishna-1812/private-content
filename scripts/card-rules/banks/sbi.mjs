@@ -1,0 +1,207 @@
+// SBI Card. Checked 2026-12-11 against sbicard.com product data (the JSON its pages load),
+// card T&C e-kits and the SBI Card MITC. AURUM from a secondary source (CardMaven review).
+
+const P = 'https://www.sbicard.com/en/personal/credit-cards';
+const J = 'https://www.sbicard.com/json/templatedata/product/card/data/en/personal';
+const PDF = 'https://www.sbicard.com/sbi-card-en/assets/docs/pdf';
+const CHECKED = '2026-12-11';
+const RP = { kind: 'points', name: 'Reward Points', usual: 0.25, usualHow: 'against your card bill (4 points = ₹1)' };
+const FUEL_SMALL = { pct: 1, min: 500, max: 3000, capPerMonth: 100 };
+
+export default [
+  {
+    id: 'sbi-cashback',
+    checked: CHECKED,
+    sources: [
+      { title: 'CASHBACK SBI Card product data', url: `${J}/cashback-sbi-card.json` },
+      { title: 'CASHBACK SBI Card T&C e-kit', url: `${PDF}/ekit-tncs/cashback-tnc-ekit.pdf` },
+    ],
+    cur: 'INR',
+    unit: { kind: 'cashback', name: 'cashback', usual: 1, usualHow: 'credited to your card account' },
+    base: { pct: 1 },
+    rules: [
+      {
+        id: 'online',
+        label: '5% on all online spends',
+        on: { channel: 'online' },
+        rate: { pct: 5 },
+        cap: { max: 2000, unit: 'money', per: 'statement', what: 'total' },
+        note: 'No merchant restriction.',
+      },
+    ],
+    baseCaps: [{ on: {}, cap: { max: 2000, unit: 'money', per: 'statement' }, label: '1% offline cashback capped at ₹2,000 a statement' }],
+    none: ['utilities', 'insurance', 'fuel', 'rent', 'wallet', 'education', 'jewellery', 'rail', 'government'],
+    fuel: FUEL_SMALL,
+    fee: { joining: 999, annual: 999, waiver: 'Spend ₹2 lakh in a year' },
+    notes: ['Online and offline cashback are each capped at ₹2,000 a statement (₹4,000 together).'],
+  },
+  {
+    id: 'sbi-simplyclick',
+    checked: CHECKED,
+    sources: [
+      { title: 'SimplyCLICK SBI Card product data', url: `${J}/simplyclick-sbi-card.json` },
+      { title: 'SimplyCLICK T&C', url: `${PDF}/SimplyClick-TnC.pdf` },
+    ],
+    cur: 'INR',
+    unit: RP,
+    base: { pts: 1, per: 100 },
+    blocks: true,
+    rules: [
+      {
+        id: 'partners-10x',
+        label: '10X on Apollo 24|7, BookMyShow, Cleartrip, Domino’s, IGP, Myntra, Netmeds, Swiggy, Yatra & Tata CLiQ',
+        on: { channel: 'online', merchants: ['apollo', 'bookmyshow', 'cleartrip', 'dominos', 'igp', 'myntra', 'netmeds', 'swiggy', 'yatra', 'tata_cliq'] },
+        rate: { pts: 10, per: 100 },
+        cap: { max: 10000, unit: 'pts', per: 'month', what: 'total' },
+        note: 'Directly on the partner (not via affiliate links); capped at 10,000 points a month.',
+      },
+      {
+        id: 'online-5x',
+        label: '5X on other online spends',
+        on: { channel: 'online' },
+        rate: { pts: 5, per: 100 },
+        cap: { max: 10000, unit: 'pts', per: 'month', what: 'total' },
+        note: 'Not wallet loads; capped at 10,000 points a month.',
+      },
+    ],
+    none: ['fuel', 'wallet'],
+    fuel: FUEL_SMALL,
+    fee: { joining: 499, annual: 499, waiver: 'Spend ₹1 lakh in a year' },
+    perks: ['₹500 Amazon gift card when the annual fee is paid'],
+  },
+  {
+    id: 'sbi-simplysave',
+    checked: CHECKED,
+    sources: [
+      { title: 'SimplySAVE SBI Card product data', url: `${J}/simply-save-sbi-card.json` },
+      { title: 'SimplySAVE T&C', url: `${PDF}/SimplySAVE-TnC.pdf` },
+    ],
+    cur: 'INR',
+    unit: RP,
+    base: { pts: 1, per: 150 },
+    blocks: true,
+    rules: [
+      {
+        id: '10x',
+        label: '10X on dining, movies, department stores & groceries',
+        on: { categories: ['dining', 'movies', 'departmental', 'groceries'] },
+        rate: { pts: 10, per: 150 },
+        cap: { max: 5000, unit: 'pts', per: 'month', what: 'total' },
+        note: 'Capped at 5,000 points a month.',
+      },
+    ],
+    none: ['fuel'],
+    fuel: FUEL_SMALL,
+    fee: { joining: 499, annual: 499, waiver: 'Spend ₹1 lakh in a year' },
+  },
+  {
+    id: 'sbi-elite',
+    checked: CHECKED,
+    sources: [
+      { title: 'SBI Card ELITE product data', url: `${J}/sbi-card-elite.json` },
+      { title: 'SBI Card MITC', url: `${PDF}/most-important-terms-and-conditions/mitc-english.pdf` },
+    ],
+    cur: 'INR',
+    unit: RP,
+    base: { pts: 2, per: 100 },
+    blocks: true,
+    rules: [
+      {
+        id: '5x',
+        label: '5X on dining, department stores & groceries',
+        on: { categories: ['dining', 'departmental', 'groceries'] },
+        rate: { pts: 10, per: 100 },
+      },
+    ],
+    none: ['fuel'],
+    offers: [
+      {
+        id: 'movies',
+        label: 'Free movie tickets worth ₹6,000 a year (about ₹500 a month)',
+        on: { categories: ['movies'] },
+        kind: 'pct',
+        value: 100,
+        max: 500,
+        limit: { count: 1, per: 'month' },
+        how: 'Book on BookMyShow',
+      },
+    ],
+    fuel: { pct: 1, min: 500, max: 4000, capPerMonth: 250 },
+    forex: 1.99,
+    fee: { joining: 4999, annual: 4999, waiver: 'Spend ₹10 lakh in a year' },
+    perks: [
+      '6 international lounge visits a year (Priority Pass, 2 a quarter)',
+      '2 domestic lounge visits a quarter',
+      '4 complimentary golf green fees a year',
+    ],
+    milestones: ['10,000 bonus points at ₹3 lakh and ₹4 lakh; 15,000 at ₹5 lakh and ₹8 lakh yearly spend'],
+  },
+  {
+    id: 'sbi-prime',
+    checked: CHECKED,
+    sources: [
+      { title: 'SBI Card PRIME product data', url: `${J}/sbi-card-prime.json` },
+      { title: 'SBI Card PRIME T&C e-kit', url: `${PDF}/ekit-tncs/prime-and-primepro/PRIMe-TnCekit.pdf` },
+    ],
+    cur: 'INR',
+    unit: RP,
+    base: { pts: 2, per: 100 },
+    blocks: true,
+    rules: [
+      {
+        id: '10-pts',
+        label: '10 points per ₹100 on dining, department stores, movies & groceries',
+        on: { categories: ['dining', 'departmental', 'movies', 'groceries'] },
+        rate: { pts: 10, per: 100 },
+      },
+      {
+        id: 'utility-si',
+        label: '20 points per ₹100 on utility bills paid by standing instruction',
+        on: { categories: ['utilities'] },
+        rate: { pts: 20, per: 100 },
+        cap: { max: 3000, unit: 'pts', per: 'year', what: 'total' },
+        note: 'Only standing-instruction payments; 2 points per ₹100 after 3,000 points.',
+      },
+    ],
+    none: ['fuel'],
+    fuel: { pct: 1, min: 500, max: 4000, capPerMonth: 250 },
+    fee: { joining: 2999, annual: 2999, waiver: 'Spend ₹3 lakh in a year' },
+    perks: ['4 international lounge visits a year (Priority Pass)', '8 domestic lounge visits a year (2 a quarter)', '20 points per ₹100 on birthday spends (up to 2,000 a year)'],
+  },
+  {
+    id: 'sbi-aurum',
+    checked: CHECKED,
+    sources: [{ title: 'CardMaven: SBI AURUM review (secondary source)', url: 'https://cardmaven.in/sbi-aurum-credit-card/' }],
+    cur: 'INR',
+    unit: RP,
+    base: { pts: 4, per: 100 },
+    blocks: true,
+    rules: [],
+    none: ['fuel', 'rent', 'government', 'wallet'],
+    forex: 1.99,
+    fee: { joining: 9999, annual: 9999, waiver: 'Spend ₹12 lakh in a year' },
+    perks: ['Unlimited international lounge access', '16 domestic lounge visits a year', '40,000 points on joining'],
+    notes: ['SBI Card’s own AURUM page could not be read; figures come from a card-review site.'],
+  },
+  {
+    id: 'sbi-phonepe-select',
+    checked: CHECKED,
+    sources: [
+      { title: 'PhonePe SBI Card SELECT BLACK product data', url: `${J}/phonepe-sbi-card-select-black.json` },
+      { title: 'PhonePe SELECT BLACK T&C e-kit', url: `${PDF}/ekit-tncs/PhonePe-select-ekit.pdf` },
+    ],
+    cur: 'INR',
+    unit: { kind: 'points', name: 'Reward Points', usual: 1, usualHow: 'vouchers or cash (1 point = ₹1)' },
+    base: { pts: 1, per: 100 },
+    blocks: true,
+    rules: [
+      { id: 'phonepe', label: '10 points per ₹100 on the PhonePe app', on: { merchants: ['phonepe'] }, rate: { pts: 10, per: 100 } },
+      { id: 'online', label: '5 points per ₹100 on online spends', on: { channel: 'online' }, rate: { pts: 5, per: 100 } },
+    ],
+    none: ['fuel'],
+    fuel: { pct: 1, min: 500, max: 4000, capPerMonth: 250 },
+    fee: { joining: 1499, annual: 1499, waiver: 'Spend ₹3 lakh in a year' },
+    perks: ['4 domestic lounge visits a year (1 a quarter)'],
+    notes: ['PhonePe app spends cover recharges, bills and more paid in the app; category caps in the T&C apply.'],
+  },
+];
