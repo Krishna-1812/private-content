@@ -1,5 +1,3 @@
-import { router } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
@@ -7,6 +5,7 @@ import Animated, {
   interpolate,
   useAnimatedScrollHandler,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,8 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { layout, spacing, type World } from '@/theme';
 
 import { AuroraBackground } from './AuroraBackground';
+import { BAR_ROW, CollapsingBar } from './CollapsingBar';
 import { FadeIn } from './FadeIn';
-import { IconButton } from './IconButton';
 import { Text } from './Text';
 
 export interface ScreenProps {
@@ -46,15 +45,26 @@ export function Screen({
   children,
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
-  // Parallax: the big title drifts up a little slower than the page and fades.
+  const top = insets.top + spacing.md;
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
     scrollY.set(e.contentOffset.y);
   });
+  // Where the big title ends, measured from the top of the page's content.
+  const titleH = useSharedValue(0);
+  const rowY = useSharedValue(0);
+  // 0 while the big title is in view, 1 once it has slid under the bar.
+  const progress = useDerivedValue(() => {
+    if (titleH.get() === 0) return 0;
+    const end = rowY.get() + titleH.get() - BAR_ROW - spacing.sm;
+    return interpolate(scrollY.get(), [end - 28, end], [0, 1], Extrapolation.CLAMP);
+  });
+  // The big title drifts up a little slower than the page, fades as the small
+  // one appears, and stretches slightly when pulled down.
   const parallax = useAnimatedStyle(() => {
     const y = scrollY.get();
     return {
-      opacity: interpolate(y, [0, 140], [1, 0.15], Extrapolation.CLAMP),
+      opacity: interpolate(progress.get(), [0, 0.9], [1, 0], Extrapolation.CLAMP),
       transform: [
         { translateY: interpolate(y, [-120, 0, 160], [-30, 0, 56], Extrapolation.CLAMP) },
         { scale: interpolate(y, [-160, 0], [1.08, 1], Extrapolation.CLAMP) },
@@ -68,18 +78,24 @@ export function Screen({
     title || back || headerRight ? (
       <FadeIn index={0}>
         <View style={styles.header}>
-          {back && (
-            <IconButton
-              icon={ChevronLeft}
-              accessibilityLabel="Back"
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-              style={styles.back}
-            />
-          )}
-          <Animated.View style={[styles.headerRow, parallax]}>
+          {/* The back button itself sits in the bar above, so it never scrolls away. */}
+          {back ? (
+            <View style={styles.backSpace} />
+          ) : title ? (
+            // Room for the bar's small title, as iOS keeps above a large title.
+            <View style={styles.barSpace} />
+          ) : null}
+          <Animated.View
+            style={[styles.headerRow, parallax]}
+            onLayout={(e) => rowY.set(e.nativeEvent.layout.y)}
+          >
             <View style={styles.headerText}>
               {title ? (
-                <Text variant="display" accessibilityRole="header">
+                <Text
+                  variant="display"
+                  accessibilityRole="header"
+                  onLayout={(e) => titleH.set(e.nativeEvent.layout.y + e.nativeEvent.layout.height)}
+                >
                   {title}
                 </Text>
               ) : null}
@@ -109,7 +125,7 @@ export function Screen({
         <Animated.ScrollView
           onScroll={onScroll}
           scrollEventThrottle={16}
-          contentContainerStyle={{ paddingTop: insets.top + spacing.md, paddingBottom: bottomPad }}
+          contentContainerStyle={{ paddingTop: top, paddingBottom: bottomPad }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentInsetAdjustmentBehavior="never"
@@ -117,8 +133,9 @@ export function Screen({
           {body}
         </Animated.ScrollView>
       ) : (
-        <View style={{ flex: 1, paddingTop: insets.top + spacing.md, paddingBottom: bottomPad }}>{body}</View>
+        <View style={{ flex: 1, paddingTop: top, paddingBottom: bottomPad }}>{body}</View>
       )}
+      {title || back ? <CollapsingBar title={title} back={back} progress={progress} top={top} /> : null}
     </View>
   );
 }
@@ -133,7 +150,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   header: { marginBottom: spacing.xxl, gap: spacing.lg },
-  back: { alignSelf: 'flex-start' },
+  backSpace: { height: BAR_ROW },
+  barSpace: { height: BAR_ROW + spacing.sm - spacing.lg },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
