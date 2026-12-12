@@ -28,6 +28,9 @@ export function GlassRim({ variant = 'clear', radius = 'pill', lift, sheen }: Gl
       style={[StyleSheet.absoluteFill, { borderRadius: r, overflow: 'hidden' }]}
       onLayout={(e) => {
         const { width, height } = e.nativeEvent.layout;
+        // A hidden screen (display: none on web) reports 0×0; keep the canvas
+        // so going back does not rebuild its WebGL context.
+        if (width === 0 && height === 0) return;
         if (width !== size.width || height !== size.height) setSize({ width, height });
       }}
     >

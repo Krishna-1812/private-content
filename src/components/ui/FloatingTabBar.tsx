@@ -161,7 +161,10 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
   const lensShadow = useAnimatedStyle(() => ({ opacity: 0.35 + 0.65 * lift.value }));
   const lensEdge = useAnimatedStyle(() => ({ opacity: lift.value }));
 
-  const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
+  // Skip the 0 width a hidden screen reports on web, so going back does not re-render the bar.
+  const onLayout = (e: LayoutChangeEvent) => {
+    if (e.nativeEvent.layout.width > 0) setWidth(e.nativeEvent.layout.width);
+  };
 
   const slots = state.routes.map((route, index) => {
     const focused = index === state.index;

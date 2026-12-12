@@ -74,7 +74,10 @@ export function LiquidGlass({
 
   const handleLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
-    if (width !== size.width || height !== size.height) setSize({ width, height });
+    // A hidden screen (display: none on web) reports 0×0; keep the canvas so
+    // going back does not rebuild its WebGL context.
+    const hidden = width === 0 && height === 0;
+    if (!hidden && (width !== size.width || height !== size.height)) setSize({ width, height });
     onLayout?.(e);
   };
 

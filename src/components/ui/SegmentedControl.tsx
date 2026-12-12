@@ -148,7 +148,9 @@ export function SegmentedControl<T extends string>({
         radius="pill"
         shadow="0px 6px 16px rgba(40,36,30,0.07)"
         style={[styles.track, style]}
-        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+        onLayout={(e) => {
+          if (e.nativeEvent.layout.width > 0) setWidth(e.nativeEvent.layout.width);
+        }}
         accessibilityRole="radiogroup"
         accessibilityLabel={accessibilityLabel}
       >

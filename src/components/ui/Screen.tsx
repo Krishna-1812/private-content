@@ -90,14 +90,19 @@ export function Screen({
           ) : null}
           <Animated.View
             style={[styles.headerRow, parallax]}
-            onLayout={(e) => rowY.set(e.nativeEvent.layout.y)}
+            onLayout={(e) => {
+              if (e.nativeEvent.layout.height > 0) rowY.set(e.nativeEvent.layout.y);
+            }}
           >
             <View style={styles.headerText}>
               {title ? (
                 <Text
                   variant="display"
                   accessibilityRole="header"
-                  onLayout={(e) => titleH.set(e.nativeEvent.layout.y + e.nativeEvent.layout.height)}
+                  onLayout={(e) => {
+                    const { y, height } = e.nativeEvent.layout;
+                    if (height > 0) titleH.set(y + height);
+                  }}
                 >
                   {title}
                 </Text>
