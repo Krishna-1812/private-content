@@ -95,7 +95,25 @@ function Tile({
   const title = t(`categories.${id}.short`);
   const tint = tints[id as keyof typeof tints];
   // The tile grows into its section's page, and the page shrinks back into it.
-  const { attach, launch, hiddenStyle } = useHeroSource(`tile-${id}`, { kind: 'zoom', radius: radii.xl, world: id });
+  const face = () => (
+    <View style={[styles.tile, styles.flex]}>
+      <View style={styles.tileTop}>
+        <View style={[styles.iconChip, { backgroundColor: tint }]}>
+          <Icon size={16} color={colors.onTint} strokeWidth={2.3} />
+        </View>
+      </View>
+      <View style={styles.flex} />
+      <Text style={styles.title} numberOfLines={1}>
+        {title}
+      </Text>
+    </View>
+  );
+  const { attach, launch, hiddenStyle } = useHeroSource(`tile-${id}`, {
+    kind: 'zoom',
+    radius: radii.xl,
+    world: id,
+    render: face,
+  });
 
   return (
     <Animated.View
@@ -205,7 +223,13 @@ function FanCard({
       style={[styles.fanCard, { backgroundColor: card.color, zIndex: i }, ghost && styles.ghost, style]}
     >
       {card.art ? (
-        <CardArt art={card.art} catalogId={card.catalogId} width={FAN_W} radius={10} style={StyleSheet.absoluteFill} />
+        <CardArt
+          art={card.art}
+          catalogId={card.catalogId}
+          width={FAN_W}
+          radius={10}
+          style={StyleSheet.absoluteFill}
+        />
       ) : (
         <>
           <View style={styles.fanChip} />
@@ -217,7 +241,9 @@ function FanCard({
 }
 
 /** Four little prints: warm, sky, leaf and rose, as if from your album. */
-const PRINTS = isDark ? ['#8A6E52', '#566C78', '#66765A', '#7E5E58'] : ['#C9A27A', '#7E9AA8', '#9DB08A', '#B7897F'];
+const PRINTS = isDark
+  ? ['#8A6E52', '#566C78', '#66765A', '#7E5E58']
+  : ['#C9A27A', '#7E9AA8', '#9DB08A', '#B7897F'];
 
 function Mosaic({ empty }: { empty: boolean }) {
   return (

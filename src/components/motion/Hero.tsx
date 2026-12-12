@@ -1,6 +1,13 @@
 import { useNavigation } from 'expo-router';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Dimensions, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Dimensions,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -14,6 +21,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { create } from 'zustand';
 
+import { useSession } from '@/features/security/session';
 import { colors, isDark, worlds, type World } from '@/theme';
 import { springs } from '@/theme/motion';
 
@@ -84,7 +92,8 @@ function measure(ref: React.RefObject<ViewRef | null>): Promise<Rect | null> {
 /** True while a card or tile is in the air (the page it opens is already moving). */
 export const heroInFlight = () => useHeroStore.getState().flight !== null;
 
-const isHidden = (id: string) => (s: HeroState) => s.flight?.id === id;
+const isHidden = (id: string) => (s: HeroState) =>
+  s.flight?.id === id && !(s.flight.kind === 'card' && s.flight.dir === 'out' && !s.flight.to);
 
 /**
  * Marks something that flies: a card in the wallet or a Home tile. Pass
@@ -117,7 +126,18 @@ export function useHeroSource(
         navigate();
       } else {
         // A zoom covers the screen first, then opens the page underneath.
-        useHeroStore.getState().setFlight({ id, kind, dir: 'in', from, to: null, radius, world, onCovered: navigate, n });
+        useHeroStore.getState().setFlight({
+          id,
+          kind,
+          dir: 'in',
+          from,
+          to: null,
+          render,
+          radius,
+          world,
+          onCovered: navigate,
+          n,
+        });
       }
     });
   };
@@ -186,6 +206,8 @@ function rectNow(ref: React.RefObject<ViewRef | null>): Rect | null {
 
 /** Sends a copy home from `from`, once the source has been found again. */
 function flyHome(id: string, kind: 'card' | 'zoom', from: Rect, source: Source, to: Rect | null) {
+  // A page closing because the app locked has nowhere to fly back to.
+  if (useSession.getState().status !== 'unlocked') return;
   const n = ++counter;
   // Hide the source straight away; the copy shows once it knows where to land.
   useHeroStore.getState().setFlight({
@@ -287,8 +309,9 @@ function whenSmooth(go: () => void, max = 700): () => void {
 /** The overlay the copies fly on. Mount once, above every screen. */
 export function HeroLayer() {
   const flight = useHeroStore((s) => s.flight);
-  // A copy on its way home waits until it knows where home is.
-  if (!flight || (flight.dir === 'out' && !flight.to)) return null;
+  // A card on its way home waits until it knows where home is. A page
+  // shrinking into its tile stays up meanwhile, so the screen never flashes.
+  if (!flight || (flight.kind === 'card' && flight.dir === 'out' && !flight.to)) return null;
   return flight.kind === 'card' ? (
     <CardFlight key={flight.n} flight={flight} />
   ) : (
@@ -340,11 +363,7 @@ function CardFlight({ flight }: { flight: Flight }) {
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Animated.View
         testID="hero-flight"
-        style={[
-          styles.card,
-          { width: from.width, height: from.height, borderRadius: flight.radius },
-          style,
-        ]}
+        style={[styles.card, { width: from.width, height: from.height, borderRadius: flight.radius }, style]}
       >
         {flight.render?.()}
       </Animated.View>
@@ -363,6 +382,7 @@ function ZoomFlight({ flight }: { flight: Flight }) {
 
   const [covered, setCovered] = useState(false);
   const arrived = dir === 'in' && !!flight.to;
+  const landing = dir === 'out' && !!flight.to;
 
   useEffect(() => {
     if (dir === 'in') {
@@ -376,6 +396,8 @@ function ZoomFlight({ flight }: { flight: Flight }) {
       );
       return () => clearTimeout(open);
     }
+    // Going home, hold the page's place until the tile has been found.
+    if (!landing) return;
     return whenSmooth(() =>
       p.set(
         withSpring(1, { ...springs.fluid, reduceMotion: ReduceMotion.Never }, (fin) => {
@@ -383,7 +405,7 @@ function ZoomFlight({ flight }: { flight: Flight }) {
         }),
       ),
     );
-  }, [dir, n, onCovered, p]);
+  }, [dir, n, onCovered, p, landing]);
 
   // Melt once the page is there (or soon after, if it is slow to say so).
   useEffect(() => {
@@ -408,21 +430,44 @@ function ZoomFlight({ flight }: { flight: Flight }) {
       width: interpolate(k, [0, 1], [from.width, to.width]),
       height: interpolate(k, [0, 1], [from.height, to.height]),
       borderRadius: interpolate(k, [0, 1], dir === 'in' ? [flight.radius, 0] : [0, flight.radius]),
-      // Going back, the page fades into the tile as it lands.
-      opacity: dir === 'in' ? fade.get() : interpolate(k, [0.55, 1], [1, 0], Extrapolation.CLAMP),
+      opacity: dir === 'in' ? fade.get() : 1,
     };
   });
+  // Going back, the page's colour fades as it lands, leaving the tile's face.
+  const wash = useAnimatedStyle(() => ({
+    opacity:
+      (isDark ? 0.35 : 0.3) *
+      (dir === 'in' ? 1 : interpolate(p.get(), [0.5, 1], [1, 0], Extrapolation.CLAMP)),
+  }));
+
+  // The tile's own face rides along at its corner, so it reads as the tile
+  // opening up: it fades as the tile grows, and returns as the page shrinks.
+  const tile = dir === 'in' ? flight.from : (flight.to ?? flight.from);
+  const faceStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(
+      p.get(),
+      dir === 'in' ? [0, 0.55] : [0.35, 0.85],
+      dir === 'in' ? [1, 0] : [0, 1],
+      Extrapolation.CLAMP,
+    ),
+  }));
 
   return (
     <View pointerEvents={dir === 'in' ? 'auto' : 'none'} style={StyleSheet.absoluteFill}>
       <Animated.View testID="hero-flight" style={[styles.zoom, style]}>
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: pool, opacity: isDark ? 0.35 : 0.3 }]} />
+        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: pool }, wash]} />
+        {flight.render ? (
+          <Animated.View style={[styles.face, { width: tile.width, height: tile.height }, faceStyle]}>
+            {flight.render()}
+          </Animated.View>
+        ) : null}
       </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  face: { position: 'absolute', left: 0, top: 0 },
   hidden: { opacity: 0 },
   card: { position: 'absolute', left: 0, top: 0, transformOrigin: 'left top', overflow: 'hidden' },
   zoom: { position: 'absolute', overflow: 'hidden', backgroundColor: colors.background },
