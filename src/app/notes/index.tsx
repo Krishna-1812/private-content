@@ -3,8 +3,8 @@ import { ListChecks, NotebookPen, PenLine } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { LivingItem, Swap } from '@/components/motion/Living';
 import { useHeroReturn } from '@/components/motion/Hero';
 import { NoteCard } from '@/components/notes/NoteCard';
 import { Button, ChoiceChip, EmptyState, FadeIn, IconButton, Screen, SearchBar, Text } from '@/components/ui';
@@ -122,22 +122,19 @@ export default function NotesScreen() {
             </FadeIn>
           )}
           {visible.length === 0 ? (
-            <Text variant="callout" tone="muted" align="center">
-              {t('search.empty', { query: query || `#${tag}` })}
-            </Text>
+            <Swap key="none">
+              <Text variant="callout" tone="muted" align="center">
+                {t('search.empty', { query: query || `#${tag}` })}
+              </Text>
+            </Swap>
           ) : (
             <View style={styles.board}>
               {[left, right].map((col, ci) => (
                 <View key={ci} style={styles.col}>
                   {col.map((n, i) => (
-                    <Animated.View
-                      key={n.id}
-                      entering={FadeInDown.delay(60 + (i * 2 + ci) * 45)
-                        .springify()
-                        .damping(18)}
-                    >
+                    <LivingItem key={n.id} index={i * 2 + ci}>
                       <NoteCard note={n} onPress={() => open(n)} />
-                    </Animated.View>
+                    </LivingItem>
                   ))}
                 </View>
               ))}

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { LivingItem } from '@/components/motion/Living';
 import { useHeroReturn } from '@/components/motion/Hero';
 import { BankCard } from '@/components/bank/BankCard';
 import { Button, FadeIn, IconButton, PressableScale, Screen, Text } from '@/components/ui';
@@ -79,13 +80,7 @@ export default function BankScreen() {
       ) : (
         <View style={styles.list}>
           {banks.map((b, i) => (
-            <Animated.View
-              key={b.id}
-              entering={FadeInDown.delay(80 + i * 70)
-                .springify()
-                .damping(18)}
-              style={styles.center}
-            >
+            <LivingItem key={b.id} index={i} style={styles.center}>
               <PressableScale
                 onPress={() => router.push({ pathname: '/bank/[id]', params: { id: b.id } })}
                 scaleTo={0.97}
@@ -93,7 +88,7 @@ export default function BankScreen() {
               >
                 <BankCard data={b.data} width={cardW} />
               </PressableScale>
-            </Animated.View>
+            </LivingItem>
           ))}
         </View>
       )}

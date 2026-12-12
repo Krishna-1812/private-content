@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { glide, leave } from '@/components/motion/Living';
 import { useHeroSource } from '@/components/motion/Hero';
 import { PressableScale } from '@/components/ui';
 import { NETWORKS, lastFour } from '@/features/cards/cardNumber';
@@ -45,6 +46,8 @@ function StackCard({ card, index, width, top }: { card: CardItem; index: number;
       entering={FadeInDown.delay(80 + index * 70)
         .springify()
         .damping(18)}
+      exiting={leave}
+      layout={glide}
       style={[{ position: 'absolute', top, left: 0 }, hiddenStyle]}
     >
       <PressableScale

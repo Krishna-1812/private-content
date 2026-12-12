@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { LivingItem, Swap } from '@/components/motion/Living';
 import { useHeroReturn } from '@/components/motion/Hero';
 import { ProgressRing } from '@/components/photos/ProgressRing';
 import { SecretBadge } from '@/components/passwords/SecretBadge';
@@ -222,17 +223,20 @@ export default function PasswordsScreen() {
 
           <FadeIn index={4} style={styles.list}>
             {visible.length === 0 ? (
-              <Text variant="callout" tone="muted" align="center">
-                {t('passwords.noResults', { query })}
-              </Text>
+              <Swap key="none">
+                <Text variant="callout" tone="muted" align="center">
+                  {t('passwords.noResults', { query })}
+                </Text>
+              </Swap>
             ) : (
-              visible.map((s) => (
-                <Row
-                  key={s.id}
-                  s={s}
-                  flagged={flagged.has(s.id)}
-                  onPress={() => router.push({ pathname: '/passwords/[id]', params: { id: s.id } })}
-                />
+              visible.map((s, i) => (
+                <LivingItem key={s.id} index={i}>
+                  <Row
+                    s={s}
+                    flagged={flagged.has(s.id)}
+                    onPress={() => router.push({ pathname: '/passwords/[id]', params: { id: s.id } })}
+                  />
+                </LivingItem>
               ))
             )}
           </FadeIn>

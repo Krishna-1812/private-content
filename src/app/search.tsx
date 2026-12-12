@@ -6,6 +6,7 @@ import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LivingItem } from '@/components/motion/Living';
 import { AiMark } from '@/components/ai/AiMark';
 import { EntryIcon } from '@/components/search/EntryIcon';
 import { useSessionAi } from '@/features/ai/account';
@@ -149,8 +150,10 @@ export default function SearchScreen() {
                   {t(`search.sections.${section}`)} · {list.length}
                 </Text>
                 <View style={styles.list}>
-                  {list.map((e) => (
-                    <Row key={e.id} e={e} onPress={() => open(e)} />
+                  {list.map((e, i) => (
+                    <LivingItem key={e.id} index={i}>
+                      <Row e={e} onPress={() => open(e)} />
+                    </LivingItem>
                   ))}
                 </View>
               </Animated.View>

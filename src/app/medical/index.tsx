@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { LivingItem } from '@/components/motion/Living';
 import { useHeroReturn } from '@/components/motion/Hero';
 import { ContactRow } from '@/components/medical/ContactRow';
 import { MedicalCard } from '@/components/medical/MedicalCard';
@@ -113,12 +114,13 @@ export default function MedicalScreen() {
               onAction={() => router.push('/medical/contact')}
             />
             <View style={styles.list}>
-              {contacts.map((c) => (
-                <ContactRow
-                  key={c.id}
-                  contact={c}
-                  onPress={() => router.push({ pathname: '/medical/contact', params: { id: c.id } })}
-                />
+              {contacts.map((c, i) => (
+                <LivingItem key={c.id} index={i}>
+                  <ContactRow
+                    contact={c}
+                    onPress={() => router.push({ pathname: '/medical/contact', params: { id: c.id } })}
+                  />
+                </LivingItem>
               ))}
               {contacts.length === 0 && (
                 <Button

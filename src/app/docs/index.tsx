@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { LivingItem, Swap } from '@/components/motion/Living';
 import { useHeroReturn } from '@/components/motion/Hero';
 import { DocHero } from '@/components/docs/DocHero';
 import { DocRow } from '@/components/docs/DocRow';
@@ -215,9 +216,11 @@ export default function DocsScreen() {
           )}
 
           {q && visible.length === 0 ? (
-            <Text variant="callout" tone="muted" align="center" style={styles.none}>
-              {t('docs.noResults', { query })}
-            </Text>
+            <Swap key="none">
+              <Text variant="callout" tone="muted" align="center" style={styles.none}>
+                {t('docs.noResults', { query })}
+              </Text>
+            </Swap>
           ) : (
             DOC_GROUPS.map((g, gi) => {
               const inGroup = visible.filter((d) => getTemplate(d.data.template).group === g);
@@ -228,13 +231,14 @@ export default function DocsScreen() {
                     {t(`docs.groups.${g}`)}
                   </Text>
                   <View style={styles.list}>
-                    {inGroup.map((d) => (
-                      <DocRow
-                        key={d.id}
-                        doc={d}
-                        onPress={() => open(d.id)}
-                        onShare={() => router.push({ pathname: '/share', params: { id: d.id } })}
-                      />
+                    {inGroup.map((d, i) => (
+                      <LivingItem key={d.id} index={i}>
+                        <DocRow
+                          doc={d}
+                          onPress={() => open(d.id)}
+                          onShare={() => router.push({ pathname: '/share', params: { id: d.id } })}
+                        />
+                      </LivingItem>
                     ))}
                   </View>
                 </FadeIn>

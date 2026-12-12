@@ -13,6 +13,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { LivingItem } from '@/components/motion/Living';
 import { haptics } from '@/lib/haptics';
 import { BrandMark } from '@/components/brand/BrandLogo';
 import { Bento } from '@/components/home/Bento';
@@ -259,27 +260,28 @@ export default function HomeScreen() {
           />
           <GlassCard padding={0} style={styles.listCard}>
             {recents.map((e, i) => (
-              <PressableScale
-                key={e.id}
-                onPress={() => {
-                  useRecents.getState().record(e.id);
-                  router.push(e.href as never);
-                }}
-                scaleTo={0.98}
-                accessibilityLabel={e.title}
-                style={[styles.listRow, i > 0 && styles.rowDivider]}
-              >
-                <EntryIcon entry={e} size={38} />
-                <View style={styles.flex}>
-                  <Text variant="bodyStrong" numberOfLines={1}>
-                    {e.title}
-                  </Text>
-                  <Text variant="caption" tone="muted" numberOfLines={1}>
-                    {e.subtitle}
-                  </Text>
-                </View>
-                <ChevronRight size={18} color={colors.textFaint} strokeWidth={2.2} />
-              </PressableScale>
+              <LivingItem key={e.id} index={i}>
+                <PressableScale
+                  onPress={() => {
+                    useRecents.getState().record(e.id);
+                    router.push(e.href as never);
+                  }}
+                  scaleTo={0.98}
+                  accessibilityLabel={e.title}
+                  style={[styles.listRow, i > 0 && styles.rowDivider]}
+                >
+                  <EntryIcon entry={e} size={38} />
+                  <View style={styles.flex}>
+                    <Text variant="bodyStrong" numberOfLines={1}>
+                      {e.title}
+                    </Text>
+                    <Text variant="caption" tone="muted" numberOfLines={1}>
+                      {e.subtitle}
+                    </Text>
+                  </View>
+                  <ChevronRight size={18} color={colors.textFaint} strokeWidth={2.2} />
+                </PressableScale>
+              </LivingItem>
             ))}
           </GlassCard>
         </FadeIn>
