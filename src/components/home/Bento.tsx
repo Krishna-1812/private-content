@@ -17,6 +17,7 @@ import Animated, {
 
 import { CardArt } from '@/components/advisor/CardArt';
 import { CARD_THEMES, isCardTheme } from '@/components/cards/cardThemes';
+import { useHeroSource } from '@/components/motion/Hero';
 import { ClearGlass } from '@/components/glass/ClearGlass';
 import { AnimatedNumber, PressableScale, Text } from '@/components/ui';
 import { isBankItem, type BankItem } from '@/features/bank/model';
@@ -93,10 +94,13 @@ function Tile({
   const Icon: LucideIcon = def.icon;
   const title = t(`categories.${id}.short`);
   const tint = tints[id as keyof typeof tints];
+  // The tile grows into its section's page, and the page shrinks back into it.
+  const { attach, launch, hiddenStyle } = useHeroSource(`tile-${id}`, { kind: 'zoom', radius: radii.xl, world: id });
 
   return (
     <Animated.View
-      style={{ height }}
+      ref={attach}
+      style={[{ height }, hiddenStyle]}
       entering={
         reduceMotion
           ? undefined
@@ -107,7 +111,7 @@ function Tile({
       }
     >
       <PressableScale
-        onPress={() => open(id)}
+        onPress={() => launch(() => open(id))}
         scaleTo={0.95}
         haptic="tap"
         accessibilityRole="button"

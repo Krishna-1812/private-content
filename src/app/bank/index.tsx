@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { useHeroReturn } from '@/components/motion/Hero';
 import { BankCard } from '@/components/bank/BankCard';
 import { Button, FadeIn, IconButton, PressableScale, Screen, Text } from '@/components/ui';
 import { bankTitle, emptyBank, selectBanks } from '@/features/bank/model';
@@ -13,6 +14,8 @@ import { layout, spacing } from '@/theme';
 
 export default function BankScreen() {
   const { t } = useTranslation();
+  // Opened from its Home tile: going back shrinks this page into the tile.
+  useHeroReturn('tile-bank');
   const { width } = useWindowDimensions();
   const items = useItems((s) => s.items);
   const status = useItems((s) => s.status);

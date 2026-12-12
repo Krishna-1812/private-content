@@ -7,6 +7,7 @@ import { useRecordRecent } from '@/features/vault/useRecordRecent';
 import { Linking, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { HeroTarget } from '@/components/motion/Hero';
 import { FlipCard } from '@/components/cards/FlipCard';
 import { PaymentCardArt, PaymentCardBack } from '@/components/cards/PaymentCardArt';
 import { cardArtFor } from '@/features/cards/cardArt';
@@ -129,7 +130,7 @@ export default function CardDetail() {
           </View>
         </FadeIn>
 
-        <FadeIn index={1} style={styles.cardWrap}>
+        <HeroTarget id={item.id} style={styles.cardWrap}>
           <FlipCard
             width={cardWidth}
             flipped={flipped}
@@ -173,7 +174,7 @@ export default function CardDetail() {
             </Text>
             <Hand size={13} color={colors.textMuted} strokeWidth={2.2} />
           </View>
-        </FadeIn>
+        </HeroTarget>
 
         <FadeIn index={2} style={styles.actions}>
           <Button

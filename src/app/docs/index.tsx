@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { useHeroReturn } from '@/components/motion/Hero';
 import { DocHero } from '@/components/docs/DocHero';
 import { DocRow } from '@/components/docs/DocRow';
 import { TemplateBadge } from '@/components/docs/TemplateBadge';
@@ -119,6 +120,8 @@ function EmptyDocs({ width }: { width: number }) {
 
 export default function DocsScreen() {
   const { t } = useTranslation();
+  // Opened from its Home tile: going back shrinks this page into the tile.
+  useHeroReturn('tile-ids');
   const cloudOn = !!useSessionCloud();
   const { width } = useWindowDimensions();
   const inner = Math.min(width, layout.maxContentWidth) - spacing.gutter * 2;

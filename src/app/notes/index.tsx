@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { useHeroReturn } from '@/components/motion/Hero';
 import { NoteCard } from '@/components/notes/NoteCard';
 import { Button, ChoiceChip, EmptyState, FadeIn, IconButton, Screen, SearchBar, Text } from '@/components/ui';
 import { allTags, notePreview, selectNotes, type NoteItem } from '@/features/notes/model';
@@ -35,6 +36,8 @@ function columns(notes: NoteItem[]): [NoteItem[], NoteItem[]] {
 
 export default function NotesScreen() {
   const { t } = useTranslation();
+  // Opened from its Home tile: going back shrinks this page into the tile.
+  useHeroReturn('tile-notes');
   const items = useItems((s) => s.items);
   const status = useItems((s) => s.status);
   const notes = useMemo(() => selectNotes(items), [items]);

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { useHeroReturn } from '@/components/motion/Hero';
 import { ProgressRing } from '@/components/photos/ProgressRing';
 import { SecretBadge } from '@/components/passwords/SecretBadge';
 import {
@@ -71,6 +72,8 @@ function Row({ s, flagged, onPress }: { s: SecretItem; flagged: boolean; onPress
 
 export default function PasswordsScreen() {
   const { t } = useTranslation();
+  // Opened from its Home tile: going back shrinks this page into the tile.
+  useHeroReturn('tile-passwords');
   const items = useItems((s) => s.items);
   const status = useItems((s) => s.status);
   const secrets = useMemo(() => selectSecrets(items), [items]);

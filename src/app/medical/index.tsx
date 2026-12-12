@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { useHeroReturn } from '@/components/motion/Hero';
 import { ContactRow } from '@/components/medical/ContactRow';
 import { MedicalCard } from '@/components/medical/MedicalCard';
 import {
@@ -25,6 +26,8 @@ import { MedKitArt } from '@/components/illustrations';
 
 export default function MedicalScreen() {
   const { t } = useTranslation();
+  // Opened from its Home tile: going back shrinks this page into the tile.
+  useHeroReturn('tile-medical');
   const { width } = useWindowDimensions();
   const items = useItems((s) => s.items);
   const status = useItems((s) => s.status);

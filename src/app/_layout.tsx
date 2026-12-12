@@ -24,6 +24,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { GlassBackdrop } from '@/components/glass/backdrop';
 import { trackScreen } from '@/features/analytics/track';
+import { HeroLayer } from '@/components/motion/Hero';
 import { ThemeWatcher } from '@/features/appearance/ThemeWatcher';
 import { OverlayHost } from '@/components/glass/GlassModal';
 import { GlassLightProvider } from '@/components/glass/light';
@@ -32,10 +33,12 @@ import { ToastHost } from '@/components/ui/Toast';
 import { SecurityGate } from '@/features/security/SecurityGate';
 import { useSession } from '@/features/security/session';
 import { bootstrapVaultData } from '@/features/vault/bootstrap';
+import { settleAnimations } from '@/lib/settleAnimations';
 import { colors, isDark } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 bootstrapVaultData();
+settleAnimations();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -118,7 +121,7 @@ export default function RootLayout() {
                 }}
               />
               <Stack.Screen name="category/[id]" />
-              <Stack.Screen name="cards/[id]" />
+              <Stack.Screen name="cards/[id]" options={{ animation: 'fade' }} />
               <Stack.Screen
                 name="cards/edit"
                 options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
@@ -173,7 +176,7 @@ export default function RootLayout() {
                 }}
               />
               <Stack.Screen name="photos/storage" />
-              <Stack.Screen name="passwords/index" />
+              <Stack.Screen name="passwords/index" options={{ animation: 'fade' }} />
               <Stack.Screen name="passwords/[id]" />
               <Stack.Screen
                 name="passwords/new"
@@ -185,7 +188,7 @@ export default function RootLayout() {
               />
               <Stack.Screen name="passwords/generator" />
               <Stack.Screen name="passwords/insights" />
-              <Stack.Screen name="bank/index" />
+              <Stack.Screen name="bank/index" options={{ animation: 'fade' }} />
               <Stack.Screen name="bank/[id]" />
               <Stack.Screen
                 name="bank/edit"
@@ -194,7 +197,7 @@ export default function RootLayout() {
               <Stack.Screen name="bank/share" />
               <Stack.Screen name="share" />
               <Stack.Screen name="search" options={{ animation: 'fade' }} />
-              <Stack.Screen name="notes/index" />
+              <Stack.Screen name="notes/index" options={{ animation: 'fade' }} />
               <Stack.Screen
                 name="notes/edit"
                 options={{
@@ -203,7 +206,7 @@ export default function RootLayout() {
                   gestureEnabled: false,
                 }}
               />
-              <Stack.Screen name="medical/index" />
+              <Stack.Screen name="medical/index" options={{ animation: 'fade' }} />
               <Stack.Screen name="medical/[id]" />
               <Stack.Screen
                 name="medical/edit"
@@ -221,7 +224,7 @@ export default function RootLayout() {
                   contentStyle: { backgroundColor: '#9E3F38' },
                 }}
               />
-              <Stack.Screen name="docs/index" />
+              <Stack.Screen name="docs/index" options={{ animation: 'fade' }} />
               <Stack.Screen name="docs/[id]" />
               <Stack.Screen
                 name="docs/new"
@@ -270,6 +273,7 @@ export default function RootLayout() {
             </Stack.Protected>
           </Stack>
         </BlurTargetView>
+        <HeroLayer />
         <GlassBackdrop target={appBackdrop}>
           <OverlayHost />
           <ToastHost />
