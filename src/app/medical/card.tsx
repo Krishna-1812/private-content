@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Phone, X } from 'lucide-react-native';
 import { useMemo } from 'react';
@@ -7,7 +7,7 @@ import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PressableScale, Text } from '@/components/ui';
-import { ageFrom, isMedicalItem, selectContacts, telUri } from '@/features/medical/model';
+import { ageFrom, isMedicalItem, selectContacts, selectMedical, telUri } from '@/features/medical/model';
 import { findItem, useItems } from '@/features/vault/items';
 import { useShowMode } from '@/lib/useShowMode';
 import { fonts, spacing } from '@/theme';
@@ -21,10 +21,11 @@ export default function EmergencyCard() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const items = useItems((s) => s.items);
   const it = findItem(items, id);
-  const m = it && isMedicalItem(it) ? it : undefined;
+  // A missing or deleted ID falls back to the first Medical ID, so the card never opens blank.
+  const m = it && isMedicalItem(it) ? it : selectMedical(items)[0];
   const contacts = useMemo(() => selectContacts(items).slice(0, 3), [items]);
   useShowMode('hush-emergency');
-  if (!m) return null;
+  if (!m) return <Redirect href="/medical" />;
   const d = m.data;
   const age = ageFrom(d.dob);
 

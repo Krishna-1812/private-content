@@ -2,6 +2,7 @@ import { createPrivateKey, createPublicKey, generateKeyPairSync } from 'node:cry
 
 import type { AccountKeyring } from './accountKeys.ts';
 import type { Sql } from './db.ts';
+import { HttpError } from './http.ts';
 
 /**
  * The admin key (X25519): every friend's vault key is sealed to its public
@@ -16,7 +17,11 @@ const PKCS8_X25519 = Buffer.from('302e020100300506032b656e04220420', 'hex');
 
 /** The public key for a raw 32-byte X25519 private key. */
 export function x25519Public(privateKey: Buffer): Buffer {
-  const key = createPrivateKey({ key: Buffer.concat([PKCS8_X25519, privateKey]), format: 'der', type: 'pkcs8' });
+  const key = createPrivateKey({
+    key: Buffer.concat([PKCS8_X25519, privateKey]),
+    format: 'der',
+    type: 'pkcs8',
+  });
   return Buffer.from(createPublicKey(key).export({ format: 'jwk' }).x!, 'base64url');
 }
 
@@ -63,5 +68,11 @@ export async function replaceAdminKey(sql: Sql, keyring: AccountKeyring): Promis
 
 export async function adminPrivateKey(sql: Sql, keyring: AccountKeyring): Promise<Buffer | null> {
   const [row] = await sql`SELECT sealed_private_key FROM admin WHERE id = 1`;
-  return row?.sealed_private_key ? keyring.open(Buffer.from(row.sealed_private_key)) : null;
+  if (!row?.sealed_private_key) return null;
+  try {
+    return keyring.open(Buffer.from(row.sealed_private_key));
+  } catch {
+    // Sealed with a different ACCOUNT_KEY_SECRET: say so instead of a bare crypto error.
+    throw new HttpError(500, 'The admin key can’t be read. Check that ACCOUNT_KEY_SECRET hasn’t changed.');
+  }
 }

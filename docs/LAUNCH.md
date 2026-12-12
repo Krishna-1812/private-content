@@ -48,7 +48,7 @@ In App Store Connect → your app → the version page:
 2. Upload screenshots from `docs/store/ios-6.9/` (01–08).
 3. **Privacy Policy URL** and **Support URL**.
 4. **App Privacy** → *Data Not Collected*.
-5. **App Review Information** → paste the review notes from LISTING.md. No demo account is needed (there are no accounts).
+5. **App Review Information** → paste the review notes from LISTING.md. Sign-in is with Google, so give the reviewer a test Google account in the review notes.
 6. Age rating 4+, price Free, then **Add for Review** → **Submit**.
 
 Review usually takes 1–3 days. The review notes explain the opt-in disguise icons, decoy vault and intruder selfie up front. If a reviewer objects to anything (most likely the look-alike icons), it can be changed or removed and resubmitted.

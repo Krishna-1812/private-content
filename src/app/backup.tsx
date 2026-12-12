@@ -155,9 +155,11 @@ export default function BackupScreen() {
           fullWidth
           onPress={() => void run()}
         />
-        <Text variant="caption" tone="muted" align="center">
-          {decoyMode ? t('backup.oldKitNote') : `${t('backup.notIncluded')} ${t('backup.oldKitNote')}`}
-        </Text>
+        {!decoyMode && (
+          <Text variant="caption" tone="muted" align="center">
+            {t('backup.notIncluded')}
+          </Text>
+        )}
       </FadeIn>
 
       {!decoyMode && (

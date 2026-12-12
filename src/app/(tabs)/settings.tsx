@@ -87,7 +87,11 @@ export default function SettingsScreen() {
           icon={WifiOff}
           gradient="bank"
           title={t('settings.network')}
-          value={prefs.breachCheck ? t('settings.networkOn') : t('settings.networkValue')}
+          value={
+            (cloudOn && !decoyMode) || aiOn || prefs.breachCheck
+              ? t('settings.networkOn')
+              : t('settings.networkValue')
+          }
           onPress={() => router.push('/security/online')}
           last
         />

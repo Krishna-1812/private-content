@@ -12,9 +12,9 @@ The app is called **My Wallet** everywhere: on the stores, under the icon and in
 | Age rating | 4+ (no objectionable content) | |
 | Price | Free | |
 
-**Promotional text** (154 / 170)
+**Promotional text** (165 / 170)
 
-> Cards, IDs, passwords, bank details, notes, medical info and private photos — encrypted on your phone, opened with Face ID. No account. No tracking. Ever.
+> Cards, IDs, passwords, bank details, notes, medical info and private photos — encrypted on your phone, opened with Face ID, backed up encrypted. No ads. No trackers.
 
 **Keywords** (97 / 100)
 
@@ -75,10 +75,10 @@ ENCRYPTED BACKUP
 
 PRIVATE BY DESIGN
 • AES-256 encryption with keys protected by your phone's secure hardware
-• No account, no servers, no analytics, no ads, no tracking
-• Works completely offline
+• Encrypted on your phone before it's saved or backed up
+• No ads, no third-party trackers
 
-Made with care. No ads. No trackers. Ever.
+Made with care. No ads. No third-party trackers.
 ```
 
 **URLs** (you host these)
@@ -95,7 +95,7 @@ In order: Home (the Bento), Cards, Private Photos, Password health, Security Cen
 **Notes for App Review** (paste into "App Review Information → Notes")
 
 ```
-My Wallet is an offline, encrypted personal vault. On first launch the reviewer signs in with Google and creates a 6-digit PIN. The Google account is how a forgotten PIN is recovered and how the vault is restored on a new phone.
+My Wallet is an encrypted personal vault. On first launch the reviewer signs in with Google and creates a 6-digit PIN. The Google account is how a forgotten PIN is recovered and how the vault is restored on a new phone.
 
 Optional privacy features, all off by default and clearly explained in Settings → Security Center:
 • Alternate app icons (Calculator, Notes, Weather) let people keep the vault discreet on their home screen. They only change the icon; the app's name and behaviour stay the same.
@@ -110,7 +110,7 @@ Camera access is used for card/document scanning, the private camera and the opt
 | Field | Text | Limit |
 |---|---|---|
 | App name | My Wallet | 9 / 30 |
-| Short description | Cards, IDs, passwords & private photos — encrypted, offline, yours. | 67 / 80 |
+| Short description | Cards, IDs, passwords & private photos — encrypted and yours. | 60 / 80 |
 | Full description | Same as the App Store description above | 4000 |
 | Category | Productivity | |
 | Content rating | Everyone (complete the IARC questionnaire: no violence, no user-generated sharing, no location) | |

@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Check, EyeOff, Lock, LockKeyhole, ShieldBan, ShieldCheck, Smartphone } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { BiometricHero } from '@/components/security/BiometricHero';
 import { Button, FadeIn, GlassCard, ListRow, Screen, Switch, Text } from '@/components/ui';
@@ -120,12 +120,15 @@ export default function SecuritySettings() {
       </Group>
 
       <Group title={t('security.protections')} index={4}>
-        <ListRow
-          icon={ShieldBan}
-          gradient="mint"
-          title={t('security.protectScreenshots')}
-          right={<Check size={18} color={colors.positive} strokeWidth={2.6} />}
-        />
+        {/* Screenshots can only be blocked by the native apps, not in a browser. */}
+        {Platform.OS !== 'web' && (
+          <ListRow
+            icon={ShieldBan}
+            gradient="mint"
+            title={t('security.protectScreenshots')}
+            right={<Check size={18} color={colors.positive} strokeWidth={2.6} />}
+          />
+        )}
         <ListRow
           icon={EyeOff}
           gradient="photos"
