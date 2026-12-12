@@ -81,6 +81,9 @@ function measure(ref: React.RefObject<ViewRef | null>): Promise<Rect | null> {
   });
 }
 
+/** True while a card or tile is in the air (the page it opens is already moving). */
+export const heroInFlight = () => useHeroStore.getState().flight !== null;
+
 const isHidden = (id: string) => (s: HeroState) => s.flight?.id === id;
 
 /**

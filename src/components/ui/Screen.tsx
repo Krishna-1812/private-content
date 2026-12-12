@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   Extrapolation,
+  FadeInRight,
   interpolate,
   useAnimatedScrollHandler,
   useAnimatedStyle,
@@ -10,7 +11,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { heroInFlight } from '@/components/motion/Hero';
 import { layout, spacing, type World } from '@/theme';
+import { springs } from '@/theme/motion';
 
 import { AuroraBackground } from './AuroraBackground';
 import { BAR_ROW, CollapsingBar } from './CollapsingBar';
@@ -111,11 +114,16 @@ export function Screen({
       </FadeIn>
     ) : null;
 
+  // On phones the stack slides pages in. The web stack just swaps them, so a
+  // pushed page there drifts in from the right instead (unless a card or tile
+  // is already flying it open).
+  const [enter] = useState(() => (Platform.OS === 'web' && back && !heroInFlight() ? pageIn : undefined));
+
   const body = (
-    <View style={[styles.content, contentStyle]}>
+    <Animated.View entering={enter} style={[styles.content, contentStyle]}>
       {header}
       {children}
-    </View>
+    </Animated.View>
   );
 
   return (
@@ -139,6 +147,8 @@ export function Screen({
     </View>
   );
 }
+
+const pageIn = FadeInRight.springify(springs.fluid.duration).dampingRatio(springs.fluid.dampingRatio);
 
 const styles = StyleSheet.create({
   root: { flex: 1 },

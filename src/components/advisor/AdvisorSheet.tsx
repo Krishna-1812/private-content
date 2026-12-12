@@ -1,10 +1,25 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GlassModal, MorphPanel, useMorphPresence } from '@/components/glass';
+import {
+  dragFade,
+  GlassModal,
+  MorphPanel,
+  SheetGrip,
+  useMorphPresence,
+  useSheetDrag,
+} from '@/components/glass';
 import { haptics } from '@/lib/haptics';
 import { colors, layout, radii, spacing } from '@/theme';
 
@@ -28,7 +43,8 @@ export function AdvisorSheet({
   const side = Math.max(spacing.sm, (width - layout.maxContentWidth) / 2);
   const progress = useSharedValue(0);
   const { mounted, anchor, onClosed } = useMorphPresence(visible);
-  const backdrop = useAnimatedStyle(() => ({ opacity: Math.min(1, progress.value) }));
+  const { drag, gesture } = useSheetDrag(visible, onClose);
+  const backdrop = useAnimatedStyle(() => ({ opacity: Math.min(1, progress.value) * dragFade(drag) }));
 
   return (
     <GlassModal visible={mounted} onRequestClose={onClose}>
@@ -51,6 +67,7 @@ export function AdvisorSheet({
             variant="thick"
             radius={radii.xxl + 4}
             onClosed={onClosed}
+            drag={drag}
             style={[
               styles.sheet,
               {
@@ -61,8 +78,9 @@ export function AdvisorSheet({
               },
             ]}
           >
-            <View style={styles.grabber} />
-            {header ? <View style={styles.header}>{header}</View> : null}
+            <SheetGrip gesture={gesture}>
+              {header ? <View style={styles.header}>{header}</View> : null}
+            </SheetGrip>
             <ScrollView
               style={styles.list}
               contentContainerStyle={styles.content}
@@ -84,14 +102,6 @@ const styles = StyleSheet.create({
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.overlay },
   sheet: { position: 'absolute', paddingTop: spacing.sm },
   list: { flexGrow: 0 },
-  grabber: {
-    alignSelf: 'center',
-    width: 40,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: colors.hairlineStrong,
-    marginBottom: spacing.md,
-  },
   header: { paddingHorizontal: spacing.gutter, paddingBottom: spacing.md },
   content: { paddingHorizontal: spacing.gutter, paddingBottom: spacing.xl, gap: spacing.lg },
   footer: { paddingHorizontal: spacing.gutter, paddingTop: spacing.sm, paddingBottom: spacing.md },

@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { glassFace } from '@/components/glass/ClearGlass';
 import type { HapticName } from '@/lib/haptics';
@@ -60,18 +61,19 @@ export function Button({
         style,
       ]}
     >
-      <View style={styles.content}>
-        {loading ? (
-          <ActivityIndicator color={textColor} />
-        ) : (
-          <>
-            {Icon && <Icon size={size === 'lg' ? 20 : 18} color={textColor} strokeWidth={2.2} />}
-            <Text variant={size === 'lg' ? 'bodyStrong' : 'label'} color={textColor}>
-              {label}
-            </Text>
-          </>
-        )}
+      {/* The label keeps its place while loading, so the button never jumps
+          in size; the spinner cross-fades in over it. */}
+      <View style={[styles.content, loading && styles.hidden]}>
+        {Icon && <Icon size={size === 'lg' ? 20 : 18} color={textColor} strokeWidth={2.2} />}
+        <Text variant={size === 'lg' ? 'bodyStrong' : 'label'} color={textColor}>
+          {label}
+        </Text>
       </View>
+      {loading ? (
+        <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(140)} style={styles.spinner}>
+          <ActivityIndicator color={textColor} />
+        </Animated.View>
+      ) : null}
     </PressableScale>
   );
 }
@@ -82,6 +84,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xxl,
     justifyContent: 'center',
   },
+  hidden: { opacity: 0 },
+  spinner: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   content: {
     flexDirection: 'row',
     alignItems: 'center',

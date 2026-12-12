@@ -34,6 +34,8 @@ export interface MorphPanelProps {
   tint?: string;
   /** Final size and padding of the panel. */
   style?: StyleProp<ViewStyle>;
+  /** How far the panel has been pulled down (see useSheetDrag). */
+  drag?: SharedValue<number>;
   children: ReactNode;
 }
 
@@ -52,6 +54,7 @@ export function MorphPanel({
   variant = 'regular',
   tint,
   style,
+  drag,
   children,
 }: MorphPanelProps) {
   const ref = useRef<ComponentRef<typeof View>>(null);
@@ -125,7 +128,13 @@ export function MorphPanel({
   // Overshoot past 1 becomes a gentle swell of the whole panel.
   const swell = useAnimatedStyle(() => {
     const over = Math.max(0, progress.value - 1);
-    return { transform: [{ scaleX: 1 + over * 0.5 }, { scaleY: 1 + over * 0.35 }] };
+    return {
+      transform: [
+        { translateY: drag ? drag.get() : 0 },
+        { scaleX: 1 + over * 0.5 },
+        { scaleY: 1 + over * 0.35 },
+      ],
+    };
   });
   const content = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0.45, 0.9], [0, 1], 'clamp'),

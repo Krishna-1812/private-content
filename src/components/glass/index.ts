@@ -5,6 +5,7 @@ export { ClearGlass, GLASS_DROP, GLASS_RIMS, glassFace, type ClearGlassVariant }
 export { GlassRim } from './GlassRim';
 export { GlassModal, OverlayHost } from './GlassModal';
 export { MorphPanel } from './MorphPanel';
+export { dragFade, SheetGrip, useSheetDrag } from './SheetGrip';
 export { useMorphPresence } from './useMorphPresence';
 export { GLASS_SHADOW, LiquidGlass, type LiquidGlassProps } from './LiquidGlass';
 export { hasNativeGlass } from './native';

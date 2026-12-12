@@ -7,7 +7,14 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { haptics } from '@/lib/haptics';
-import { GlassModal, MorphPanel, useMorphPresence } from '@/components/glass';
+import {
+  dragFade,
+  GlassModal,
+  MorphPanel,
+  SheetGrip,
+  useMorphPresence,
+  useSheetDrag,
+} from '@/components/glass';
 import { Button, PressableScale, Text, TextField, Tint } from '@/components/ui';
 import {
   ALBUM_NAME_MAX,
@@ -76,13 +83,14 @@ export function AlbumPickerSheet({
 
   const progress = useSharedValue(0);
   const { mounted, anchor, onClosed } = useMorphPresence(visible);
-  const backdrop = useAnimatedStyle(() => ({ opacity: Math.min(1, progress.value) }));
 
   const close = () => {
     setCreating(false);
     setName('');
     onClose();
   };
+  const { drag, gesture } = useSheetDrag(visible, close);
+  const backdrop = useAnimatedStyle(() => ({ opacity: Math.min(1, progress.value) * dragFade(drag) }));
 
   return (
     <GlassModal visible={mounted} onRequestClose={close}>
@@ -105,12 +113,14 @@ export function AlbumPickerSheet({
             variant="thick"
             radius={radii.xxl + 4}
             onClosed={onClosed}
+            drag={drag}
             style={[styles.sheet, { bottom: Math.max(insets.bottom, spacing.sm) }]}
           >
-            <View style={styles.grabber} />
-            <Text variant="headline" style={styles.title}>
-              {mode === 'move' ? t('photos.pickAlbum.moveTitle') : t('photos.pickAlbum.addTitle')}
-            </Text>
+            <SheetGrip gesture={gesture}>
+              <Text variant="headline" style={styles.title}>
+                {mode === 'move' ? t('photos.pickAlbum.moveTitle') : t('photos.pickAlbum.addTitle')}
+              </Text>
+            </SheetGrip>
             <ScrollView
               style={styles.list}
               contentContainerStyle={styles.listContent}
@@ -211,13 +221,6 @@ const styles = StyleSheet.create({
     maxHeight: '75%',
     paddingTop: spacing.sm,
     paddingBottom: spacing.md,
-  },
-  grabber: {
-    alignSelf: 'center',
-    width: 40,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: colors.hairlineStrong,
   },
   title: { textAlign: 'center', marginVertical: spacing.md },
   list: { flexGrow: 0 },

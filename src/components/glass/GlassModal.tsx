@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, type ReactNode } from 'react';
 import { BackHandler, Modal, Platform, StyleSheet, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { create } from 'zustand';
 
 const useOverlays = create<{ layers: { id: string; node: ReactNode }[] }>(() => ({ layers: [] }));
@@ -31,7 +32,8 @@ export function GlassModal({
         onRequestClose={onRequestClose}
         statusBarTranslucent
       >
-        {children}
+        {/* A Modal is its own root: sheets inside need gestures of their own. */}
+        <GestureHandlerRootView style={styles.fill}>{children}</GestureHandlerRootView>
       </Modal>
     );
   }
@@ -90,3 +92,5 @@ export function OverlayHost() {
     </>
   );
 }
+
+const styles = StyleSheet.create({ fill: { flex: 1 } });

@@ -19,8 +19,18 @@ const FILL: Record<ClearGlassVariant, number> = isDark
 
 /** Where nothing behind can be blurred (older Android), the frost is denser so text stays readable. */
 const FILL_OPAQUE: Record<ClearGlassVariant, string> = isDark
-  ? { clear: 'rgba(40,38,34,0.9)', regular: 'rgba(40,38,34,0.92)', strong: 'rgba(46,44,40,0.95)', subtle: 'rgba(36,34,30,0.9)' }
-  : { clear: 'rgba(250,249,245,0.82)', regular: 'rgba(250,249,245,0.86)', strong: 'rgba(252,251,248,0.92)', subtle: 'rgba(250,249,245,0.78)' };
+  ? {
+      clear: 'rgba(40,38,34,0.9)',
+      regular: 'rgba(40,38,34,0.92)',
+      strong: 'rgba(46,44,40,0.95)',
+      subtle: 'rgba(36,34,30,0.9)',
+    }
+  : {
+      clear: 'rgba(250,249,245,0.82)',
+      regular: 'rgba(250,249,245,0.86)',
+      strong: 'rgba(252,251,248,0.92)',
+      subtle: 'rgba(250,249,245,0.78)',
+    };
 
 /**
  * The light of the glass: a bright specular line along the top edge, softer
@@ -88,7 +98,10 @@ export function ClearGlass({
         <View style={[StyleSheet.absoluteFill, { backgroundColor: fill }]} />
       </View>
       {children}
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, boxShadow: GLASS_RIMS }]} />
+      <View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, { borderRadius: radius, boxShadow: GLASS_RIMS }]}
+      />
     </View>
   );
 }
@@ -118,13 +131,33 @@ const styles = StyleSheet.create({
 
 /** Fill for a small surface on native, where it isn't blurred: frosted but still see-through. */
 const FACE_NATIVE: Record<ClearGlassVariant, string> = isDark
-  ? { clear: 'rgba(255,255,255,0.06)', regular: 'rgba(255,255,255,0.08)', strong: 'rgba(255,255,255,0.11)', subtle: 'rgba(255,255,255,0.045)' }
-  : { clear: 'rgba(255,255,255,0.46)', regular: 'rgba(255,255,255,0.56)', strong: 'rgba(255,255,255,0.74)', subtle: 'rgba(255,255,255,0.34)' };
+  ? {
+      clear: 'rgba(255,255,255,0.06)',
+      regular: 'rgba(255,255,255,0.08)',
+      strong: 'rgba(255,255,255,0.11)',
+      subtle: 'rgba(255,255,255,0.045)',
+    }
+  : {
+      clear: 'rgba(255,255,255,0.46)',
+      regular: 'rgba(255,255,255,0.56)',
+      strong: 'rgba(255,255,255,0.74)',
+      subtle: 'rgba(255,255,255,0.34)',
+    };
 
 /** Web fill is lighter: the blur behind does the frosting. */
 const FACE_WEB: Record<ClearGlassVariant, string> = isDark
-  ? { clear: 'rgba(255,255,255,0.055)', regular: 'rgba(255,255,255,0.075)', strong: 'rgba(255,255,255,0.11)', subtle: 'rgba(255,255,255,0.045)' }
-  : { clear: 'rgba(255,255,255,0.3)', regular: 'rgba(255,255,255,0.42)', strong: 'rgba(255,255,255,0.6)', subtle: 'rgba(255,255,255,0.24)' };
+  ? {
+      clear: 'rgba(255,255,255,0.055)',
+      regular: 'rgba(255,255,255,0.075)',
+      strong: 'rgba(255,255,255,0.11)',
+      subtle: 'rgba(255,255,255,0.045)',
+    }
+  : {
+      clear: 'rgba(255,255,255,0.3)',
+      regular: 'rgba(255,255,255,0.42)',
+      strong: 'rgba(255,255,255,0.6)',
+      subtle: 'rgba(255,255,255,0.24)',
+    };
 
 /**
  * The look of clear glass as a plain style, for small surfaces such as chips,

@@ -15,7 +15,14 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GlassModal, MorphPanel, useMorphPresence } from '@/components/glass';
+import {
+  dragFade,
+  GlassModal,
+  MorphPanel,
+  SheetGrip,
+  useMorphPresence,
+  useSheetDrag,
+} from '@/components/glass';
 import { Button, FadeIn, GradientIcon, PressableScale, Text, AuroraBackground } from '@/components/ui';
 import { InstallHint } from '@/components/web/InstallHint';
 import { cloudAvailable } from '@/features/cloud/api';
@@ -141,7 +148,8 @@ function RestoreSheet({ visible, onClose }: { visible: boolean; onClose: () => v
   const insets = useSafeAreaInsets();
   const progress = useSharedValue(0);
   const { mounted, anchor, onClosed } = useMorphPresence(visible);
-  const backdrop = useAnimatedStyle(() => ({ opacity: Math.min(1, progress.value) }));
+  const { drag, gesture } = useSheetDrag(visible, onClose);
+  const backdrop = useAnimatedStyle(() => ({ opacity: Math.min(1, progress.value) * dragFade(drag) }));
   const go = (path: '/restore' | '/restore-cloud') => {
     onClose();
     router.push(path);
@@ -167,12 +175,14 @@ function RestoreSheet({ visible, onClose }: { visible: boolean; onClose: () => v
             variant="thick"
             radius={radii.xxl + 4}
             onClosed={onClosed}
+            drag={drag}
             style={[styles.sheet, { bottom: Math.max(insets.bottom, spacing.sm) }]}
           >
-            <View style={styles.grabber} />
-            <Text variant="headline" align="center" style={styles.sheetTitle}>
-              {t('onboarding.restoreTitle')}
-            </Text>
+            <SheetGrip gesture={gesture}>
+              <Text variant="headline" align="center" style={styles.sheetTitle}>
+                {t('onboarding.restoreTitle')}
+              </Text>
+            </SheetGrip>
             <View style={styles.options}>
               <RestoreOption
                 icon={HardDriveDownload}
@@ -309,13 +319,6 @@ const styles = StyleSheet.create({
     right: spacing.sm,
     paddingTop: spacing.sm,
     paddingBottom: spacing.lg,
-  },
-  grabber: {
-    alignSelf: 'center',
-    width: 40,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: colors.hairlineStrong,
   },
   sheetTitle: { marginVertical: spacing.md },
   options: { paddingHorizontal: spacing.lg, gap: spacing.sm },
