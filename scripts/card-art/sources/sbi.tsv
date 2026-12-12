@@ -5,3 +5,10 @@ sbi-elite	https://cardmaven.in/wp-content/uploads/2026/05/SBI-Elite-Credit-Card.
 sbi-prime	https://cardmaven.in/wp-content/uploads/2024/01/SBI-Prime-Credit-Card.webp	auto
 sbi-aurum	https://cardmaven.in/wp-content/uploads/2026/05/SBI-Aurum-Credit-Card.webp	auto
 sbi-phonepe-select	https://cardmaven.in/wp-content/uploads/2025/07/PhonePe-SBI-SELECT-BLACK-Credit-Card-1.webp	auto
+# Debit cards (State Bank of India)
+sbi-global-debit	https://sbi.bank.in/documents/16012/82139/090321-SBI+GLOBLE.JPG/186fb792-e4e0-d005-633f-d9517e852e4b?t=1615287842421&download=true	box=2,2,299,235	Global Debit	debit	mastercard,visa,rupay	sbi
+sbi-platinum-debit	https://sbi.bank.in/documents/16012/82139/100321-sbi-platinum+debit+card.JPG	box=2,2,301,235	Platinum Debit	debit	rupay,mastercard,visa	sbi
+sbi-world-debit	https://sbi.bank.in/documents/16012/54584732/World+Card.jpg/6059d856-a00a-6d75-f5e4-a2823818fb0d?t=1749032868583		Mastercard World Debit	debit	mastercard	sbi
+sbi-infinite-debit	https://sbi.bank.in/documents/16012/54584732/infinite.png/703a23d7-629e-c918-385d-4b15a41b8b74?t=17871193148968		Visa Infinite Debit	debit	visa	sbi
+sbi-hpcl-debit	https://sbi.bank.in/documents/16012/54584732/HPCL+Card.png/db5ae073-e8f0-39f0-059a-408d2b503f66?t=1751432389408		HPCL Everyday Debit	debit	mastercard,rupay	sbi
+sbi-iocl-debit	https://sbi.bank.in/documents/16012/82139/08012021_sbi_ioc_card.jpg/	L	IOCL RuPay Debit	debit	rupay	sbi

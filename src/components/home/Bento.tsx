@@ -21,8 +21,8 @@ import { useHeroSource } from '@/components/motion/Hero';
 import { ClearGlass } from '@/components/glass/ClearGlass';
 import { AnimatedNumber, PressableScale, Text } from '@/components/ui';
 import { isBankItem, type BankItem } from '@/features/bank/model';
+import { cardSwatch } from '@/features/cards/brands';
 import { cardArtFor } from '@/features/cards/cardArt';
-import { designSwatch } from '@/features/cards/catalog';
 import { isCardItem, type CardItem } from '@/features/cards/model';
 import { isContactItem, isMedicalItem, type MedicalItem } from '@/features/medical/model';
 import { isNoteItem, type NoteItem } from '@/features/notes/model';
@@ -168,7 +168,7 @@ function CardFan({ cards }: { cards: CardItem[] }) {
   const reduceMotion = useReducedMotion();
   const hand: Fanned[] = cards.length
     ? cards.slice(0, 3).map((c) => {
-        const swatch = designSwatch(c.data.variant);
+        const swatch = cardSwatch(c.data);
         const color = swatch
           ? swatch[0]
           : isCardTheme(c.data.theme)

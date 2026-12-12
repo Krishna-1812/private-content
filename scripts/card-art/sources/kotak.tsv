@@ -12,3 +12,11 @@ kotak-air	https://www.kotak.com/content/dam/Kotak/mobile_images/kotak-air-credit
 kotak-white	https://www.kotak.bank.in/content/dam/Kotak/herosliderbanner/white-card-desktop.jpg	box=830,40,1320,355	White	credit	visa	kotak
 kotak-cashback-plus	https://cardmaven.in/wp-content/uploads/2026/05/Kotak-Bank-Cashback-Credit-Card.webp	auto
 kotak-white-reserve	https://cardmaven.in/wp-content/uploads/2026/04/Kotak-Bank-White-Reserve-Credit-Card.png	auto
+# Debit cards
+kotak-infinite-debit	https://www.kotak.bank.in/content/dam/Kotak/Product-Card-Images-Mobile/infinite-debit-card-t.jpg	deskew	Infinite Debit	debit	visa	kotak
+kotak-signature-pro-debit	https://www.kotak.bank.in/content/dam/Kotak/product_card_images/signature-pro-debit-card-t.jpg	deskew	Signature Pro Debit	debit	visa	kotak
+kotak-silk-debit	https://www.kotak.bank.in/content/dam/Kotak/product_card_images/silk-debit-card-new-t.jpg	deskew	Silk Debit	debit	visa	kotak
+kotak-world-exclusive-debit	https://www.kotak.bank.in/content/dam/Kotak/Product-Card-Images-Mobile/Kotak-World-Exclusive-Debit-Card.jpg	box=69,28,289,159	World Exclusive Debit	debit	mastercard	kotak
+kotak-platinum-debit	https://www.kotak.bank.in/content/dam/Kotak/Product-Card-Images-Mobile/Kotak-Platinum-Debit-Card.jpg	box=50,21,306,180	Platinum Debit	debit	visa	kotak
+kotak-jifi-debit	https://www.kotak.bank.in/content/dam/Kotak/Product-Card-Images-Mobile/jifi-platinum-debit-card.png		Jifi Platinum Debit	debit	visa	kotak
+kotak-rupay-debit	https://www.kotak.bank.in/content/dam/Kotak/Product-Card-Images-Mobile/Kotak-RuPay-Debit-Card.png	box=73,28,290,163	RuPay Debit	debit	rupay	kotak

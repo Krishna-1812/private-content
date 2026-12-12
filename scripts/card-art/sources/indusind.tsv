@@ -13,3 +13,16 @@ indusind-iconia	https://www.indusind.bank.in/content/dam/indusind-platform-image
 indusind-indulge	https://www.indusind.bank.in/content/dam/indusind-platform-images/carousal-banner-images/credit-card/new-webp-cc-/cards-th-image/indulge_credit_card.webp		Indulge	credit	mastercard	indusind
 indusind-platinum-rupay	https://www.indusind.bank.in/content/dam/indusind-platform-images/carousal-banner-images/credit-card/new-webp-cc-/cards-th-image/IndusInd-Platinum-Rupay-Credit-Card-397x257.webp		Platinum RuPay	credit	rupay	indusind
 indusind-solitaire	https://www.indusind.bank.in/content/dam/indusind-platform-images/carousal-banner-images/credit-card/new-webp-cc-/cards-th-image/Solitaire_card-img_397x257px.webp		Solitaire	credit	mastercard	indusind
+# Debit cards
+indusind-pioneer-debit	https://www.indusind.bank.in/content/dam/indusind-platform-images/productCategory/desktopImage/debitCard/Pioneer-Infinite-DebitCard.jpg		Pioneer Infinite Debit	debit	visa	indusind
+indusind-private-debit	https://www.indusind.bank.in/content/dam/indusind-platform-images/productCategory/desktopImage/debitCard/Private_DC.png		Private Infinite Debit	debit	visa	indusind
+indusind-solitaire-debit	https://www.indusind.bank.in/content/dam/indusind-platform-images/banner-images/solitaire-infinite-debit-card/Solitaire-Debit-Card-Metal-Visa-Infinite.jpg		Solitaire Infinite Debit	debit	visa	indusind
+indusind-signature-exclusive-debit	https://www.indusind.bank.in/content/dam/indusind-platform-images/productCategory/desktopImage/debitCard/signature_exclusive_debit_card.png		Signature Exclusive Debit	debit	visa	indusind
+indusind-world-exclusive-debit	https://www.indusind.bank.in/content/dam/indusind-platform-images/productCategory/desktopImage/debitCard/world_exclusive_debit_card.png		World Exclusive Debit	debit	mastercard	indusind
+indusind-platinum-exclusive-debit	https://www.indusind.bank.in/content/dam/indusind-platform-images/productCategory/desktopImage/debitCard/platinum_exclusive_VISA_debit_card.png		Platinum Exclusive Debit	debit	visa	indusind
+indusind-grande-debit	https://www.indusind.bank.in/content/dam/indusind-platform-images/banner-images/grande-world-debit-card/card-indus-grande-world-debit-card.png		Grande World Debit	debit	mastercard	indusind
+indusind-visa-platinum-debit	https://www.indusind.bank.in/content/dam/indusind-platform-images/productCategory/desktopImage/debitCard/platinum_VISA_debit_card.png		Visa Platinum Debit	debit	visa	indusind
+indusind-titanium-debit	https://www.indusind.bank.in/content/dam/indusind-platform-images/productCategory/desktopImage/debitCard/indusind_titanium_debit_paypass.jpg		Titanium Debit	debit	mastercard	indusind
+indusind-classic-debit	https://www.indusind.bank.in/content/dam/indusind-platform-images/productCategory/desktopImage/debitCard/classic-debit-card.jpg		Classic Debit	debit	visa	indusind
+indusind-rupay-debit	https://www.indusind.bank.in/content/dam/indusind-platform-images/productCategory/desktopImage/debitCard/indus_rupay-debit-chip-card.jpg		RuPay Debit	debit	rupay	indusind
+indusind-delights-debit	https://www.indusind.bank.in/content/dam/indusind-platform-images/banner-images/delight-debit-card/delight-card-Thumbnail.png		Delights Debit	debit	visa	indusind

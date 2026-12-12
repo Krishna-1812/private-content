@@ -17,6 +17,8 @@ export interface CardDesign {
   ink: string;
   /** Labels and quiet text; defaults to `ink` at 75%. */
   sub?: string;
+  /** A bank's second colour, drawn as one soft solid shape (bank-coloured finishes). */
+  accent?: string;
 }
 
 export type CardKindHint = 'credit' | 'debit' | 'charge' | 'prepaid';

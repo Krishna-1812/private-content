@@ -14,3 +14,13 @@ idfc-gaj	https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/images/cc-landi
 idfc-indigo	https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/images/cc-landing-nobs/INDIGO-2x-credit-card-image-updated.webp	L
 idfc-swyp	https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/images/cc-landing-nobs/SWYP-2x-credit-card-image-updated.webp	L
 idfc-earn	https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/images/cc-landing-nobs/EARN-2x-credit-card-image-updated.webp
+# Debit cards
+idfc-classic-debit	https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/images/payments/cards/ClassicDebitCard_282x238.png	deskew	Visa Classic Debit	debit	visa	idfc
+idfc-platinum-debit	https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/images/payments/cards/SilverDebitCard_282x238.png	deskew	Visa Platinum Debit	debit	visa	idfc
+idfc-signature-debit	https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/images/payments/cards/SignatureDebitCard_282x238.png	deskew	Visa Signature Debit	debit	visa	idfc
+idfc-rupay-debit	https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/images/payments/cards/RupayDebitCard_282x238.png	deskew	RuPay Classic Debit	debit	rupay	idfc
+idfc-rupay-platinum-debit	https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/images/payments/cards/RupayPlatinumDebitCard_282x238.png	deskew	RuPay Platinum Debit	debit	rupay	idfc
+idfc-mastercard-debit	https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/images/mastercard-debit-card/mastercard-DC.png	deskew	Mastercard Debit	debit	mastercard	idfc
+idfc-first-private-debit	https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/images/payments/cards/Private-240x320.png	deskew	FIRST Private Debit	debit	visa	idfc
+idfc-first-select-debit	https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/images/payments/cards/Select-240x320.png	deskew	FIRST Select Debit	debit	visa	idfc
+idfc-first-wealth-debit	https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/images/payments/cards/Wealth-240x320.png	deskew	FIRST Wealth Debit	debit	visa	idfc

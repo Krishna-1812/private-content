@@ -8,3 +8,5 @@ bob-scapia	https://cardmaven.in/wp-content/uploads/2026/05/Scapia-Credit-Card.we
 bob-premier	https://cardmaven.in/wp-content/uploads/2026/05/Bank-of-Baroda-Premier-Credit-Card.webp	auto
 amexin-platinum	https://cardmaven.in/wp-content/uploads/2023/12/American-Express-Platinum-Card.webp	box=315,165,888,525
 bob-eterna	https://cardmaven.in/wp-content/uploads/2026/04/Bank-of-Baroda-Eterna-Credit-Card.webp	auto
+# Debit cards (the bank blocks image downloads; official image republished on CardMaven)
+bob-world-opulence-debit	https://cardmaven.in/wp-content/uploads/2022/11/BoB-World-Opulence-Debit-Card.png	box=334,146,862,480	World Opulence Debit	debit	visa	bob

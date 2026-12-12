@@ -169,6 +169,16 @@ const en = {
       rowHint: 'Optional: show your card’s real picture',
       change: 'Tap to change',
     },
+    suggest: {
+      which: 'Which {{bank}} card is it?',
+      hint: 'Tap yours for its real look. Not here? It keeps {{bank}}’s colours.',
+      bank: 'Which bank is it from?',
+      bankHint: 'Pick it to see its cards',
+      more: 'More',
+      moreLabel: 'See every card',
+      fix: 'Give it its real look',
+    },
+    bankFinish: 'Bank colours',
     title: 'Cards',
     subtitle: 'Your wallet, encrypted',
     count_one: '{{count}} card · encrypted',
@@ -1114,11 +1124,14 @@ const en = {
     offBody:
       'Helpers that save you typing. AI only runs when you tap one of them, and it takes an internet connection.',
     featureScanTitle: 'Smart scan',
-    featureScanBody: 'Photograph an ID, insurance card, prescription or bill. AI fills in the details for you to check.',
+    featureScanBody:
+      'Photograph an ID, insurance card, prescription or bill. AI fills in the details for you to check.',
     featureAskTitle: 'Ask My Wallet',
-    featureAskBody: 'Ask things like “When does my passport expire?” and get an answer with a button to open it.',
+    featureAskBody:
+      'Ask things like “When does my passport expire?” and get an answer with a button to open it.',
     featureAdvisorTitle: 'Which card?',
-    featureAdvisorBody: 'Type a spend like “₹1,000 of PVR tickets” and see which of your cards gives back the most.',
+    featureAdvisorBody:
+      'Type a spend like “₹1,000 of PVR tickets” and see which of your cards gives back the most.',
     howTitle: 'What gets sent',
     how1: 'Smart scan sends the photo you choose. Ask My Wallet sends your question and the details it looks up, such as names, dates and notes. Which card? sends only what you type; your cards stay on your phone.',
     how2: 'Passwords, PINs, CVVs, card numbers, account numbers and ID numbers never leave your phone. When an answer needs one, your phone shows it.',
@@ -1129,7 +1142,8 @@ const en = {
     agreeHint: 'By turning it on you agree to send this information when you use AI.',
     turnOff: 'Turn off AI',
     turnOffTitle: 'Turn off AI?',
-    turnOffBody: 'Smart scan, Ask My Wallet and typing questions in Which card? stop working on this phone until you turn AI on again. Nothing in your vault changes.',
+    turnOffBody:
+      'Smart scan, Ask My Wallet and typing questions in Which card? stop working on this phone until you turn AI on again. Nothing in your vault changes.',
     turnedOn: 'AI is on',
     turnedOff: 'AI is off',
     signedOut: 'Your sign-in for AI has expired.',
@@ -1186,7 +1200,8 @@ const en = {
     pill: 'Which card?',
     askTitle: 'What are you\npaying for?',
     askBody_one: 'I’ll work out what your card gives back — points, cashback and offers.',
-    askBody_other: 'I’ll work out which of your {{count}} cards gives back the most — points, cashback and offers.',
+    askBody_other:
+      'I’ll work out which of your {{count}} cards gives back the most — points, cashback and offers.',
     placeholder: 'e.g. ₹1,000 movie tickets at PVR',
     placeholderUSD: 'e.g. $80 dinner at a restaurant',
     send: 'Find the best card',
@@ -1234,7 +1249,8 @@ const en = {
       utilities: 'Bills',
       groceries: 'Groceries',
     },
-    noneBill: 'None of your cards are billed in {{asked}}, so there’s nothing to compare. Change the currency or pick it yourself.',
+    noneBill:
+      'None of your cards are billed in {{asked}}, so there’s nothing to compare. Change the currency or pick it yourself.',
     another: 'Ask about another spend…',
     edit: 'Change',
     editor: {
@@ -1305,7 +1321,8 @@ const en = {
     value_full: 'Full',
     offHint: 'No taps or buzzes from My Wallet.',
     softHint: 'A gentle tick for every tap and drag, and one light pulse for big moments.',
-    fullHint: 'Crisp ticks as you tap and drag, and a pattern of its own for each big moment: unlocking, copying, deleting.',
+    fullHint:
+      'Crisp ticks as you tap and drag, and a pattern of its own for each big moment: unlocking, copying, deleting.',
     feel: 'Feel them',
     sample_tap: 'Tap',
     sample_copy: 'Copy',
@@ -1333,7 +1350,8 @@ const en = {
     rowOn: 'On',
     rowOff: 'Off',
     unavailable: 'This version of My Wallet isn’t connected to a cloud server.',
-    restoreIntro: 'Sign in with the Google account your vault belongs to. Everything comes back, then you choose a PIN for this device.',
+    restoreIntro:
+      'Sign in with the Google account your vault belongs to. Everything comes back, then you choose a PIN for this device.',
     legacyWords:
       'This vault was made before sign-in with Google, so it still opens with its 12-word Recovery Kit. Enter it once; after that, your Google account is enough.',
     consentTitle: 'Before you turn this on',
@@ -1353,8 +1371,7 @@ const en = {
     replaceGo: 'Replace it',
     signedInAs: 'Signed in as',
     words: 'Your 12-word Recovery Kit',
-    wordsBody:
-      'Your cloud copy opens with your Google account.',
+    wordsBody: 'Your cloud copy opens with your Google account.',
     wrongWords: 'Those 12 words don’t open this cloud copy.',
     signedInStep: 'Signed in as {{email}}',
     modeSignup: 'New account',
@@ -1466,7 +1483,8 @@ const en = {
     existingRestore: 'Restore my vault',
     existingFresh: 'Start a new one',
     freshTitle: 'Start over?',
-    freshBody: 'The vault saved in your account, and everything in it, will be deleted. This can’t be undone.',
+    freshBody:
+      'The vault saved in your account, and everything in it, will be deleted. This can’t be undone.',
     freshGo: 'Delete and start over',
     step: 'Step {{n}} of {{total}}',
     createPinTitle: 'Create your PIN',
@@ -1508,7 +1526,8 @@ const en = {
     wrongPinLocked: 'Wrong PIN.',
     lockedOut: 'Too many attempts',
     tryAgainIn: 'Try again in {{time}}',
-    deviceChanged: 'This looks like a new phone. Tap “Forgot PIN?” and sign in with Google to open My Wallet here.',
+    deviceChanged:
+      'This looks like a new phone. Tap “Forgot PIN?” and sign in with Google to open My Wallet here.',
     unlockPrompt: 'Unlock My Wallet',
     checking: 'Unlocking…',
     wiped: 'Too many wrong PINs. Everything in this vault has been erased.',
@@ -1609,8 +1628,7 @@ const en = {
     // Restore
     restoreTitle: 'Restore a backup',
     restoreSubtitle: 'Bring back your vault from a .mywallet file',
-    restoreIntro:
-      'Choose a My Wallet backup file, then sign in with the Google account it belongs to.',
+    restoreIntro: 'Choose a My Wallet backup file, then sign in with the Google account it belongs to.',
     restoreReplaceWarning: 'Restoring replaces everything currently in My Wallet on this phone.',
     choose: 'Choose backup file',
     chooseAnother: 'Choose a different file',

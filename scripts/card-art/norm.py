@@ -34,6 +34,39 @@ def autocard(im):
     ys, xs = np.where(lab == k)
     return im.convert('RGBA').crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
 
+def deskew(im):
+    # A card shown at an angle on a transparent or plain background: turn it
+    # upright (the angle whose bounding box is smallest), then trim the edge.
+    import numpy as np
+    from scipy import ndimage
+    rgba = im.convert('RGBA')
+    a = np.asarray(rgba)
+    if a[..., 3].min() < 250:
+        mask = a[..., 3] > 40
+    else:
+        rgb = a[..., :3].astype(int)
+        border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
+        mask = np.abs(rgb - np.median(border, axis=0)).sum(axis=2) > 60
+    mask = ndimage.binary_fill_holes(ndimage.binary_opening(mask, iterations=2))
+    lab, n = ndimage.label(mask)
+    if n:
+        k = int(np.argmax(ndimage.sum(mask, lab, range(1, n + 1)))) + 1
+        mask = lab == k
+    m = Image.fromarray((mask * 255).astype('uint8'))
+    def area(t):
+        b = m.rotate(t, expand=True, resample=Image.NEAREST).getbbox()
+        return (b[2] - b[0]) * (b[3] - b[1]) if b else 1e18
+    best = min((x / 4 for x in range(-180, 181)), key=area)
+    best = min((best + x / 20 for x in range(-5, 6)), key=area)
+    alpha = Image.fromarray(np.where(mask, a[..., 3], 0).astype('uint8'))
+    rgba.putalpha(alpha)
+    rot = rgba.rotate(best, expand=True, resample=Image.BICUBIC)
+    b = m.rotate(best, expand=True, resample=Image.NEAREST).getbbox()
+    card = rot.crop(b)
+    w, h = card.size
+    dx, dy = int(w * 0.035), int(h * 0.05)
+    return card.crop((dx, dy, w - dx, h - dy))
+
 for line in open(refs):
     line = line.strip()
     if not line or line.startswith('#'): continue
@@ -57,6 +90,8 @@ for line in open(refs):
         card = card.crop(bbox(card))
     elif hint == 'auto':
         card = autocard(im)
+    elif hint == 'deskew':
+        card = deskew(im)
     elif hint.startswith('box='):
         x0, y0, x1, y1 = map(int, hint[4:].split(','))
         card = im.convert('RGBA').crop((x0, y0, x1, y1)); card = card.crop(bbox(card))

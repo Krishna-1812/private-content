@@ -1,3 +1,4 @@
+import { cardTintKey } from '@/features/cards/brands';
 import { NETWORKS, lastFour } from '@/features/cards/cardNumber';
 import { cardTitle, isCardItem } from '@/features/cards/model';
 import { bankTitle, isBankItem } from '@/features/bank/model';
@@ -79,7 +80,7 @@ export function buildSearchEntries(items: VaultItem[], label: Label): SearchEntr
           label(`cards.kind.${d.kind}`),
           lastFour(d.number),
         ),
-        meta: { kind: 'card', extra: d.variant || d.theme },
+        meta: { kind: 'card', extra: cardTintKey(d) },
       });
     } else if (isDocItem(i)) {
       const d = i.data;

@@ -1,7 +1,15 @@
 import fs from 'fs';
 import path from 'path';
 
-import { CATALOG, cardArtUrl, designFor, designSwatch, findBank, findCatalogCard, searchCatalog } from '../catalog';
+import {
+  CATALOG,
+  cardArtUrl,
+  designFor,
+  designSwatch,
+  findBank,
+  findCatalogCard,
+  searchCatalog,
+} from '../catalog';
 
 // Hoisted above the imports by Jest.
 jest.mock('@/features/cloud/api', () => ({ cloudBaseUrl: () => 'https://wallet.test' }));

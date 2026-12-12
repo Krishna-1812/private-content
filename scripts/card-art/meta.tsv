@@ -26,7 +26,7 @@ CARD	icici-1838-reserve	icici	1838 Reserve	credit	visa
 CARD	icici-amazon-pay	icici	Amazon Pay	credit	visa
 CARD	icici-makemytrip	icici	MakeMyTrip	credit	visa,rupay
 CARD	icici-coral-debit	icici	Coral Debit	debit	visa,mastercard,rupay
-BANK	sbi	SBI Card		IN
+BANK	sbi	SBI		IN
 CARD	sbi-simplyclick	sbi	SimplyCLICK	credit	visa,mastercard
 CARD	sbi-simplysave	sbi	SimplySAVE	credit	visa,mastercard,rupay
 CARD	sbi-cashback	sbi	Cashback	credit	visa
@@ -125,7 +125,7 @@ CARD	federal-scapia	federal	Scapia	credit	visa
 CARD	federal-celesta	federal	Celesta	credit	visa
 CARD	federal-imperio	federal	Imperio	credit	visa
 CARD	federal-signet	federal	Signet	credit	visa
-BANK	bob	Bank of Baroda	BOBCARD	IN
+BANK	bob	Bank of Baroda	BOB	IN
 CARD	bob-eterna	bob	Eterna	credit	visa
 CARD	bob-premier	bob	Premier	credit	visa
 CARD	bob-easy	bob	Easy	credit	rupay

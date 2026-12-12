@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { StyleSheet } from 'react-native';
-import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import type { CardDesign, Paint } from '@/features/cards/catalog/types';
 
@@ -18,8 +18,21 @@ export function CardDesignArt({ design }: { design: CardDesign }) {
   const bg: Paint = design.bg;
   if (typeof bg === 'string')
     return (
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 340 214" preserveAspectRatio="none">
+      <Svg
+        style={StyleSheet.absoluteFill}
+        width="100%"
+        height="100%"
+        viewBox="0 0 340 214"
+        preserveAspectRatio="xMidYMid slice"
+      >
         <Rect x={0} y={0} width={340} height={214} fill={bg} />
+        {design.accent ? (
+          // A bank's second colour: two soft, solid discs sweeping in from the right.
+          <>
+            <Circle cx={318} cy={-30} r={168} fill={design.accent} opacity={0.2} />
+            <Circle cx={360} cy={236} r={120} fill={design.accent} opacity={0.14} />
+          </>
+        ) : null}
       </Svg>
     );
   const colors = 'lin' in bg ? bg.lin : bg.rad;
@@ -44,7 +57,13 @@ export function CardDesignArt({ design }: { design: CardDesign }) {
     );
   }
   return (
-    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 340 214" preserveAspectRatio="none">
+    <Svg
+      style={StyleSheet.absoluteFill}
+      width="100%"
+      height="100%"
+      viewBox="0 0 340 214"
+      preserveAspectRatio="none"
+    >
       <Defs>{grad}</Defs>
       <Rect x={0} y={0} width={340} height={214} fill={`url(#${id})`} />
     </Svg>

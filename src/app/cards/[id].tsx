@@ -9,9 +9,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HeroTarget } from '@/components/motion/Hero';
 import { FlipCard } from '@/components/cards/FlipCard';
+import { DesignSuggest } from '@/components/cards/DesignSuggest';
 import { PaymentCardArt, PaymentCardBack } from '@/components/cards/PaymentCardArt';
-import { cardArtFor } from '@/features/cards/cardArt';
-import { designFor } from '@/features/cards/catalog';
+import { cardDesign, withVariant } from '@/features/cards/brands';
+import { cardArtFor, fetchCardArt } from '@/features/cards/cardArt';
 import {
   AuroraBackground,
   Button,
@@ -66,6 +67,16 @@ export default function CardDetail() {
   const copy = async (field: string, value: string) => {
     await copySecret(value);
     toast(t('cards.copied', { field }), t('cards.clipboardClears'));
+  };
+
+  // A design picked from the suggestions: saved at once, then its picture kept inside the vault.
+  const pickDesign = async (variant: string) => {
+    haptics.success();
+    await put({ ...item, data: withVariant(card, variant) });
+    const art = await fetchCardArt(variant);
+    const latest = findItem(useItems.getState().items, item.id);
+    if (art && latest && isCardItem(latest) && latest.data.variant === variant)
+      await put({ ...latest, data: { ...latest.data, art } });
   };
 
   const toggleFavorite = async () => {
@@ -142,7 +153,7 @@ export default function CardDetail() {
               <PaymentCardArt
                 width={cardWidth}
                 theme={card.theme}
-                design={designFor(card.variant)}
+                design={cardDesign(card)}
                 art={cardArtFor(card)}
                 bankName={card.issuer || card.nickname || network?.label || ''}
                 holder={card.holder || ' '}
@@ -158,7 +169,7 @@ export default function CardDetail() {
               <PaymentCardBack
                 width={cardWidth}
                 theme={card.theme}
-                design={designFor(card.variant)}
+                design={cardDesign(card)}
                 cvv={card.cvv}
                 revealed={holding}
                 hint={t('cards.holdToReveal').toUpperCase()}
@@ -175,6 +186,23 @@ export default function CardDetail() {
             <Hand size={13} color={colors.textMuted} strokeWidth={2.2} />
           </View>
         </HeroTarget>
+
+        {!card.variant ? (
+          <FadeIn index={2}>
+            <GlassCard variant="strong" style={styles.suggest}>
+              <DesignSuggest
+                kind={card.kind}
+                issuer={card.issuer}
+                variant={card.variant}
+                onPickBank={(issuer) => void put({ ...item, data: { ...card, issuer } })}
+                onPickCard={(variant) => void pickDesign(variant)}
+                onBrowse={() =>
+                  router.push({ pathname: '/cards/edit', params: { id: item.id, design: '1' } })
+                }
+              />
+            </GlassCard>
+          </FadeIn>
+        ) : null}
 
         <FadeIn index={2} style={styles.actions}>
           <Button
@@ -324,6 +352,7 @@ export default function CardDetail() {
 }
 
 const styles = StyleSheet.create({
+  suggest: { marginTop: spacing.lg },
   root: { flex: 1, backgroundColor: colors.background },
   content: {
     paddingHorizontal: spacing.gutter,

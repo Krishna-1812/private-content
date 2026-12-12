@@ -31,6 +31,8 @@ export interface CardData {
   variant?: string;
   /** That card's picture as a data: URI, kept inside the vault so it shows offline. */
   art?: string;
+  /** The person picked `theme` themselves, so it wins over the bank's colours. */
+  ownFinish?: boolean;
 }
 
 export type CardItem = VaultItem<CardData>;

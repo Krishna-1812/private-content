@@ -1,3 +1,4 @@
+import { cardTintKey } from '@/features/cards/brands';
 import { expiryEnd, lastFour, parseExpiry } from '@/features/cards/cardNumber';
 import { cardTitle, isCardItem } from '@/features/cards/model';
 import { daysUntil } from '@/features/docs/dates';
@@ -43,7 +44,7 @@ export function expiringSoon(
         days,
         state: days < 0 ? 'expired' : 'soon',
         href: { pathname: '/cards/[id]', params: { id: i.id } },
-        extra: i.data.variant || i.data.theme,
+        extra: cardTintKey(i.data),
       });
     } else if (isDocItem(i)) {
       const { state, days } = docExpiry(i.data, now);

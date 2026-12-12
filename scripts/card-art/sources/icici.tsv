@@ -8,3 +8,11 @@ icici-makemytrip-signature	https://www.icici.bank.in/content/dam/icicibank/india
 icici-times-black	https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/cards/credit-card/times-black-banner.webp		Times Black	credit	visa	icici
 icici-platinum	https://www.icici.bank.in/content/dam/icicibank-revamp/credit-card/desktop/platinum-chip.webp		Platinum Chip	credit	visa,mastercard	icici
 icici-emeralde-skywards	https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/cards/emeralde/emeralde-card-d.webp		Emirates Skywards Emeralde	credit	visa	icici
+# Debit cards
+icici-sapphiro-debit	https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/debit-cards/sapphiro-debit/sapphiro-debit-card.webp		Sapphiro Debit	debit	visa,mastercard	icici
+icici-rubyx-debit	https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/debit-cards/rubyx-debit/rubyx-debit-card.webp		Rubyx Debit	debit	visa,mastercard	icici
+icici-coral-debit	https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/debit-cards/coral-debit/coral-debit-card.webp		Coral Debit	debit	visa,mastercard,rupay	icici
+icici-expressions-debit	https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/debit-cards/expression-updated.webp		Expressions Debit	debit	visa	icici
+icici-platinum-debit	https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/debit-cards/platinum-new-debit.webp		Platinum Debit	debit	visa	icici
+icici-titanium-debit	https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/debit-cards/titanium-debit/titanium-debit-card.webp		Titanium Debit	debit	mastercard	icici
+icici-family-debit	https://www.icici.bank.in/content/dam/icicibank/india/managed-assets/revamp-page-images/debit-cards/family-debit/family-debit-card.webp		Family Banking Debit	debit	mastercard	icici

@@ -10,12 +10,38 @@ import { CARD_THEMES, CARD_THEME_NAMES, isLightTheme, type CardThemeName } from 
 export function ThemePicker({
   value,
   onChange,
+  bank,
+  onBank,
 }: {
-  value: CardThemeName;
+  /** The picked finish, or null while the bank's colours are in use. */
+  value: CardThemeName | null;
   onChange: (theme: CardThemeName) => void;
+  /** The card's bank, when we know its colours: offered first. */
+  bank?: { name: string; bg: string; accent: string } | null;
+  onBank?: () => void;
 }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+      {bank ? (
+        <PressableScale
+          onPress={onBank}
+          haptic="select"
+          scaleTo={0.88}
+          accessibilityRole="radio"
+          accessibilityState={{ selected: value === null }}
+          accessibilityLabel={bank.name}
+          style={[styles.ring, value === null && styles.ringOn]}
+        >
+          <View style={[styles.swatch, { backgroundColor: bank.bg }]}>
+            <View style={[styles.bankDot, { backgroundColor: bank.accent }]} />
+            {value === null && (
+              <View>
+                <Check size={18} color="#FFFFFF" strokeWidth={3} />
+              </View>
+            )}
+          </View>
+        </PressableScale>
+      ) : null}
       {CARD_THEME_NAMES.map((name) => {
         const selected = name === value;
         return (
@@ -50,6 +76,15 @@ export function ThemePicker({
 }
 
 const styles = StyleSheet.create({
+  bankDot: {
+    position: 'absolute',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    right: -16,
+    top: -16,
+    opacity: 0.55,
+  },
   row: { gap: spacing.md, paddingVertical: spacing.xs, paddingRight: spacing.lg },
   ring: { padding: 3, borderRadius: 30, borderWidth: 2, borderColor: 'transparent' },
   ringOn: { borderColor: '#3F6656' },

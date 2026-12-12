@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FlipCard } from '@/components/cards/FlipCard';
 import { PaymentCardArt, PaymentCardBack } from '@/components/cards/PaymentCardArt';
 import { CARD_THEME_NAMES } from '@/components/cards/cardThemes';
+import { DesignSuggest } from '@/components/cards/DesignSuggest';
 import { ThemePicker } from '@/components/cards/ThemePicker';
 import {
   AuroraBackground,
@@ -24,6 +25,7 @@ import {
   TextField,
   toast,
 } from '@/components/ui';
+import { brandFor, cardDesign, withVariant } from '@/features/cards/brands';
 import {
   NETWORKS,
   cardNumberProblem,
@@ -148,33 +150,25 @@ export default function CardEditor() {
     }, [t]),
   );
 
-  // The card picked on "Which card is it?".
+  // A card picked on "Which card is it?" or from the suggestions.
+  const applyVariant = useCallback((pickedId: string | null) => {
+    const found = findCatalogCard(pickedId);
+    if (found) {
+      // Keep the card's picture inside the vault so it shows offline.
+      void fetchCardArt(found.card.id).then((art) =>
+        setDraft((d) => (d.variant === found.card.id ? { ...d, art: art ?? undefined } : d)),
+      );
+    }
+    setDraft((d) => withVariant(d, pickedId));
+  }, []);
   useFocusEffect(
     useCallback(() => {
-      const picked = useDesignPick.getState().take();
-      if (picked === undefined) return;
-      const found = findCatalogCard(picked);
-      if (found) {
-        // Keep the card's picture inside the vault so it shows offline.
-        void fetchCardArt(found.card.id).then((art) =>
-          setDraft((d) => (d.variant === found.card.id ? { ...d, art: art ?? undefined } : d)),
-        );
-      }
-      setDraft((d) => {
-        if (!found) return { ...d, variant: '', art: undefined };
-        const before = findCatalogCard(d.variant)?.bank;
-        const samebank = !d.issuer || d.issuer === before?.name || d.issuer === before?.short;
-        return {
-          ...d,
-          variant: found.card.id,
-          art: d.variant === found.card.id ? d.art : undefined,
-          issuer: samebank ? found.bank.name : d.issuer,
-          kind: found.card.kind === 'charge' ? 'credit' : found.card.kind,
-        };
-      });
-    }, []),
+      const pickedId = useDesignPick.getState().take();
+      if (pickedId !== undefined) applyVariant(pickedId);
+    }, [applyVariant]),
   );
   const picked = findCatalogCard(draft.variant);
+  const brand = brandFor(draft.issuer);
 
   // "Scan a card" shortcuts open the editor with the camera on top.
   useEffect(() => {
@@ -280,7 +274,7 @@ export default function CardEditor() {
               <PaymentCardArt
                 width={previewWidth}
                 theme={draft.theme}
-                design={designFor(draft.variant)}
+                design={cardDesign(draft)}
                 art={cardArtFor(draft)}
                 bankName={draft.nickname || picked?.bank.short || draft.issuer || t('cards.fieldIssuer')}
                 holder={draft.holder.toUpperCase() || t('cards.fieldHolder').toUpperCase()}
@@ -295,7 +289,7 @@ export default function CardEditor() {
               <PaymentCardBack
                 width={previewWidth}
                 theme={draft.theme}
-                design={designFor(draft.variant)}
+                design={cardDesign(draft)}
                 cvv={draft.cvv}
                 revealed={holding}
                 hint={t('cards.holdToReveal').toUpperCase()}
@@ -336,6 +330,16 @@ export default function CardEditor() {
               />
             ))}
           </View>
+          <DesignSuggest
+            kind={draft.kind}
+            issuer={draft.issuer}
+            variant={draft.variant}
+            onPickBank={(issuer) => update({ issuer })}
+            onPickCard={applyVariant}
+            onBrowse={() =>
+              router.push({ pathname: '/cards/design', params: { current: draft.variant ?? '' } })
+            }
+          />
           <TextField
             label={t('cards.fieldNumber')}
             value={formatCardNumber(draft.number, network)}
@@ -417,7 +421,9 @@ export default function CardEditor() {
 
         <Section title={t('cards.sectionStyle')} index={3}>
           <PressableScale
-            onPress={() => router.push({ pathname: '/cards/design', params: { current: draft.variant ?? '' } })}
+            onPress={() =>
+              router.push({ pathname: '/cards/design', params: { current: draft.variant ?? '' } })
+            }
             scaleTo={0.98}
             accessibilityRole="button"
             accessibilityLabel={t('cards.design.row')}
@@ -443,7 +449,9 @@ export default function CardEditor() {
             </View>
             <View style={styles.flex}>
               <Text variant="bodyStrong" numberOfLines={1}>
-                {picked ? `${picked.bank.short ?? picked.bank.name} · ${picked.card.name}` : t('cards.design.row')}
+                {picked
+                  ? `${picked.bank.short ?? picked.bank.name} · ${picked.card.name}`
+                  : t('cards.design.row')}
               </Text>
               <Text variant="caption" tone="muted" numberOfLines={1}>
                 {picked ? t('cards.design.change') : t('cards.design.rowHint')}
@@ -483,7 +491,12 @@ export default function CardEditor() {
               <Text variant="overline" tone="muted">
                 {t('cards.fieldTheme')}
               </Text>
-              <ThemePicker value={draft.theme} onChange={(theme) => update({ theme })} />
+              <ThemePicker
+                value={brand && !draft.ownFinish ? null : draft.theme}
+                onChange={(theme) => update({ theme, ownFinish: true })}
+                bank={brand ? { name: t('cards.bankFinish'), bg: brand.bg, accent: brand.accent } : null}
+                onBank={() => update({ ownFinish: false })}
+              />
             </View>
           ) : null}
         </Section>

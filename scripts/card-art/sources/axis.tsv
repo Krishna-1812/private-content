@@ -16,3 +16,13 @@ axis-indianoil	https://www.axis.bank.in/images/default-source/creditcard/webp/in
 axis-aura	https://www.axis.bank.in/images/default-source/creditcard/webp/aura.webp		Aura	credit	visa	axis
 axis-samsung-infinite	https://www.axis.bank.in/images/default-source/creditcard/webp/samsung-infinite.webp		Samsung Infinite	credit	visa	axis
 axis-shoppers-stop	https://www.axis.bank.in/images/default-source/creditcard/webp/shoppers-stop.webp		Shoppers Stop	credit	visa	axis
+# Debit cards
+axis-burgundy-debit	https://www.axis.bank.in/images/default-source/cards-images/debit-cards/debit-card-facia-04.png		Burgundy Debit	debit	mastercard	axis
+axis-priority-debit	https://www.axis.bank.in/images/default-source/cards-images/debit-cards/debit-card-facia-05.png		Priority Debit	debit	mastercard	axis
+axis-prestige-debit	https://www.axis.bank.in/images/default-source/cards-images/debit-cards/debit-card-facia-07.png		Prestige Debit	debit	visa	axis
+axis-delight-debit	https://www.axis.bank.in/images/default-source/cards-images/debit-cards/debit-card-facia-01.png		Delight Debit	debit	visa	axis
+axis-liberty-debit	https://www.axis.bank.in/images/default-source/cards-images/debit-cards/debit-card-facia-09.png		Liberty Debit	debit	visa	axis
+axis-online-rewards-debit	https://www.axis.bank.in/images/default-source/cards-images/debit-cards/debit-card-facia-03.png		Online Rewards Debit	debit	visa	axis
+axis-value-plus-debit	https://www.axis.bank.in/images/default-source/cards-images/debit-cards/debit-card-facia-02.png		Value Plus Debit	debit	visa	axis
+axis-flipkart-debit	https://www.axis.bank.in/images/default-source/cards-images/debit-cards/webp/flipkart-dc.webp		Flipkart Debit	debit	mastercard	axis
+axis-rupay-platinum-debit	https://www.axis.bank.in/images/default-source/cards-images/debit-cards/webp/axis-rupay-platinum-dc.webp		RuPay Platinum Debit	debit	rupay	axis

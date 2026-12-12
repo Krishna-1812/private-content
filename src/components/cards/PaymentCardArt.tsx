@@ -61,7 +61,11 @@ function inkFor(theme: CardThemeName, design?: CardDesign | null) {
     };
   }
   const light = isLightTheme(theme);
-  return { ink: CARD_THEMES[theme].ink, sub: light ? 'rgba(26,25,22,0.55)' : 'rgba(255,255,255,0.78)', lightSurface: light };
+  return {
+    ink: CARD_THEMES[theme].ink,
+    sub: light ? 'rgba(26,25,22,0.55)' : 'rgba(255,255,255,0.78)',
+    lightSurface: light,
+  };
 }
 
 function EmvChip({ size, silver = false }: { size: number; silver?: boolean }) {
@@ -203,9 +207,7 @@ export function CardSurface({
             style={[StyleSheet.absoluteFill, styles.grain, design && styles.grainLight]}
           />
         )}
-        <View
-          style={[styles.border, { borderRadius: radius }, (light || !!art) && styles.borderLight]}
-        />
+        <View style={[styles.border, { borderRadius: radius }, (light || !!art) && styles.borderLight]} />
         {glare ? (
           <GlassRim variant={light ? 'regular' : 'tinted'} radius={radius} sheen={light ? 1.2 : 0.9} />
         ) : null}
@@ -261,12 +263,23 @@ export function PaymentCardArt({
           <View
             style={[
               styles.tag,
-              { left: 14 * s, bottom: 13 * s, paddingHorizontal: 9 * s, paddingVertical: 4 * s, borderRadius: 99 },
+              {
+                left: 14 * s,
+                bottom: 13 * s,
+                paddingHorizontal: 9 * s,
+                paddingVertical: 4 * s,
+                borderRadius: 99,
+              },
             ]}
           >
             <Text
               numberOfLines={1}
-              style={{ color: '#FFFFFF', fontFamily: fonts.monoMedium, fontSize: 12 * s, letterSpacing: 1 * s }}
+              style={{
+                color: '#FFFFFF',
+                fontFamily: fonts.monoMedium,
+                fontSize: 12 * s,
+                letterSpacing: 1 * s,
+              }}
             >
               {tag}
             </Text>
@@ -417,7 +430,12 @@ export function PaymentCardBack({
 const styles = StyleSheet.create({
   grain: { width: '100%', height: '100%', opacity: 0.9 },
   grainLight: { opacity: 0.45 },
-  tag: { position: 'absolute', backgroundColor: 'rgba(12,12,14,0.6)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
+  tag: {
+    position: 'absolute',
+    backgroundColor: 'rgba(12,12,14,0.6)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
+  },
   border: { ...StyleSheet.absoluteFill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
   borderLight: { borderColor: 'rgba(26,25,22,0.08)' },
   content: { flex: 1, justifyContent: 'space-between' },

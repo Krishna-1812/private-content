@@ -207,7 +207,12 @@ export default function CardDesignScreen() {
           </>
         )}
         {current ? (
-          <PressableScale onPress={() => pick(null)} scaleTo={0.97} accessibilityRole="button" style={styles.clear}>
+          <PressableScale
+            onPress={() => pick(null)}
+            scaleTo={0.97}
+            accessibilityRole="button"
+            style={styles.clear}
+          >
             <Text variant="label" tone="danger">
               {t('cards.design.clear')}
             </Text>

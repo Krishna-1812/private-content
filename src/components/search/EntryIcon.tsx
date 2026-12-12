@@ -13,7 +13,7 @@ import { CARD_THEMES, isCardTheme } from '@/components/cards/cardThemes';
 import { TemplateBadge } from '@/components/docs/TemplateBadge';
 import { SecretBadge } from '@/components/passwords/SecretBadge';
 import { BANK_THEMES, type BankTheme } from '@/features/bank/model';
-import { designSwatch } from '@/features/cards/catalog';
+import { tintKeyColors } from '@/features/cards/brands';
 import type { SecretKind } from '@/features/passwords/model';
 import { ALBUM_THEMES, type AlbumTheme } from '@/features/photos/model';
 import type { SearchEntry } from '@/features/vault/search';
@@ -49,7 +49,7 @@ function Tile({
 }
 
 const cardPair = (theme?: string): readonly [string, string] => {
-  const swatch = designSwatch(theme);
+  const swatch = tintKeyColors(theme);
   if (swatch) return swatch;
   const c = CARD_THEMES[theme && isCardTheme(theme) ? theme : 'sky'].colors;
   return [c[0]!, c[c.length - 1]!];

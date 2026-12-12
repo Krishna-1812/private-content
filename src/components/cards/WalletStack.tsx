@@ -6,19 +6,29 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { glide, leave } from '@/components/motion/Living';
 import { useHeroSource } from '@/components/motion/Hero';
 import { PressableScale } from '@/components/ui';
+import { cardDesign } from '@/features/cards/brands';
 import { NETWORKS, lastFour } from '@/features/cards/cardNumber';
 import { cardTitle, type CardItem } from '@/features/cards/model';
 
 import { CARD_ASPECT, PaymentCardArt } from './PaymentCardArt';
 import { cardArtFor } from '@/features/cards/cardArt';
-import { designFor } from '@/features/cards/catalog';
 
 /**
  * Cards fanned like a physical wallet: each one peeks out above the next,
  * and the last (your top card) is fully visible.
  */
 /** One card in the stack. It lifts out and flies into its page when tapped. */
-function StackCard({ card, index, width, top }: { card: CardItem; index: number; width: number; top: number }) {
+function StackCard({
+  card,
+  index,
+  width,
+  top,
+}: {
+  card: CardItem;
+  index: number;
+  width: number;
+  top: number;
+}) {
   const { t } = useTranslation();
   const network = card.data.network ? NETWORKS[card.data.network] : null;
   const title = cardTitle(card.data, network?.label ?? t('cards.title'));
@@ -26,7 +36,7 @@ function StackCard({ card, index, width, top }: { card: CardItem; index: number;
     <PaymentCardArt
       width={width}
       theme={card.data.theme}
-      design={designFor(card.data.variant)}
+      design={cardDesign(card.data)}
       art={cardArtFor(card.data)}
       bankName={title}
       holder={card.data.holder || ' '}
@@ -38,7 +48,11 @@ function StackCard({ card, index, width, top }: { card: CardItem; index: number;
       glare={glare}
     />
   );
-  const { attach, launch, hiddenStyle } = useHeroSource(card.id, { kind: 'card', radius: (22 * width) / 340, render: () => face(false) });
+  const { attach, launch, hiddenStyle } = useHeroSource(card.id, {
+    kind: 'card',
+    radius: (22 * width) / 340,
+    render: () => face(false),
+  });
 
   return (
     <Animated.View
