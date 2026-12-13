@@ -1,10 +1,21 @@
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, Copy, Hand, Pencil, Phone, RotateCw, Share2, Star, Trash2 } from 'lucide-react-native';
-import { useState } from 'react';
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import {
+  ChevronLeft,
+  Copy,
+  EyeOff,
+  Hand,
+  Pencil,
+  Phone,
+  RotateCw,
+  Share2,
+  Star,
+  Trash2,
+} from 'lucide-react-native';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useRecordRecent } from '@/features/vault/useRecordRecent';
-import { Linking, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { AppState, Linking, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HeroTarget } from '@/components/motion/Hero';
@@ -34,6 +45,9 @@ import { copySecret } from '@/lib/secureClipboard';
 import { haptics } from '@/lib/haptics';
 import { colors, layout, spacing } from '@/theme';
 
+/** How long a long press keeps the card's details on show. */
+const REVEAL_SECONDS = 15;
+
 export default function CardDetail() {
   const { t, i18n } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -46,7 +60,21 @@ export default function CardDetail() {
   const expiryLabel = useExpiryLabel();
 
   const [flipped, setFlipped] = useState(false);
-  const [holding, setHolding] = useState(false);
+  // Seconds left on a reveal (0 = hidden). A long press shows the details; they
+  // stay after the finger lifts, then hide on their own, on a tap, or on leaving.
+  const [revealLeft, setRevealLeft] = useState(0);
+  const revealed = revealLeft > 0;
+  const hide = useCallback(() => setRevealLeft(0), []);
+  useEffect(() => {
+    if (!revealed) return;
+    const timer = setInterval(() => setRevealLeft((n) => Math.max(0, n - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [revealed]);
+  useFocusEffect(useCallback(() => hide, [hide]));
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => state !== 'active' && hide());
+    return () => sub.remove();
+  }, [hide]);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -145,8 +173,8 @@ export default function CardDetail() {
           <FlipCard
             width={cardWidth}
             flipped={flipped}
-            onTap={() => setFlipped((f) => !f)}
-            onHoldChange={setHolding}
+            onTap={() => (revealed ? hide() : setFlipped((f) => !f))}
+            onHoldChange={(down) => down && setRevealLeft(REVEAL_SECONDS)}
             accessibilityLabel={title}
             accessibilityHint={t('cards.tapToFlip')}
             front={
@@ -158,8 +186,9 @@ export default function CardDetail() {
                 bankName={card.issuer || card.nickname || network?.label || ''}
                 holder={card.holder || ' '}
                 number={card.number}
-                revealed={holding}
+                revealed={revealed}
                 expiry={card.expiry || '—'}
+                cvv={card.cvv}
                 network={card.network}
                 kind={kind}
                 glare
@@ -171,20 +200,34 @@ export default function CardDetail() {
                 theme={card.theme}
                 design={cardDesign(card)}
                 cvv={card.cvv}
-                revealed={holding}
+                revealed={revealed}
                 hint={t('cards.holdToReveal').toUpperCase()}
                 network={card.network}
                 glare
               />
             }
           />
-          <View style={styles.gestureHint}>
-            <RotateCw size={13} color={colors.textMuted} strokeWidth={2.2} />
-            <Text variant="caption" tone="muted">
-              {t('cards.tapToFlip')}
-            </Text>
-            <Hand size={13} color={colors.textMuted} strokeWidth={2.2} />
-          </View>
+          {revealed ? (
+            <PressableScale
+              onPress={hide}
+              haptic="select"
+              accessibilityLabel={t('cards.hideDetails')}
+              style={styles.revealPill}
+            >
+              <EyeOff size={14} color={colors.text} strokeWidth={2.2} />
+              <Text variant="caption" style={styles.revealText}>
+                {t('cards.hidingIn', { count: revealLeft })}
+              </Text>
+            </PressableScale>
+          ) : (
+            <View style={styles.gestureHint}>
+              <RotateCw size={13} color={colors.textMuted} strokeWidth={2.2} />
+              <Text variant="caption" tone="muted">
+                {t('cards.tapToFlip')}
+              </Text>
+              <Hand size={13} color={colors.textMuted} strokeWidth={2.2} />
+            </View>
+          )}
         </HeroTarget>
 
         {!card.variant ? (
@@ -365,7 +408,26 @@ const styles = StyleSheet.create({
   titleBlock: { marginTop: spacing.xl, gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   cardWrap: { alignItems: 'center', marginTop: spacing.xxl },
-  gestureHint: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.lg + 4 },
+  gestureHint: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    height: 32,
+    marginTop: spacing.lg - 4,
+  },
+  revealPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    height: 32,
+    marginTop: spacing.lg - 4,
+    paddingHorizontal: spacing.md + 2,
+    borderRadius: 16,
+    backgroundColor: colors.glassStrong,
+    borderWidth: 1,
+    borderColor: colors.hairlineStrong,
+  },
+  revealText: { color: colors.text, fontVariant: ['tabular-nums'] },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xxl },
   flex: { flex: 1 },
   callBtn: {

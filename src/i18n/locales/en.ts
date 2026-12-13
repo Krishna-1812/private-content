@@ -248,6 +248,8 @@ const en = {
     // Detail
     holdToReveal: 'Hold to reveal',
     tapToFlip: 'Tap to flip · hold to reveal',
+    hidingIn: 'Hiding in {{count}}s · Tap to hide',
+    hideDetails: 'Hide card details',
     copy: 'Copy',
     copied: '{{field}} copied',
     clipboardClears: 'Clears from clipboard in 1 minute',

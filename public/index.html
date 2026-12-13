@@ -2,9 +2,15 @@
 <html lang="%LANG_ISO_CODE%">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"
+    />
     <title>%WEB_TITLE%</title>
-    <meta name="description" content="My Wallet: a private, encrypted vault for your cards, IDs, photos and notes." />
+    <meta
+      name="description"
+      content="My Wallet: a private, encrypted vault for your cards, IDs, photos and notes."
+    />
     <meta name="theme-color" content="#F2EFE9" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#131210" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
@@ -35,6 +41,13 @@
         overscroll-behavior: none;
         -webkit-tap-highlight-color: transparent;
         -webkit-touch-callout: none;
+      }
+      /* A long press on a button (hold to reveal) must not start selecting its text:
+         the browser cancels the press as soon as a selection begins. */
+      [role='button'],
+      [role='button'] * {
+        -webkit-user-select: none;
+        user-select: none;
       }
       #root {
         display: flex;

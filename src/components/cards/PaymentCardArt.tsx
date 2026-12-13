@@ -29,6 +29,8 @@ export interface PaymentCardArtProps {
   last4?: string;
   revealed?: boolean;
   expiry?: string;
+  /** Shown on the front next to the expiry while revealed. */
+  cvv?: string;
   network?: string | null;
   kind?: string;
   /** Replaces the kind label at the top-right (e.g. "•• 4242" in the wallet stack). */
@@ -227,6 +229,7 @@ export function PaymentCardArt({
   last4 = '0000',
   revealed = false,
   expiry = 'MM/YY',
+  cvv,
   network = 'visa',
   kind = 'Debit',
   topRight,
@@ -259,7 +262,9 @@ export function PaymentCardArt({
         art={art}
         onArtError={() => setArtFailed(art)}
       >
-        {tag.trim() && tag !== '•• ' ? (
+        {revealed && number ? (
+          <RevealPlate s={s} groups={groups} holder={holder} expiry={expiry} cvv={cvv} />
+        ) : tag.trim() && tag !== '•• ' ? (
           <View
             style={[
               styles.tag,
@@ -355,11 +360,93 @@ export function PaymentCardArt({
               </Text>
               <Text style={{ color: t.ink, fontFamily: fonts.monoMedium, fontSize: 12.5 * s }}>{expiry}</Text>
             </View>
+            {revealed && cvv ? (
+              <View>
+                <Text
+                  style={{ color: sub, fontFamily: fonts.semibold, fontSize: 8.5 * s, letterSpacing: 1.2 }}
+                >
+                  CVV
+                </Text>
+                <Text style={{ color: t.ink, fontFamily: fonts.monoMedium, fontSize: 12.5 * s }}>{cvv}</Text>
+              </View>
+            ) : null}
           </View>
           <NetworkMark network={network} color={t.ink} scale={s} />
         </View>
       </View>
     </CardSurface>
+  );
+}
+
+/**
+ * Revealed details over a real card picture: a dark plate across the lower
+ * half, so the number, expiry and CVV read clearly whatever the artwork.
+ */
+function RevealPlate({
+  s,
+  groups,
+  holder,
+  expiry,
+  cvv,
+}: {
+  s: number;
+  groups: string[];
+  holder: string;
+  expiry: string;
+  cvv?: string;
+}) {
+  const label = {
+    color: 'rgba(255,255,255,0.62)',
+    fontFamily: fonts.semibold,
+    fontSize: 8.5 * s,
+    letterSpacing: 1.2,
+  };
+  const value = { color: '#FFFFFF', fontFamily: fonts.monoMedium, fontSize: 13 * s, letterSpacing: 0.6 * s };
+  const long = groups.join('').length > 16;
+  return (
+    <View
+      style={[
+        styles.plate,
+        { left: 10 * s, right: 10 * s, bottom: 10 * s, padding: 14 * s, borderRadius: 14 * s, gap: 10 * s },
+      ]}
+    >
+      <View style={[styles.row, { gap: (long ? 9 : 14) * s }]}>
+        {groups.map((group, i) => (
+          <Text
+            key={i}
+            numberOfLines={1}
+            style={{
+              color: '#FFFFFF',
+              fontFamily: fonts.monoMedium,
+              fontSize: (long ? 16 : 19) * s,
+              letterSpacing: 1.4 * s,
+            }}
+          >
+            {group}
+          </Text>
+        ))}
+      </View>
+      <View style={[styles.row, { gap: 20 * s }]}>
+        {holder.trim() ? (
+          <View style={styles.shrink}>
+            <Text style={label}>CARD HOLDER</Text>
+            <Text numberOfLines={1} style={[value, { fontFamily: fonts.semibold }]}>
+              {holder}
+            </Text>
+          </View>
+        ) : null}
+        <View>
+          <Text style={label}>EXPIRES</Text>
+          <Text style={value}>{expiry}</Text>
+        </View>
+        {cvv ? (
+          <View>
+            <Text style={label}>CVV</Text>
+            <Text style={value}>{cvv}</Text>
+          </View>
+        ) : null}
+      </View>
+    </View>
   );
 }
 
@@ -435,6 +522,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(12,12,14,0.6)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.16)',
+  },
+  plate: {
+    position: 'absolute',
+    backgroundColor: 'rgba(12,12,14,0.82)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
   },
   border: { ...StyleSheet.absoluteFill, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
   borderLight: { borderColor: 'rgba(26,25,22,0.08)' },
